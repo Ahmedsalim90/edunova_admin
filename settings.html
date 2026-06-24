@@ -1,0 +1,1551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>EduNova — Settings</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Playfair+Display:wght@700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --pu:#6D28D9;--pu-soft:#A78BFA;--pu-deep:#4C1D95;--pu-pale:#F5F3FF;--pu-mid:#EDE9FE;
+  --pk:#EC4899;--pk-soft:#F9A8D4;--pk-pale:#FDF2F8;
+  --bg:#F4F2FF;--card:#fff;--text:#1E1B4B;--muted:#6B7280;--border:#E5E0F5;
+  --success:#10B981;--warn:#F59E0B;--danger:#EF4444;
+  --sidebar-w:224px;--topbar-h:64px;
+}
+html,body{width:100%;height:100%;font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);overflow:hidden}
+.shell{display:flex;height:100vh;width:100%}
+
+/* ══ SIDEBAR ══ */
+.sidebar{width:var(--sidebar-w);background:linear-gradient(175deg,#2D1B69 0%,#4C1D95 45%,#6D28D9 100%);display:flex;flex-direction:column;flex-shrink:0;position:relative;z-index:10;transition:width .3s;overflow:hidden}
+.sidebar.collapsed{width:60px}
+.sidebar-top{padding:18px 16px 12px;border-bottom:1px solid rgba(255,255,255,.08);flex-shrink:0}
+.logo-row{display:flex;align-items:center;gap:10px}
+.logo-icon{width:36px;height:36px;background:rgba(255,255,255,.10);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;overflow:visible}
+.logo-text{white-space:nowrap;overflow:hidden;transition:opacity .3s,max-width .3s;max-width:140px}
+.sidebar.collapsed .logo-text{opacity:0;max-width:0;pointer-events:none}
+.nav-section{padding:8px 10px;flex:1;overflow-y:auto;overflow-x:hidden}
+.nav-label{font-size:10px;font-weight:600;color:rgba(255,255,255,.35);letter-spacing:1.2px;text-transform:uppercase;padding:12px 8px 4px;white-space:nowrap;overflow:hidden;transition:opacity .2s}
+.sidebar.collapsed .nav-label{opacity:0}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;cursor:pointer;color:rgba(255,255,255,.65);font-size:13.5px;font-weight:500;transition:all .18s;white-space:nowrap;position:relative;user-select:none}
+.nav-item:hover{background:rgba(255,255,255,.1);color:#fff}
+.nav-item.active{background:rgba(255,255,255,.15);color:#fff}
+.nav-item.active::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);width:3px;height:22px;background:var(--pk-soft);border-radius:0 3px 3px 0}
+.nav-item i{font-size:18px;flex-shrink:0}
+.nav-item .nbadge{margin-left:auto;background:var(--pk);color:#fff;font-size:10px;font-weight:700;padding:1px 6px;border-radius:20px;flex-shrink:0}
+.sidebar.collapsed .nav-item span,.sidebar.collapsed .nbadge{opacity:0;width:0;overflow:hidden}
+.ann-panel{margin:6px 10px 6px;border-radius:10px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);overflow:hidden;flex-shrink:0}
+.ann-head{display:flex;align-items:center;padding:8px 10px;gap:6px}
+.ann-head-label{font-size:11px;font-weight:600;color:rgba(255,255,255,.8);text-transform:uppercase;letter-spacing:.8px;flex:1;display:flex;align-items:center;gap:5px;white-space:nowrap}
+.ann-count-badge{background:var(--pk);color:#fff;font-size:10px;font-weight:700;padding:1px 5px;border-radius:10px;flex-shrink:0}
+.ann-body{display:flex;flex-direction:column}
+.ann-item{padding:7px 10px;border-top:1px solid rgba(255,255,255,.07);cursor:pointer;transition:background .15s}
+.ann-item:hover{background:rgba(255,255,255,.08)}
+.ann-item p{font-size:11.5px;color:rgba(255,255,255,.85);line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:4px}
+.ann-dot{width:5px;height:5px;border-radius:50%;background:var(--pk-soft);display:inline-block;flex-shrink:0}
+.ann-item span{font-size:10px;color:rgba(255,255,255,.4);margin-top:2px;display:block;padding-left:9px}
+.sidebar.collapsed .ann-panel{display:none}
+.sidebar-footer{padding:12px 10px;border-top:1px solid rgba(255,255,255,.08);flex-shrink:0}
+.admin-pill{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.08);cursor:pointer;transition:background .15s}
+.admin-pill:hover{background:rgba(255,255,255,.14)}
+.admin-avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--pk),var(--pu-soft));display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;flex-shrink:0;position:relative}
+.admin-online{position:absolute;bottom:0;right:0;width:9px;height:9px;border-radius:50%;background:var(--success);border:1.5px solid #3B1F8C}
+.admin-info{overflow:hidden;flex:1;min-width:0}
+.admin-info p{font-size:12.5px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.admin-info span{font-size:11px;color:rgba(255,255,255,.5)}
+.sidebar.collapsed .admin-info{display:none}
+.toggle-btn{position:absolute;right:-13px;top:74px;width:26px;height:26px;background:var(--pu);border:2px solid var(--bg);border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#fff;font-size:14px;z-index:20;box-shadow:0 2px 8px rgba(109,40,217,.3)}
+.mobile-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9;backdrop-filter:blur(3px)}
+
+/* ══ TOPBAR ══ */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+.topbar{height:var(--topbar-h);background:var(--card);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 24px;gap:14px;flex-shrink:0}
+.hamburger{width:36px;height:36px;border-radius:9px;display:none;align-items:center;justify-content:center;cursor:pointer;color:var(--muted);border:1px solid var(--border);font-size:18px;flex-shrink:0}
+.topbar-logo{display:flex;align-items:center;gap:8px;flex:1}
+.icon-btn{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--muted);border:1px solid var(--border);background:var(--card);transition:all .18s;position:relative;flex-shrink:0}
+.icon-btn:hover{background:var(--pu-pale);border-color:var(--pu-soft);color:var(--pu)}
+.icon-btn .dot{position:absolute;top:7px;right:7px;width:7px;height:7px;background:var(--pk);border-radius:50%;border:1.5px solid var(--card)}
+.theme-switcher{display:flex;align-items:center;gap:5px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:5px 8px;flex-shrink:0}
+.theme-swatch{width:19px;height:19px;border-radius:50%;cursor:pointer;transition:transform .18s;border:2px solid transparent;flex-shrink:0}
+.theme-swatch:hover{transform:scale(1.2)}
+.theme-swatch.active{border-color:#fff;box-shadow:0 0 0 2px var(--pu);transform:scale(1.15)}
+
+/* ══ CONTENT ══ */
+.content{flex:1;overflow-y:auto;padding:24px 28px;display:flex;flex-direction:column;gap:0}
+
+/* ══ SETTINGS LAYOUT ══ */
+.settings-layout{display:grid;grid-template-columns:220px 1fr;gap:22px;align-items:start}
+.settings-nav{background:var(--card);border-radius:16px;border:1px solid var(--border);overflow:hidden;position:sticky;top:0}
+.sn-header{padding:16px 18px 12px;border-bottom:1px solid var(--border)}
+.sn-header h3{font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.8px}
+.sn-item{display:flex;align-items:center;gap:10px;padding:11px 16px;cursor:pointer;transition:background .15s;position:relative;color:var(--muted);font-size:13.5px;font-weight:500;border-bottom:1px solid var(--border)}
+.sn-item:last-child{border-bottom:none}
+.sn-item:hover{background:var(--pu-pale);color:var(--pu)}
+.sn-item.active{background:var(--pu-pale);color:var(--pu);font-weight:600}
+.sn-item.active::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--pu);border-radius:0 3px 3px 0}
+.sn-item i{font-size:17px;flex-shrink:0}
+.sn-item.danger{color:var(--danger)}
+.sn-item.danger:hover{background:#FEF2F2}
+.sn-item.danger.active{background:#FEF2F2;color:var(--danger)}
+.sn-item.danger.active::before{background:var(--danger)}
+
+/* ══ SETTINGS PANEL ══ */
+.settings-panel{display:none;flex-direction:column;gap:20px;animation:fadeUp .3s ease both}
+.settings-panel.active{display:flex}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* ══ SECTION CARD ══ */
+.s-card{background:var(--card);border-radius:16px;border:1px solid var(--border);overflow:hidden}
+.s-card-head{padding:16px 22px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.s-card-head-left{display:flex;align-items:center;gap:10px}
+.s-card-head-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+.s-card-head h2{font-size:15px;font-weight:700;color:var(--text)}
+.s-card-head p{font-size:12px;color:var(--muted);margin-top:1px}
+.s-card-body{padding:22px}
+
+/* ══ PROFILE HERO ══ */
+.profile-hero{background:linear-gradient(120deg,var(--pu-deep),var(--pu) 60%,var(--pk));border-radius:14px;padding:24px;display:flex;align-items:center;gap:20px;position:relative;overflow:hidden;margin-bottom:0}
+.profile-hero::before{content:'';position:absolute;right:-20px;top:-30px;width:130px;height:130px;background:rgba(255,255,255,.06);border-radius:50%;pointer-events:none}
+.profile-hero::after{content:'';position:absolute;right:60px;bottom:-40px;width:90px;height:90px;background:rgba(255,255,255,.04);border-radius:50%;pointer-events:none}
+.profile-ava-wrap{position:relative;flex-shrink:0;z-index:1}
+.profile-ava{width:76px;height:76px;border-radius:50%;border:3px solid rgba(255,255,255,.3);display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:700;color:#fff;background:linear-gradient(135deg,var(--pk),var(--pu-soft));box-shadow:0 6px 20px rgba(0,0,0,.2);cursor:pointer;transition:transform .2s;overflow:hidden}
+.profile-ava:hover{transform:scale(1.05)}
+.profile-ava-edit{position:absolute;bottom:2px;right:2px;width:22px;height:22px;border-radius:50%;background:var(--pk);display:flex;align-items:center;justify-content:center;font-size:11px;color:#fff;border:2px solid rgba(255,255,255,.3);cursor:pointer}
+.profile-info{flex:1;z-index:1}
+.profile-info h2{font-size:20px;font-weight:700;color:#fff;margin-bottom:3px}
+.profile-info p{font-size:13px;color:rgba(255,255,255,.7);margin-bottom:10px}
+.profile-badges{display:flex;gap:7px;flex-wrap:wrap}
+.p-badge{font-size:11px;font-weight:600;padding:3px 10px;border-radius:20px;background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.2)}
+.profile-actions{display:flex;gap:8px;z-index:1;flex-shrink:0}
+
+/* ══ FORM ELEMENTS ══ */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.form-group{display:flex;flex-direction:column;gap:5px}
+.form-group.full{grid-column:1/-1}
+.form-label{font-size:12.5px;font-weight:600;color:var(--text)}
+.form-label .req{color:var(--danger)}
+.form-input{padding:10px 13px;border:1.5px solid var(--border);border-radius:10px;font-size:13.5px;font-family:'DM Sans',sans-serif;color:var(--text);background:var(--bg);outline:none;transition:border-color .15s,box-shadow .15s;width:100%}
+.form-input:focus{border-color:var(--pu-soft);box-shadow:0 0 0 3px rgba(109,40,217,.08)}
+.form-input:disabled{background:var(--pu-pale);color:var(--muted);cursor:not-allowed}
+.form-input.danger:focus{border-color:var(--danger);box-shadow:0 0 0 3px rgba(239,68,68,.08)}
+.form-hint{font-size:11.5px;color:var(--muted);margin-top:2px}
+.form-hint.err{color:var(--danger)}
+.input-icon-wrap{position:relative}
+.input-icon-wrap .form-input{padding-right:38px}
+.input-icon-wrap .eye-btn{position:absolute;right:11px;top:50%;transform:translateY(-50%);cursor:pointer;color:var(--muted);font-size:16px;transition:color .15s}
+.input-icon-wrap .eye-btn:hover{color:var(--pu)}
+.form-select{padding:10px 13px;border:1.5px solid var(--border);border-radius:10px;font-size:13.5px;font-family:'DM Sans',sans-serif;color:var(--text);background:var(--bg);outline:none;transition:border-color .15s;width:100%;cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24'%3E%3Cpath fill='%236B7280' d='M7 10l5 5 5-5z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+.form-select:focus{border-color:var(--pu-soft);box-shadow:0 0 0 3px rgba(109,40,217,.08)}
+textarea.form-input{resize:vertical;min-height:80px}
+
+/* ══ BUTTONS ══ */
+.btn{display:inline-flex;align-items:center;gap:7px;padding:9px 18px;border-radius:10px;font-size:13.5px;font-weight:600;cursor:pointer;border:none;transition:all .18s;font-family:'DM Sans',sans-serif;white-space:nowrap}
+.btn-primary{background:linear-gradient(135deg,var(--pu),var(--pk));color:#fff;box-shadow:0 4px 14px rgba(109,40,217,.22)}
+.btn-primary:hover{box-shadow:0 6px 20px rgba(109,40,217,.36);transform:translateY(-1px)}
+.btn-outline{background:var(--card);color:var(--pu);border:1.5px solid var(--pu-mid)}
+.btn-outline:hover{background:var(--pu-pale)}
+.btn-ghost{background:transparent;color:var(--muted);border:1.5px solid var(--border)}
+.btn-ghost:hover{background:var(--bg);color:var(--text)}
+.btn-danger{background:var(--danger);color:#fff}
+.btn-danger:hover{background:#DC2626;transform:translateY(-1px)}
+.btn-danger-outline{background:var(--card);color:var(--danger);border:1.5px solid #FECACA}
+.btn-danger-outline:hover{background:#FEF2F2}
+.btn-success{background:var(--success);color:#fff}
+.btn-success:hover{background:#059669}
+.btn-sm{padding:7px 14px;font-size:12.5px;border-radius:8px}
+.btn-xs{padding:5px 10px;font-size:11.5px;border-radius:7px}
+
+/* ══ TOGGLE SWITCH ══ */
+.toggle-row{display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--border)}
+.toggle-row:last-child{border-bottom:none;padding-bottom:0}
+.toggle-row:first-child{padding-top:0}
+.toggle-info h4{font-size:13.5px;font-weight:600;color:var(--text);margin-bottom:2px}
+.toggle-info p{font-size:12px;color:var(--muted)}
+.toggle-switch{position:relative;width:44px;height:24px;flex-shrink:0}
+.toggle-switch input{opacity:0;width:0;height:0;position:absolute}
+.toggle-track{position:absolute;inset:0;border-radius:99px;background:var(--border);cursor:pointer;transition:background .2s}
+.toggle-switch input:checked+.toggle-track{background:linear-gradient(90deg,var(--pu),var(--pk))}
+.toggle-track::after{content:'';position:absolute;width:18px;height:18px;border-radius:50%;background:#fff;top:3px;left:3px;transition:transform .2s;box-shadow:0 1px 4px rgba(0,0,0,.15)}
+.toggle-switch input:checked+.toggle-track::after{transform:translateX(20px)}
+
+/* ══ ACCOUNTS TABLE ══ */
+.accounts-table{width:100%;border-collapse:collapse}
+.accounts-table th{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;padding:10px 16px;text-align:left;background:var(--pu-pale);border-bottom:1px solid var(--border)}
+.accounts-table td{padding:12px 16px;border-top:1px solid var(--border);vertical-align:middle}
+.accounts-table tr:hover td{background:var(--pu-pale)}
+.acc-user{display:flex;align-items:center;gap:10px}
+.acc-ava{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;flex-shrink:0}
+.acc-name{font-size:13px;font-weight:600;color:var(--text)}
+.acc-email{font-size:11.5px;color:var(--muted)}
+.role-badge{font-size:11px;font-weight:600;padding:3px 9px;border-radius:20px;white-space:nowrap}
+.role-badge.super{background:#EDE9FE;color:#4C1D95}
+.role-badge.admin{background:var(--pu-pale);color:var(--pu)}
+.role-badge.moderator{background:#EFF6FF;color:#1E40AF}
+.role-badge.viewer{background:#F3F4F6;color:#374151}
+.status-dot{width:7px;height:7px;border-radius:50%;display:inline-block;margin-right:5px}
+
+/* ══ ACTIVITY LOG ══ */
+.log-item{display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)}
+.log-item:last-child{border-bottom:none}
+.log-icon-wrap{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+.log-body{flex:1;min-width:0}
+.log-body p{font-size:13px;color:var(--text);font-weight:500;line-height:1.4}
+.log-body span{font-size:11px;color:var(--muted)}
+.log-badge{font-size:10.5px;font-weight:600;padding:2px 8px;border-radius:20px;white-space:nowrap;flex-shrink:0;align-self:center}
+
+/* ══ DANGER ZONE ══ */
+.danger-zone{background:linear-gradient(135deg,#FEF2F2,#FFF5F5);border:1.5px solid #FECACA;border-radius:14px;padding:20px 22px}
+.dz-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0;border-bottom:1px solid #FECACA}
+.dz-row:last-child{border-bottom:none;padding-bottom:0}
+.dz-row:first-child{padding-top:0}
+.dz-info h4{font-size:13.5px;font-weight:600;color:#991B1B;margin-bottom:3px}
+.dz-info p{font-size:12px;color:#B91C1C}
+
+/* ══ APPEARANCE THEME GRID ══ */
+.theme-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.theme-card{border-radius:12px;border:2px solid var(--border);cursor:pointer;overflow:hidden;transition:border-color .18s,transform .18s}
+.theme-card:hover{transform:translateY(-2px)}
+.theme-card.selected{border-color:var(--pu);box-shadow:0 0 0 3px rgba(109,40,217,.12)}
+.theme-preview{height:60px;border-bottom:1px solid var(--border)}
+.theme-card-label{padding:8px 12px;font-size:12px;font-weight:600;color:var(--text);display:flex;align-items:center;gap:6px}
+.theme-card-label i{font-size:14px}
+.check-mark{margin-left:auto;width:18px;height:18px;border-radius:50%;background:var(--pu);display:flex;align-items:center;justify-content:center;color:#fff;font-size:10px;opacity:0;transition:opacity .15s}
+.theme-card.selected .check-mark{opacity:1}
+
+/* ══ AVATAR UPLOAD AREA ══ */
+.avatar-upload-area{border:2px dashed var(--border);border-radius:14px;padding:28px;text-align:center;cursor:pointer;transition:all .2s;background:var(--bg)}
+.avatar-upload-area:hover{border-color:var(--pu-soft);background:var(--pu-pale)}
+.avatar-upload-area i{font-size:32px;color:var(--pu-soft);margin-bottom:8px;display:block}
+.avatar-upload-area p{font-size:13.5px;font-weight:600;color:var(--text);margin-bottom:4px}
+.avatar-upload-area span{font-size:12px;color:var(--muted)}
+
+/* ══ PASSWORD STRENGTH ══ */
+.pwd-strength{margin-top:6px}
+.pwd-bars{display:flex;gap:4px;margin-bottom:5px}
+.pwd-bar{height:4px;flex:1;border-radius:99px;background:var(--border);transition:background .3s}
+.pwd-bar.weak{background:var(--danger)}
+.pwd-bar.fair{background:var(--warn)}
+.pwd-bar.good{background:#84CC16}
+.pwd-bar.strong{background:var(--success)}
+.pwd-strength-text{font-size:11.5px;font-weight:600}
+
+/* ══ MODAL ══ */
+.modal-overlay{position:fixed;inset:0;background:rgba(15,14,26,.55);backdrop-filter:blur(6px);z-index:200;display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .25s}
+.modal-overlay.open{opacity:1;pointer-events:all}
+.modal{background:var(--card);border-radius:18px;width:100%;max-width:480px;box-shadow:0 24px 80px rgba(0,0,0,.22);transform:translateY(20px) scale(.97);transition:transform .28s,opacity .28s;opacity:0;overflow:hidden}
+.modal-overlay.open .modal{transform:translateY(0) scale(1);opacity:1}
+.modal-head{padding:20px 22px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.modal-head h3{font-size:16px;font-weight:700}
+.modal-close{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--muted);border:1px solid var(--border);font-size:15px;transition:all .15s}
+.modal-close:hover{background:var(--bg);color:var(--text)}
+.modal-body{padding:20px 22px}
+.modal-foot{padding:16px 22px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px}
+
+/* ══ TOAST ══ */
+.toast-wrap{position:fixed;bottom:24px;right:24px;z-index:999;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast{background:var(--text);color:#fff;padding:11px 16px;border-radius:12px;font-size:13px;font-weight:600;display:flex;align-items:center;gap:8px;box-shadow:0 6px 20px rgba(0,0,0,.2);transform:translateX(110%);transition:transform .3s cubic-bezier(.34,1.56,.64,1);pointer-events:all;max-width:320px}
+.toast.show{transform:translateX(0)}
+.toast.success{background:var(--success)}
+.toast.warn{background:var(--warn)}
+.toast.danger{background:var(--danger)}
+.toast i{font-size:16px;flex-shrink:0}
+
+/* ══ MISC ══ */
+.pill{font-size:11px;font-weight:600;padding:3px 10px;border-radius:20px;background:var(--pu-pale);color:var(--pu);border:1px solid var(--pu-mid)}
+.divider{height:1px;background:var(--border);margin:4px 0}
+.page-header{margin-bottom:20px}
+.page-header h1{font-size:22px;font-weight:700}
+.page-header p{font-size:13px;color:var(--muted);margin-top:3px}
+.breadcrumb{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);margin-bottom:6px}
+.breadcrumb a{color:var(--pu);text-decoration:none;font-weight:500}
+.breadcrumb a:hover{text-decoration:underline}
+.two-fa-box{display:flex;gap:8px;margin-top:8px}
+.two-fa-input{width:44px;height:52px;border:1.5px solid var(--border);border-radius:10px;text-align:center;font-size:22px;font-weight:700;font-family:'DM Sans',sans-serif;color:var(--text);background:var(--bg);outline:none;transition:border-color .15s}
+.two-fa-input:focus{border-color:var(--pu);box-shadow:0 0 0 3px rgba(109,40,217,.08)}
+.info-row{display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--pu-pale);border:1px solid var(--pu-mid);border-radius:10px;font-size:12.5px;color:var(--pu);font-weight:500}
+.info-row i{font-size:15px;flex-shrink:0}
+.warn-row{display:flex;align-items:center;gap:8px;padding:10px 14px;background:#FFFBEB;border:1px solid #FDE68A;border-radius:10px;font-size:12.5px;color:#92400E;font-weight:500}
+
+/* ══ RESPONSIVE ══ */
+@media(max-width:1100px){.settings-layout{grid-template-columns:190px 1fr}}
+@media(max-width:900px){
+  .sidebar{position:fixed;left:0;top:0;bottom:0;z-index:100;width:0!important;overflow:hidden}
+  .sidebar.mobile-open{width:var(--sidebar-w)!important;overflow:visible}
+  .hamburger{display:flex!important}
+  .settings-layout{grid-template-columns:1fr}
+  .settings-nav{position:static}
+  .form-grid{grid-template-columns:1fr}
+  .theme-grid{grid-template-columns:repeat(2,1fr)}
+  .content{padding:16px}
+}
+@media(max-width:560px){
+  .theme-grid{grid-template-columns:1fr 1fr}
+  .profile-hero{flex-direction:column;align-items:flex-start}
+  .profile-actions{flex-direction:column;width:100%}
+  .modal{border-radius:14px}
+}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+<style id="skelStyle">
+.skel{background:linear-gradient(90deg,#EDE9FE 25%,#F5F3FF 50%,#EDE9FE 75%);background-size:200% 100%;animation:shimmer 1.5s infinite;border-radius:6px}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<!-- ══════════ SIDEBAR (identical to dashboard) ══════════ -->
+<aside class="sidebar" id="sidebar">
+  <div class="toggle-btn" onclick="toggleSidebar()" title="Toggle sidebar">
+    <i class="ti ti-chevron-left" id="toggleIcon"></i>
+  </div>
+
+  <div class="sidebar-top">
+    <div class="logo-row">
+      <div class="logo-icon" style="background:rgba(255,255,255,.10);overflow:visible;flex-shrink:0">
+        <svg viewBox="278 33 124 124" width="36" height="36" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="340" cy="95" r="62" fill="none" stroke="#A78BFA" stroke-width="1.5" stroke-dasharray="4 5" opacity="0.5"/>
+          <circle cx="388" cy="50" r="7" fill="#EC4899"/>
+          <circle cx="292" cy="140" r="4.5" fill="#A78BFA" opacity="0.7"/>
+          <circle cx="296" cy="52" r="3" fill="#C4B5FD" opacity="0.8"/>
+          <circle cx="340" cy="95" r="46" fill="#fff" opacity="0.15"/>
+          <path d="M318 88 Q329 84 340 86 L340 108 Q329 106 318 110 Z" fill="#ffffff" opacity="0.95"/>
+          <path d="M340 86 Q351 84 362 88 L362 110 Q351 106 340 108 Z" fill="#ffffff" opacity="0.75"/>
+          <line x1="340" y1="86" x2="340" y2="110" stroke="#A78BFA" stroke-width="1.5"/>
+          <path d="M316 110 Q328 107 340 109 Q352 107 364 110 L364 114 Q352 111 340 113 Q328 111 316 114 Z" fill="#C4B5FD"/>
+          <line x1="322" y1="93" x2="337" y2="92" stroke="#6D28D9" stroke-width="0.9" opacity="0.45"/>
+          <line x1="322" y1="98" x2="337" y2="97" stroke="#6D28D9" stroke-width="0.9" opacity="0.45"/>
+          <line x1="322" y1="103" x2="337" y2="102" stroke="#6D28D9" stroke-width="0.9" opacity="0.45"/>
+          <line x1="343" y1="92" x2="358" y2="93" stroke="#6D28D9" stroke-width="0.9" opacity="0.3"/>
+          <line x1="343" y1="97" x2="358" y2="98" stroke="#6D28D9" stroke-width="0.9" opacity="0.3"/>
+          <line x1="343" y1="102" x2="358" y2="103" stroke="#6D28D9" stroke-width="0.9" opacity="0.3"/>
+          <polygon points="340,49 333,68 347,68" fill="#ffffff" opacity="0.14"/>
+        </svg>
+      </div>
+      <div class="logo-text" style="display:flex;flex-direction:column;line-height:1;overflow:hidden">
+        <svg viewBox="202 140 276 130" width="112" height="52" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0;overflow:visible">
+          <text x="340" y="198" text-anchor="middle" font-family="Georgia,'Times New Roman',serif" font-size="54" font-weight="700">
+            <tspan fill="#A78BFA">Edu</tspan><tspan fill="#F472B6">Nova</tspan>
+          </text>
+          <line x1="210" y1="212" x2="300" y2="212" stroke="#A78BFA" stroke-width="0.8" opacity="0.35"/>
+          <line x1="380" y1="212" x2="468" y2="212" stroke="#F472B6" stroke-width="0.8" opacity="0.35"/>
+          <text x="340" y="232" text-anchor="middle" font-family="'Helvetica Neue',Arial,sans-serif" font-size="11" font-weight="400" fill="rgba(255,255,255,0.45)" letter-spacing="1.8">LEARN BEYOND LIMITS</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">Main</div>
+    <div class="nav-item" onclick="location.href='dashboard.html'"><i class="ti ti-layout-dashboard"></i><span>Dashboard</span></div>
+    <div class="nav-item" onclick="location.href='courses.html'"><i class="ti ti-book"></i><span>Courses</span><span class="nbadge" id="nav-courses-badge"></span></div>
+    <div class="nav-item" onclick="location.href='students.html'"><i class="ti ti-users"></i><span>Students</span></div>
+    <div class="nav-item" onclick="location.href='lecturers.html'"><i class="ti ti-chalkboard"></i><span>Lecturers</span></div>
+    <div class="nav-label">Analytics</div>
+    <div class="nav-item" onclick="location.href='reports.html'"><i class="ti ti-chart-bar"></i><span>Reports</span></div>
+    <div class="nav-label">Communication</div>
+    <div class="nav-item" onclick="location.href='announcements.html'"><i class="ti ti-speakerphone"></i><span>Announcements</span><span class="nbadge" id="nav-ann-badge">3</span></div>
+    <div class="nav-item" onclick="location.href='notifications.html'"><i class="ti ti-bell"></i><span>Notifications</span><span class="nbadge" id="nav-notif-badge">5</span></div>
+    <div class="nav-label">System</div>
+    <div class="nav-item active"><i class="ti ti-settings"></i><span>Settings</span></div>
+  </div>
+
+  <!-- Announcements mini panel -->
+  <div class="ann-panel" id="annPanel">
+    <div class="ann-head">
+      <div class="ann-head-label"><i class="ti ti-speakerphone" style="font-size:13px"></i>Announcements</div>
+      <span class="ann-count-badge">3</span>
+    </div>
+    <div class="ann-body">
+      <div class="ann-item"><p><span class="ann-dot"></span>End-of-semester exams begin</p><span>2 hours ago</span></div>
+      <div class="ann-item"><p><span class="ann-dot"></span>New lecturer onboarding</p><span>Yesterday</span></div>
+      <div class="ann-item"><p><span class="ann-dot"></span>System maintenance Sunday</p><span>3 days ago</span></div>
+    </div>
+  </div>
+
+  <div class="sidebar-footer">
+    <div class="admin-pill" onclick="showPanel('account')">
+      <div class="admin-avatar" id="sidebarAva">
+        AD
+        <div class="admin-online"></div>
+      </div>
+      <div class="admin-info">
+        <p id="sidebarName">Admin User</p>
+        <span id="sidebarRole">Super Admin</span>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<div class="mobile-overlay" id="mobileOverlay" onclick="closeMobileSidebar()"></div>
+
+<!-- ══════════ MAIN ══════════ -->
+<div class="main">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="hamburger" id="hamburger" onclick="openMobileSidebar()"><i class="ti ti-menu-2"></i></div>
+    <div class="topbar-logo">
+      <svg viewBox="278 33 124 124" width="26" height="26" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0">
+        <circle cx="340" cy="95" r="62" fill="none" stroke="#A78BFA" stroke-width="1.5" stroke-dasharray="4 5" opacity="0.4"/>
+        <circle cx="388" cy="50" r="7" fill="#EC4899"/>
+        <circle cx="292" cy="140" r="4.5" fill="#A78BFA" opacity="0.6"/>
+        <circle cx="340" cy="95" r="46" fill="#6D28D9"/>
+        <path d="M318 88 Q329 84 340 86 L340 108 Q329 106 318 110 Z" fill="#fff" opacity="0.95"/>
+        <path d="M340 86 Q351 84 362 88 L362 110 Q351 106 340 108 Z" fill="#fff" opacity="0.78"/>
+        <line x1="340" y1="86" x2="340" y2="110" stroke="#6D28D9" stroke-width="1.5"/>
+        <path d="M316 110 Q328 107 340 109 Q352 107 364 110 L364 114 Q352 111 340 113 Q328 111 316 114 Z" fill="#C4B5FD"/>
+      </svg>
+      <span style="font-family:'Playfair Display',serif;font-size:17px;font-weight:700"><span style="color:#A78BFA">Edu</span><span style="color:#EC4899">Nova</span></span>
+      <span style="font-size:13px;color:var(--muted);margin-left:4px">/ Settings</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px">
+      <div class="theme-switcher">
+        <div class="theme-swatch active" style="background:linear-gradient(135deg,#6D28D9,#EC4899)" onclick="applyTheme('purple',this)" title="Purple"></div>
+        <div class="theme-swatch" style="background:linear-gradient(135deg,#0F766E,#06B6D4)" onclick="applyTheme('teal',this)" title="Teal"></div>
+        <div class="theme-swatch" style="background:linear-gradient(135deg,#B45309,#F59E0B)" onclick="applyTheme('amber',this)" title="Amber"></div>
+        <div class="theme-swatch" style="background:linear-gradient(135deg,#1D4ED8,#6366F1)" onclick="applyTheme('blue',this)" title="Blue"></div>
+        <div class="theme-swatch" style="background:linear-gradient(135deg,#166534,#22C55E)" onclick="applyTheme('green',this)" title="Green"></div>
+        <div class="theme-swatch" style="background:linear-gradient(135deg,#1E1B4B,#6B7280)" onclick="applyTheme('dark',this)" title="Dark"></div>
+      </div>
+      <div class="icon-btn" title="Notifications" onclick="location.href='notifications.html'"><i class="ti ti-bell"></i><span class="dot"></span></div>
+      <div class="icon-btn" title="Back to dashboard" onclick="location.href='dashboard.html'"><i class="ti ti-layout-dashboard"></i></div>
+    </div>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content">
+
+    <!-- PAGE HEADER -->
+    <div class="page-header">
+      <div class="breadcrumb">
+        <a href="dashboard.html">Dashboard</a>
+        <i class="ti ti-chevron-right" style="font-size:11px"></i>
+        <span>Settings</span>
+      </div>
+      <h1>Settings</h1>
+      <p>Manage your account, security, appearance and system preferences</p>
+    </div>
+
+    <!-- TWO-COLUMN LAYOUT -->
+    <div class="settings-layout">
+
+      <!-- LEFT NAV -->
+      <div class="settings-nav">
+        <div class="sn-header"><h3>Preferences</h3></div>
+        <div class="sn-item active" onclick="showPanel('account')" id="sn-account"><i class="ti ti-user-circle"></i>My Account</div>
+        <div class="sn-item" onclick="showPanel('security')" id="sn-security"><i class="ti ti-shield-lock"></i>Security</div>
+        <div class="sn-item" onclick="showPanel('appearance')" id="sn-appearance"><i class="ti ti-palette"></i>Appearance</div>
+        <div class="sn-item" onclick="showPanel('notifications')" id="sn-notifications"><i class="ti ti-bell"></i>Notifications</div>
+        <div class="sn-item" onclick="showPanel('accounts')" id="sn-accounts"><i class="ti ti-users"></i>Manage Accounts</div>
+        <div class="sn-item" onclick="showPanel('system')" id="sn-system"><i class="ti ti-server"></i>System</div>
+        <div class="sn-item" onclick="showPanel('activity')" id="sn-activity"><i class="ti ti-history"></i>Activity Log</div>
+        <div class="sn-item danger" onclick="showPanel('danger')" id="sn-danger"><i class="ti ti-alert-triangle"></i>Danger Zone</div>
+      </div>
+
+      <!-- RIGHT PANELS -->
+      <div>
+
+        <!-- ── MY ACCOUNT ── -->
+        <div class="settings-panel active" id="panel-account">
+
+          <!-- Profile Hero -->
+          <div class="s-card">
+            <div class="s-card-body" style="padding:0">
+              <div class="profile-hero">
+                <div class="profile-ava-wrap">
+                  <div class="profile-ava" id="profileAvatar" onclick="document.getElementById('avatarInput').click()">AD</div>
+                  <div class="profile-ava-edit" onclick="document.getElementById('avatarInput').click()"><i class="ti ti-camera"></i></div>
+                  <input type="file" id="avatarInput" accept="image/*" style="display:none" onchange="handleAvatarChange(event)"/>
+                </div>
+                <div class="profile-info">
+                  <h2 id="heroName">Admin User</h2>
+                  <p id="heroEmail">admin@edunova.edu</p>
+                  <div class="profile-badges">
+                    <span class="p-badge"><i class="ti ti-shield-check" style="font-size:10px"></i> Super Admin</span>
+                    <span class="p-badge"><i class="ti ti-circle-check" style="font-size:10px"></i> Verified</span>
+                    <span class="p-badge" id="memberSince">Joined 2024</span>
+                  </div>
+                </div>
+                <div class="profile-actions">
+                  <button class="btn btn-sm" style="background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.25)" onclick="document.getElementById('avatarInput').click()"><i class="ti ti-upload"></i>Upload Photo</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Personal Info -->
+          <div class="s-card">
+            <div class="s-card-head">
+              <div class="s-card-head-left">
+                <div class="s-card-head-icon" style="background:#EDE9FE;color:#6D28D9"><i class="ti ti-id-badge"></i></div>
+                <div>
+                  <h2>Personal Information</h2>
+                  <p>Update your name, email and contact details</p>
+                </div>
+              </div>
+            </div>
+            <div class="s-card-body">
+              <div class="form-grid">
+                <div class="form-group">
+                  <label class="form-label">First Name <span class="req">*</span></label>
+                  <input class="form-input" id="firstName" value="Admin" placeholder="First name"/>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Last Name <span class="req">*</span></label>
+                  <input class="form-input" id="lastName" value="User" placeholder="Last name"/>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Email Address <span class="req">*</span></label>
+                  <input class="form-input" id="email" type="email" value="admin@edunova.edu" placeholder="your@email.com"/>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Phone Number</label>
+                  <input class="form-input" id="phone" value="+237 6XX XXX XXXX" placeholder="+237 6XX XXX XXXX"/>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Role</label>
+                  <input class="form-input" value="Super Administrator" disabled/>
+                  <span class="form-hint">Role is managed by system</span>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Department</label>
+                  <input class="form-input" id="department" value="Administration" placeholder="Your department"/>
+                </div>
+                <div class="form-group full">
+                  <label class="form-label">Bio / Notes</label>
+                  <textarea class="form-input" id="bio" placeholder="Brief description about yourself…">EduNova platform administrator. Responsible for system management and user oversight.</textarea>
+                </div>
+              </div>
+              <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:18px">
+                <button class="btn btn-ghost btn-sm" onclick="resetPersonalInfo()"><i class="ti ti-refresh"></i> Reset</button>
+                <button class="btn btn-primary btn-sm" onclick="savePersonalInfo()"><i class="ti ti-check"></i> Save Changes</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Profile Photo -->
+          <div class="s-card">
+            <div class="s-card-head">
+              <div class="s-card-head-left">
+                <div class="s-card-head-icon" style="background:#FDF2F8;color:#EC4899"><i class="ti ti-photo"></i></div>
+                <div><h2>Profile Photo</h2><p>Upload or change your avatar</p></div>
+              </div>
+            </div>
+            <div class="s-card-body" style="display:flex;gap:20px;align-items:flex-start;flex-wrap:wrap">
+              <div style="flex:1;min-width:180px">
+                <div class="avatar-upload-area" onclick="document.getElementById('avatarInput').click()">
+                  <i class="ti ti-cloud-upload"></i>
+                  <p>Click to upload photo</p>
+                  <span>PNG, JPG, GIF up to 5MB</span>
+                </div>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:10px;flex-shrink:0">
+                <p style="font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.5px">Preview</p>
+                <div id="avatarPreviewLg" style="width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,var(--pk),var(--pu-soft));display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:700;color:#fff;border:3px solid var(--border)">AD</div>
+                <div id="avatarPreviewSm" style="width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--pk),var(--pu-soft));display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#fff;border:2px solid var(--border)">AD</div>
+                <button class="btn btn-danger-outline btn-xs" onclick="removeAvatar()"><i class="ti ti-trash"></i> Remove</button>
+              </div>
+            </div>
+          </div>
+
+        </div><!-- /panel-account -->
+
+        <!-- ── SECURITY ── -->
+        <div class="settings-panel" id="panel-security">
+
+          <div class="s-card">
+            <div class="s-card-head">
+              <div class="s-card-head-left">
+                <div class="s-card-head-icon" style="background:#EDE9FE;color:#6D28D9"><i class="ti ti-lock"></i></div>
+                <div><h2>Change Password</h2><p>Use a strong password of at least 8 characters</p></div>
+              </div>
+            </div>
+            <div class="s-card-body">
+              <div class="form-grid">
+                <div class="form-group full">
+                  <label class="form-label">Current Password <span class="req">*</span></label>
+                  <div class="input-icon-wrap">
+                    <input class="form-input" type="password" id="currentPwd" placeholder="Enter current password"/>
+                    <span class="eye-btn" onclick="togglePwd('currentPwd',this)"><i class="ti ti-eye"></i></span>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">New Password <span class="req">*</span></label>
+                  <div class="input-icon-wrap">
+                    <input class="form-input" type="password" id="newPwd" placeholder="New password" oninput="checkPwdStrength(this.value)"/>
+                    <span class="eye-btn" onclick="togglePwd('newPwd',this)"><i class="ti ti-eye"></i></span>
+                  </div>
+                  <div class="pwd-strength" id="pwdStrength" style="display:none">
+                    <div class="pwd-bars">
+                      <div class="pwd-bar" id="pb1"></div><div class="pwd-bar" id="pb2"></div>
+                      <div class="pwd-bar" id="pb3"></div><div class="pwd-bar" id="pb4"></div>
+                    </div>
+                    <span class="pwd-strength-text" id="pwdStrengthText"></span>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Confirm New Password <span class="req">*</span></label>
+                  <div class="input-icon-wrap">
+                    <input class="form-input" type="password" id="confirmPwd" placeholder="Repeat new password"/>
+                    <span class="eye-btn" onclick="togglePwd('confirmPwd',this)"><i class="ti ti-eye"></i></span>
+                  </div>
+                </div>
+              </div>
+              <div class="info-row" style="margin-top:14px"><i class="ti ti-info-circle"></i>Your password must be at least 8 characters and include letters, numbers and symbols.</div>
+              <div style="display:flex;justify-content:flex-end;margin-top:16px">
+                <button class="btn btn-primary btn-sm" onclick="changePassword()"><i class="ti ti-lock-check"></i> Update Password</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2FA -->
+          <div class="s-card">
+            <div class="s-card-head">
+              <div class="s-card-head-left">
+                <div class="s-card-head-icon" style="background:#ECFDF5;color:#065F46"><i class="ti ti-device-mobile"></i></div>
+                <div><h2>Two-Factor Authentication</h2><p>Add an extra layer of security to your account</p></div>
+              </div>
+              <span class="pill" style="background:#FEF2F2;color:#991B1B;border-color:#FECACA">Disabled</span>
+            </div>
+            <div class="s-card-body">
+              <div class="toggle-row">
+                <div class="toggle-info">
+                  <h4>Enable 2FA via Authenticator App</h4>
+                  <p>Use Google Authenticator, Authy or any TOTP app</p>
+                </div>
+                <label class="toggle-switch">
+                  <input type="checkbox" id="toggle2fa" onchange="toggle2FA(this.checked)"/>
+                  <span class="toggle-track"></span>
+                </label>
+              </div>
+              <div class="toggle-row">
+                <div class="toggle-info">
+                  <h4>SMS Backup Code</h4>
+                  <p>Receive a one-time code via SMS when logging in</p>
+                </div>
+                <label class="toggle-switch">
+                  <input type="checkbox"/>
+                  <span class="toggle-track"></span>
+                </label>
+              </div>
+              <div class="toggle-row">
+                <div class="toggle-info">
+                  <h4>Login Alerts via Email</h4>
+                  <p>Get notified when a new login is detected</p>
+                </div>
+                <label class="toggle-switch">
+                  <input type="checkbox" checked/>
+                  <span class="toggle-track"></span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Active Sessions -->
+          <div class="s-card">
+            <div class="s-card-head">
+              <div class="s-card-head-left">
+                <div class="s-card-head-icon" style="background:#EFF6FF;color:#1E40AF"><i class="ti ti-devices"></i></div>
+                <div><h2>Active Sessions</h2><p>Devices currently logged into your account</p></div>
+              </div>
+              <button class="btn btn-danger-outline btn-sm" onclick="revokeAllSessions()"><i class="ti ti-logout"></i> Revoke All</button>
+            </div>
+            <div class="s-card-body" style="padding:0">
+              <div id="sessionsList"></div>
+            </div>
+          </div>
+
+        </div><!-- /panel-security -->
+
+        <!-- ── APPEARANCE ── -->
+        <div class="settings-panel" id="panel-appearance">
+          <div class="s-card">
+            <div class="s-card-head">
+              <div class="s-card-head-left">
+                <div class="s-card-head-icon" style="background:#FDF2F8;color:#EC4899"><i class="ti ti-palette"></i></div>
+                <div><h2>Theme & Color</h2><p>Pick the look that suits you best</p></div>
+              </div>
+            </div>
+            <div class="s-card-body">
+              <p style="font-size:12.5px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:12px">Color Themes</p>
+              <div class="theme-grid" id="themeGrid">
+                <div class="theme-card selected" onclick="selectThemeCard(this,'purple')">
+                  <div class="theme-preview" style="background:linear-gradient(135deg,#2D1B69,#6D28D9,#EC4899)"></div>
+                  <div class="theme-card-label"><i class="ti ti-sparkles" style="color:#6D28D9"></i>Purple Rose<span class="check-mark"><i class="ti ti-check"></i></span></div>
+                </div>
+                <div class="theme-card" onclick="selectThemeCard(this,'teal')">
+                  <div class="theme-preview" style="background:linear-gradient(135deg,#042F2E,#0F766E,#06B6D4)"></div>
+                  <div class="theme-card-label"><i class="ti ti-wave-sine" style="color:#0F766E"></i>Ocean Teal<span class="check-mark"><i class="ti ti-check"></i></span></div>
+                </div>
+                <div class="theme-card" onclick="selectThemeCard(this,'amber')">
+                  <div class="theme-preview" style="background:linear-gradient(135deg,#451A03,#B45309,#F59E0B)"></div>
+                  <div class="theme-card-label"><i class="ti ti-sun" style="color:#B45309"></i>Warm Amber<span class="check-mark"><i class="ti ti-check"></i></span></div>
+                </div>
+                <div class="theme-card" onclick="selectThemeCard(this,'blue')">
+                  <div class="theme-preview" style="background:linear-gradient(135deg,#0F172A,#1D4ED8,#6366F1)"></div>
+                  <div class="theme-card-label"><i class="ti ti-moon" style="color:#1D4ED8"></i>Midnight Blue<span class="check-mark"><i class="ti ti-check"></i></span></div>
+                </div>
+                <div class="theme-card" onclick="selectThemeCard(this,'green')">
+                  <div class="theme-preview" style="background:linear-gradient(135deg,#052E16,#166534,#22C55E)"></div>
+                  <div class="theme-card-label"><i class="ti ti-leaf" style="color:#166534"></i>Forest Green<span class="check-mark"><i class="ti ti-check"></i></span></div>
+                </div>
+                <div class="theme-card" onclick="selectThemeCard(this,'dark')">
+                  <div class="theme-preview" style="background:linear-gradient(135deg,#0A0914,#1E1840,#A78BFA)"></div>
+                  <div class="theme-card-label"><i class="ti ti-stars" style="color:#A78BFA"></i>Dark Mode<span class="check-mark"><i class="ti ti-check"></i></span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="s-card">
+            <div class="s-card-head">
+              <div class="s-card-head-left">
+                <div class="s-card-head-icon" style="background:#EDE9FE;color:#6D28D9"><i class="ti ti-layout"></i></div>
+                <div><h2>Layout & Display</h2><p>Customize the interface to your workflow</p></div>
+              </div>
+            </div>
+            <div class="s-card-body">
+              <div class="toggle-row">
+                <div class="toggle-info"><h4>Compact Sidebar</h4><p>Show icons only by default on startup</p></div>
+                <label class="toggle-switch"><input type="checkbox" id="compactSidebar"/><span class="toggle-track"></span></label>
+              </div>
+              <div class="toggle-row">
+                <div class="toggle-info"><h4>Show Announcements Panel</h4><p>Display the mini announcements feed in the sidebar</p></div>
+                <label class="toggle-switch"><input type="checkbox" checked id="showAnn"/><span class="toggle-track"></span></label>
+              </div>
+              <div class="toggle-row">
+                <div class="toggle-info"><h4>Animations</h4><p>Enable page transitions and card animations</p></div>
+                <label class="toggle-switch"><input type="checkbox" checked/><span class="toggle-track"></span></label>
+              </div>
+              <div class="toggle-row">
+                <div class="toggle-info"><h4>Dense Data Tables</h4><p>Show more rows with reduced padding</p></div>
+                <label class="toggle-switch"><input type="checkbox"/><span class="toggle-track"></span></label>
+              </div>
+              <div style="margin-top:16px;display:grid;grid-template-columns:1fr 1fr;gap:14px">
+                <div class="form-group">
+                  <label class="form-label">Default View (Students)</label>
+                  <select class="form-select">
+                    <option>Grid view</option>
+                    <option>List view</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Language</label>
+                  <select class="form-select">
+                    <option>English</option>
+                    <option>Français</option>
+                    <option>العربية</option>
+                  </select>
+                </div>
+              </div>
+              <div style="display:flex;justify-content:flex-end;margin-top:18px">
+                <button class="btn btn-primary btn-sm" onclick="saveAppearance()"><i class="ti ti-check"></i> Save Preferences</button>
+              </div>
+            </div>
+          </div>
+        </div><!-- /panel-appearance -->
+
+        <!-- ── NOTIFICATIONS ── -->
+        <div class="settings-panel" id="panel-notifications">
+          <div class="s-card">
+            <div class="s-card-head">
+              <div class="s-card-head-left">
+                <div class="s-card-head-icon" style="background:#EDE9FE;color:#6D28D9"><i class="ti ti-bell"></i></div>
+                <div><h2>Notification Preferences</h2><p>Choose what you want to be notified about</p></div>
+              </div>
+            </div>
+            <div class="s-card-body">
+              <p style="font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin-bottom:10px">Academic</p>
+              <div class="toggle-row"><div class="toggle-info"><h4>New Student Enrollment</h4><p>When a student registers for a course</p></div><label class="toggle-switch"><input type="checkbox" checked/><span class="toggle-track"></span></label></div>
+              <div class="toggle-row"><div class="toggle-info"><h4>Course Completion</h4><p>When a student finishes a course</p></div><label class="toggle-switch"><input type="checkbox" checked/><span class="toggle-track"></span></label></div>
+              <div class="toggle-row"><div class="toggle-info"><h4>Attendance Alerts</h4><p>When a student's attendance drops below 60%</p></div><label class="toggle-switch"><input type="checkbox" checked/><span class="toggle-track"></span></label></div>
+              <div class="toggle-row"><div class="toggle-info"><h4>Grade Submissions</h4><p>When a lecturer submits grades</p></div><label class="toggle-switch"><input type="checkbox"/><span class="toggle-track"></span></label></div>
+              <p style="font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin:18px 0 10px">System</p>
+              <div class="toggle-row"><div class="toggle-info"><h4>System Maintenance Alerts</h4><p>Scheduled downtime and update notifications</p></div><label class="toggle-switch"><input type="checkbox" checked/><span class="toggle-track"></span></label></div>
+              <div class="toggle-row"><div class="toggle-info"><h4>New Admin Account Created</h4><p>When another admin adds a new account</p></div><label class="toggle-switch"><input type="checkbox" checked/><span class="toggle-track"></span></label></div>
+              <div class="toggle-row"><div class="toggle-info"><h4>Security Login Alerts</h4><p>When your account is accessed from a new device</p></div><label class="toggle-switch"><input type="checkbox" checked/><span class="toggle-track"></span></label></div>
+              <p style="font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin:18px 0 10px">Delivery</p>
+              <div class="toggle-row"><div class="toggle-info"><h4>Email Notifications</h4><p>Send alerts to admin@edunova.edu</p></div><label class="toggle-switch"><input type="checkbox" checked/><span class="toggle-track"></span></label></div>
+              <div class="toggle-row"><div class="toggle-info"><h4>In-App Notifications</h4><p>Show badge and bell alerts in the platform</p></div><label class="toggle-switch"><input type="checkbox" checked/><span class="toggle-track"></span></label></div>
+              <div class="toggle-row"><div class="toggle-info"><h4>SMS Alerts (Critical only)</h4><p>Text messages for urgent security events</p></div><label class="toggle-switch"><input type="checkbox"/><span class="toggle-track"></span></label></div>
+              <div style="display:flex;justify-content:flex-end;margin-top:18px">
+                <button class="btn btn-primary btn-sm" onclick="showToast('Notification preferences saved','success')"><i class="ti ti-check"></i> Save Preferences</button>
+              </div>
+            </div>
+          </div>
+        </div><!-- /panel-notifications -->
+
+        <!-- ── MANAGE ACCOUNTS ── -->
+        <div class="settings-panel" id="panel-accounts">
+          <div class="s-card">
+            <div class="s-card-head">
+              <div class="s-card-head-left">
+                <div class="s-card-head-icon" style="background:#EDE9FE;color:#6D28D9"><i class="ti ti-users"></i></div>
+                <div><h2>Admin Accounts</h2><p>Manage who has access to the EduNova platform</p></div>
+              </div>
+              <button class="btn btn-primary btn-sm" onclick="openAddAccountModal()"><i class="ti ti-user-plus"></i> Add Account</button>
+            </div>
+            <div style="overflow-x:auto">
+              <table class="accounts-table" id="accountsTable">
+                <thead><tr><th>User</th><th>Role</th><th>Status</th><th>Last Login</th><th>Actions</th></tr></thead>
+                <tbody id="accountsTbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Switch / Add Account Quick Panel -->
+          <div class="s-card">
+            <div class="s-card-head">
+              <div class="s-card-head-left">
+                <div class="s-card-head-icon" style="background:#FDF2F8;color:#EC4899"><i class="ti ti-switch-horizontal"></i></div>
+                <div><h2>Switch Account</h2><p>Quickly switch between your linked accounts</p></div>
+              </div>
+            </div>
+            <div class="s-card-body" style="display:flex;flex-direction:column;gap:10px" id="switchAccountList"></div>
+          </div>
+        </div><!-- /panel-accounts -->
+
+        <!-- ── SYSTEM ── -->
+        <div class="settings-panel" id="panel-system">
+          <div class="s-card">
+            <div class="s-card-head">
+              <div class="s-card-head-left">
+                <div class="s-card-head-icon" style="background:#EFF6FF;color:#1E40AF"><i class="ti ti-server"></i></div>
+                <div><h2>System Information</h2><p>Platform status and configuration</p></div>
+              </div>
+              <span class="pill" style="background:#ECFDF5;color:#065F46;border-color:#6EE7B7">● Operational</span>
+            </div>
+            <div class="s-card-body">
+              <div class="form-grid">
+                <div class="info-item-box"><div class="ib-label">Platform Version</div><div class="ib-val">EduNova v2.4.1</div></div>
+                <div class="info-item-box"><div class="ib-label">Environment</div><div class="ib-val">Production</div></div>
+                <div class="info-item-box"><div class="ib-label">Database</div><div class="ib-val">PostgreSQL 15.2</div></div>
+                <div class="info-item-box"><div class="ib-label">Last Backup</div><div class="ib-val">Today, 03:00 AM</div></div>
+                <div class="info-item-box"><div class="ib-label">Server Region</div><div class="ib-val">Africa / Yaoundé</div></div>
+                <div class="info-item-box"><div class="ib-label">Uptime</div><div class="ib-val" id="uptimeVal">—</div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="s-card">
+            <div class="s-card-head">
+              <div class="s-card-head-left">
+                <div class="s-card-head-icon" style="background:#FFFBEB;color:#92400E"><i class="ti ti-adjustments"></i></div>
+                <div><h2>Platform Settings</h2><p>Global configuration for the institution</p></div>
+              </div>
+            </div>
+            <div class="s-card-body">
+              <div class="form-grid">
+                <div class="form-group">
+                  <label class="form-label">Institution Name</label>
+                  <input class="form-input" value="EduNova University"/>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Academic Year</label>
+                  <input class="form-input" value="2024 – 2025"/>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Minimum Attendance (%)</label>
+                  <input class="form-input" type="number" value="60" min="0" max="100"/>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Max Students per Course</label>
+                  <input class="form-input" type="number" value="50"/>
+                </div>
+                <div class="form-group full">
+                  <label class="form-label">Institution Address</label>
+                  <input class="form-input" value="Yaoundé, Centre Region, Cameroon"/>
+                </div>
+              </div>
+              <div class="toggle-row" style="margin-top:16px">
+                <div class="toggle-info"><h4>Maintenance Mode</h4><p>Temporarily disable access for non-admins</p></div>
+                <label class="toggle-switch"><input type="checkbox"/><span class="toggle-track"></span></label>
+              </div>
+              <div class="toggle-row">
+                <div class="toggle-info"><h4>Student Self-Registration</h4><p>Allow students to create their own accounts</p></div>
+                <label class="toggle-switch"><input type="checkbox" checked/><span class="toggle-track"></span></label>
+              </div>
+              <div class="toggle-row">
+                <div class="toggle-info"><h4>Auto-Backup (Daily)</h4><p>Automatically back up the database every night at 3 AM</p></div>
+                <label class="toggle-switch"><input type="checkbox" checked/><span class="toggle-track"></span></label>
+              </div>
+              <div style="display:flex;justify-content:flex-end;margin-top:18px">
+                <button class="btn btn-primary btn-sm" onclick="showToast('System settings saved','success')"><i class="ti ti-check"></i> Save Settings</button>
+              </div>
+            </div>
+          </div>
+        </div><!-- /panel-system -->
+
+        <!-- ── ACTIVITY LOG ── -->
+        <div class="settings-panel" id="panel-activity">
+          <div class="s-card">
+            <div class="s-card-head">
+              <div class="s-card-head-left">
+                <div class="s-card-head-icon" style="background:#EDE9FE;color:#6D28D9"><i class="ti ti-history"></i></div>
+                <div><h2>Activity Log</h2><p>Recent actions performed on your account</p></div>
+              </div>
+              <button class="btn btn-ghost btn-sm" onclick="showToast('Log exported','success')"><i class="ti ti-download"></i> Export</button>
+            </div>
+            <div class="s-card-body" style="padding:0 22px">
+              <div id="activityLogList"></div>
+            </div>
+          </div>
+        </div><!-- /panel-activity -->
+
+        <!-- ── DANGER ZONE ── -->
+        <div class="settings-panel" id="panel-danger">
+          <div class="s-card" style="border-color:#FECACA">
+            <div class="s-card-head" style="background:#FEF2F2;border-color:#FECACA">
+              <div class="s-card-head-left">
+                <div class="s-card-head-icon" style="background:#FEE2E2;color:#991B1B"><i class="ti ti-alert-triangle"></i></div>
+                <div><h2 style="color:#991B1B">Danger Zone</h2><p style="color:#B91C1C">Irreversible and destructive actions</p></div>
+              </div>
+            </div>
+            <div class="s-card-body">
+              <div class="warn-row" style="margin-bottom:16px"><i class="ti ti-alert-circle"></i>Actions in this section are permanent. Please proceed with caution.</div>
+              <div class="danger-zone">
+                <div class="dz-row">
+                  <div class="dz-info"><h4>Export All Data</h4><p>Download a full export of all students, courses and grades as CSV</p></div>
+                  <button class="btn btn-danger-outline btn-sm" onclick="showToast('Export started…','warn')"><i class="ti ti-download"></i> Export</button>
+                </div>
+                <div class="dz-row">
+                  <div class="dz-info"><h4>Revoke All Active Sessions</h4><p>Immediately log out all devices including this one</p></div>
+                  <button class="btn btn-danger-outline btn-sm" onclick="revokeAllSessions()"><i class="ti ti-logout-2"></i> Revoke All</button>
+                </div>
+                <div class="dz-row">
+                  <div class="dz-info"><h4>Reset Platform Settings</h4><p>Restore all system settings to their factory defaults</p></div>
+                  <button class="btn btn-danger-outline btn-sm" onclick="openConfirmModal('reset')"><i class="ti ti-refresh-alert"></i> Reset</button>
+                </div>
+                <div class="dz-row">
+                  <div class="dz-info"><h4>Deactivate This Account</h4><p>Temporarily disable your admin account (can be re-enabled)</p></div>
+                  <button class="btn btn-danger-outline btn-sm" onclick="openConfirmModal('deactivate')"><i class="ti ti-user-off"></i> Deactivate</button>
+                </div>
+                <div class="dz-row">
+                  <div class="dz-info"><h4>Delete Account Permanently</h4><p>Permanently remove your admin account and all associated data. Cannot be undone.</p></div>
+                  <button class="btn btn-danger btn-sm" onclick="openConfirmModal('delete')"><i class="ti ti-trash"></i> Delete Account</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- LOGOUT CARD -->
+          <div class="s-card">
+            <div class="s-card-head">
+              <div class="s-card-head-left">
+                <div class="s-card-head-icon" style="background:#FEF2F2;color:#991B1B"><i class="ti ti-logout"></i></div>
+                <div><h2>Sign Out</h2><p>Log out from the EduNova platform</p></div>
+              </div>
+            </div>
+            <div class="s-card-body" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
+              <div>
+                <p style="font-size:13.5px;font-weight:600;color:var(--text)">You are signed in as <span style="color:var(--pu)" id="signedInAs">admin@edunova.edu</span></p>
+                <p style="font-size:12px;color:var(--muted);margin-top:3px">Last active: just now · Yaoundé, Cameroon</p>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button class="btn btn-ghost btn-sm" onclick="openLogoutModal(false)"><i class="ti ti-logout"></i> Sign out this device</button>
+                <button class="btn btn-danger btn-sm" onclick="openLogoutModal(true)"><i class="ti ti-logout-2"></i> Sign out all devices</button>
+              </div>
+            </div>
+          </div>
+        </div><!-- /panel-danger -->
+
+      </div><!-- /right panels -->
+    </div><!-- /settings-layout -->
+
+    <div style="height:40px"></div>
+  </div><!-- /content -->
+</div><!-- /main -->
+</div><!-- /shell -->
+
+<!-- ══ ADD ACCOUNT MODAL ══ -->
+<div class="modal-overlay" id="addAccountModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3><i class="ti ti-user-plus" style="color:var(--pu);margin-right:6px"></i>Add New Account</h3>
+      <div class="modal-close" onclick="closeModal('addAccountModal')"><i class="ti ti-x"></i></div>
+    </div>
+    <div class="modal-body">
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+          <div class="form-group"><label class="form-label">First Name <span class="req">*</span></label><input class="form-input" id="newAccFn" placeholder="First name"/></div>
+          <div class="form-group"><label class="form-label">Last Name <span class="req">*</span></label><input class="form-input" id="newAccLn" placeholder="Last name"/></div>
+        </div>
+        <div class="form-group"><label class="form-label">Email Address <span class="req">*</span></label><input class="form-input" id="newAccEmail" type="email" placeholder="user@edunova.edu"/></div>
+        <div class="form-group">
+          <label class="form-label">Role <span class="req">*</span></label>
+          <select class="form-select" id="newAccRole">
+            <option value="admin">Admin</option>
+            <option value="moderator">Moderator</option>
+            <option value="viewer">Viewer (Read-only)</option>
+          </select>
+        </div>
+        <div class="form-group"><label class="form-label">Temporary Password <span class="req">*</span></label>
+          <div class="input-icon-wrap"><input class="form-input" id="newAccPwd" type="password" placeholder="Set a temporary password"/><span class="eye-btn" onclick="togglePwd('newAccPwd',this)"><i class="ti ti-eye"></i></span></div>
+          <span class="form-hint">User will be prompted to change this on first login</span>
+        </div>
+        <div class="info-row"><i class="ti ti-info-circle"></i>An invitation email will be sent to the address above.</div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('addAccountModal')">Cancel</button>
+      <button class="btn btn-primary btn-sm" onclick="addAccount()"><i class="ti ti-user-plus"></i> Create Account</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ LOGOUT MODAL ══ -->
+<div class="modal-overlay" id="logoutModal">
+  <div class="modal" style="max-width:420px">
+    <div class="modal-head">
+      <h3><i class="ti ti-logout" style="color:var(--danger);margin-right:6px"></i>Sign Out</h3>
+      <div class="modal-close" onclick="closeModal('logoutModal')"><i class="ti ti-x"></i></div>
+    </div>
+    <div class="modal-body">
+      <div style="text-align:center;padding:10px 0">
+        <div style="width:56px;height:56px;border-radius:50%;background:#FEF2F2;display:flex;align-items:center;justify-content:center;font-size:26px;color:var(--danger);margin:0 auto 14px"><i class="ti ti-logout"></i></div>
+        <h3 style="font-size:16px;font-weight:700;color:var(--text);margin-bottom:8px" id="logoutTitle">Sign out from this device?</h3>
+        <p style="font-size:13px;color:var(--muted)" id="logoutDesc">You will be redirected to the login page.</p>
+      </div>
+    </div>
+    <div class="modal-foot" style="justify-content:center;gap:12px">
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('logoutModal')">Cancel</button>
+      <button class="btn btn-danger btn-sm" onclick="performLogout()"><i class="ti ti-logout"></i> Yes, Sign Out</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ CONFIRM MODAL ══ -->
+<div class="modal-overlay" id="confirmModal">
+  <div class="modal" style="max-width:420px">
+    <div class="modal-head">
+      <h3 id="confirmTitle">Confirm Action</h3>
+      <div class="modal-close" onclick="closeModal('confirmModal')"><i class="ti ti-x"></i></div>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:13.5px;color:var(--text);margin-bottom:14px" id="confirmDesc"></p>
+      <div class="form-group">
+        <label class="form-label">Type <strong id="confirmWord"></strong> to confirm</label>
+        <input class="form-input" id="confirmInput" placeholder="Type here…" oninput="checkConfirm(this.value)"/>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('confirmModal')">Cancel</button>
+      <button class="btn btn-danger btn-sm" id="confirmBtn" disabled onclick="executeConfirm()"><i class="ti ti-check"></i> Confirm</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ EDIT ACCOUNT MODAL ══ -->
+<div class="modal-overlay" id="editAccountModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3><i class="ti ti-edit" style="color:var(--pu);margin-right:6px"></i>Edit Account</h3>
+      <div class="modal-close" onclick="closeModal('editAccountModal')"><i class="ti ti-x"></i></div>
+    </div>
+    <div class="modal-body">
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <input type="hidden" id="editAccId"/>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+          <div class="form-group"><label class="form-label">First Name</label><input class="form-input" id="editAccFn"/></div>
+          <div class="form-group"><label class="form-label">Last Name</label><input class="form-input" id="editAccLn"/></div>
+        </div>
+        <div class="form-group"><label class="form-label">Email</label><input class="form-input" id="editAccEmail" type="email"/></div>
+        <div class="form-group">
+          <label class="form-label">Role</label>
+          <select class="form-select" id="editAccRole">
+            <option value="super">Super Admin</option>
+            <option value="admin">Admin</option>
+            <option value="moderator">Moderator</option>
+            <option value="viewer">Viewer</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Status</label>
+          <select class="form-select" id="editAccStatus">
+            <option value="active">Active</option>
+            <option value="inactive">Inactive</option>
+            <option value="suspended">Suspended</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('editAccountModal')">Cancel</button>
+      <button class="btn btn-primary btn-sm" onclick="saveEditAccount()"><i class="ti ti-check"></i> Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast-wrap" id="toastWrap"></div>
+
+<!-- Inline box for system info -->
+<style>
+.info-item-box{background:var(--pu-pale);border:1px solid var(--pu-mid);border-radius:10px;padding:12px 14px}
+.ib-label{font-size:10.5px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin-bottom:4px}
+.ib-val{font-size:14px;font-weight:600;color:var(--text)}
+.session-row{display:flex;align-items:center;gap:14px;padding:12px 22px;border-top:1px solid var(--border)}
+.session-row:first-child{border-top:none}
+.session-icon{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.session-info{flex:1;min-width:0}
+.session-info p{font-size:13px;font-weight:600;color:var(--text)}
+.session-info span{font-size:11.5px;color:var(--muted)}
+.switch-acc-row{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;border:1px solid var(--border);cursor:pointer;transition:all .18s}
+.switch-acc-row:hover{border-color:var(--pu-soft);background:var(--pu-pale)}
+.switch-acc-row.current{border-color:var(--pu);background:var(--pu-pale)}
+</style>
+
+<script>
+/* ══════════════════════════════════════
+   STATE
+══════════════════════════════════════ */
+let currentPanel = 'account';
+let confirmAction = '';
+let logoutAll = false;
+let accounts = [
+  {id:1, fn:'Admin', ln:'User', email:'admin@edunova.edu', role:'super', status:'active', lastLogin:'Just now', color:'#6D28D9', current:true},
+  {id:2, fn:'Marie', ln:'Nguema', email:'m.nguema@edunova.edu', role:'admin', status:'active', lastLogin:'2 hours ago', color:'#EC4899', current:false},
+  {id:3, fn:'Paul', ln:'Ateba', email:'p.ateba@edunova.edu', role:'moderator', status:'active', lastLogin:'Yesterday', color:'#0F766E', current:false},
+  {id:4, fn:'Claire', ln:'Foko', email:'c.foko@edunova.edu', role:'viewer', status:'inactive', lastLogin:'3 days ago', color:'#B45309', current:false},
+];
+
+const sessions = [
+  {icon:'ti-device-laptop', label:'Chrome on Windows 11', loc:'Yaoundé, Cameroon', time:'Current session', current:true, bg:'#EDE9FE', col:'#6D28D9'},
+  {icon:'ti-device-mobile', label:'Safari on iPhone 14', loc:'Douala, Cameroon', time:'2 hours ago', current:false, bg:'#FDF2F8', col:'#EC4899'},
+  {icon:'ti-device-desktop', label:'Firefox on macOS', loc:'Bafoussam, Cameroon', time:'5 days ago', current:false, bg:'#EFF6FF', col:'#1E40AF'},
+];
+
+const activityLog = [
+  {icon:'ti-login', bg:'#ECFDF5', col:'#065F46', text:'Logged in from Chrome on Windows 11', time:'Just now', badge:'Login', badgeCol:'#065F46', badgeBg:'#ECFDF5'},
+  {icon:'ti-user-edit', bg:'#EDE9FE', col:'#6D28D9', text:'Updated profile information (phone number)', time:'1 hour ago', badge:'Profile', badgeCol:'#4C1D95', badgeBg:'#EDE9FE'},
+  {icon:'ti-user-plus', bg:'#FDF2F8', col:'#EC4899', text:'Added new account: Paul Ateba (Moderator)', time:'Yesterday', badge:'Accounts', badgeCol:'#9D174D', badgeBg:'#FDF2F8'},
+  {icon:'ti-lock', bg:'#FFFBEB', col:'#92400E', text:'Password changed successfully', time:'3 days ago', badge:'Security', badgeCol:'#92400E', badgeBg:'#FFFBEB'},
+  {icon:'ti-palette', bg:'#EFF6FF', col:'#1E40AF', text:'Theme changed to "Midnight Blue"', time:'1 week ago', badge:'Appearance', badgeCol:'#1E40AF', badgeBg:'#EFF6FF'},
+  {icon:'ti-certificate', bg:'#ECFDF5', col:'#065F46', text:'Exported student certificates report (CSV)', time:'1 week ago', badge:'Export', badgeCol:'#065F46', badgeBg:'#ECFDF5'},
+  {icon:'ti-settings', bg:'#EDE9FE', col:'#6D28D9', text:'Updated minimum attendance threshold to 60%', time:'2 weeks ago', badge:'System', badgeCol:'#4C1D95', badgeBg:'#EDE9FE'},
+  {icon:'ti-logout', bg:'#FEF2F2', col:'#991B1B', text:'Signed out from all devices', time:'2 weeks ago', badge:'Security', badgeCol:'#991B1B', badgeBg:'#FEF2F2'},
+];
+
+/* ══════════════════════════════════════
+   PANEL NAVIGATION
+══════════════════════════════════════ */
+function showPanel(name){
+  document.querySelectorAll('.settings-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.sn-item').forEach(i=>i.classList.remove('active'));
+  document.getElementById('panel-'+name).classList.add('active');
+  document.getElementById('sn-'+name).classList.add('active');
+  currentPanel = name;
+  if(name==='accounts') renderAccounts();
+  if(name==='activity') renderActivityLog();
+  if(name==='security') renderSessions();
+  if(name==='system')   document.getElementById('uptimeVal').textContent = getUptime();
+  // close mobile sidebar
+  closeMobileSidebar();
+}
+
+/* ══════════════════════════════════════
+   RENDER HELPERS
+══════════════════════════════════════ */
+function getInitials(fn,ln){ return ((fn||'?')[0]+(ln||'?')[0]).toUpperCase(); }
+
+function renderAccounts(){
+  const tbody = document.getElementById('accountsTbody');
+  tbody.innerHTML = accounts.map(a=>`
+    <tr>
+      <td>
+        <div class="acc-user">
+          <div class="acc-ava" style="background:${a.color}">${getInitials(a.fn,a.ln)}</div>
+          <div>
+            <div class="acc-name">${esc(a.fn)} ${esc(a.ln)} ${a.current?'<span style="font-size:10px;background:#EDE9FE;color:#6D28D9;padding:1px 6px;border-radius:10px;font-weight:600;margin-left:4px">You</span>':''}</div>
+            <div class="acc-email">${esc(a.email)}</div>
+          </div>
+        </div>
+      </td>
+      <td><span class="role-badge ${a.role}">${{super:'Super Admin',admin:'Admin',moderator:'Moderator',viewer:'Viewer'}[a.role]}</span></td>
+      <td><span style="font-size:12px;font-weight:600;color:${a.status==='active'?'#065F46':a.status==='inactive'?'#374151':'#991B1B'}">
+        <span class="status-dot" style="background:${a.status==='active'?'#10B981':a.status==='inactive'?'#9CA3AF':'#EF4444'}"></span>${a.status.charAt(0).toUpperCase()+a.status.slice(1)}
+      </span></td>
+      <td style="font-size:12.5px;color:var(--muted)">${esc(a.lastLogin)}</td>
+      <td>
+        <div style="display:flex;gap:5px">
+          <button class="btn btn-outline btn-xs" onclick="openEditAccount(${a.id})"><i class="ti ti-edit"></i></button>
+          ${!a.current?`<button class="btn btn-danger-outline btn-xs" onclick="removeAccount(${a.id})"><i class="ti ti-trash"></i></button>`:''}
+        </div>
+      </td>
+    </tr>`).join('');
+
+  // switch account list
+  const swList = document.getElementById('switchAccountList');
+  swList.innerHTML = accounts.map(a=>`
+    <div class="switch-acc-row ${a.current?'current':''}" onclick="switchToAccount(${a.id})">
+      <div class="acc-ava" style="background:${a.color};width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff;flex-shrink:0">${getInitials(a.fn,a.ln)}</div>
+      <div style="flex:1;min-width:0">
+        <div style="font-size:13px;font-weight:600;color:var(--text)">${esc(a.fn)} ${esc(a.ln)}</div>
+        <div style="font-size:11.5px;color:var(--muted)">${{super:'Super Admin',admin:'Admin',moderator:'Moderator',viewer:'Viewer'}[a.role]}</div>
+      </div>
+      ${a.current?'<span class="pill">Active</span>':'<button class="btn btn-outline btn-xs">Switch</button>'}
+    </div>`).join('');
+}
+
+function renderSessions(){
+  document.getElementById('sessionsList').innerHTML = sessions.map(s=>`
+    <div class="session-row">
+      <div class="session-icon" style="background:${s.bg};color:${s.col}"><i class="ti ${s.icon}"></i></div>
+      <div class="session-info">
+        <p>${s.label} ${s.current?'<span style="font-size:10px;background:#ECFDF5;color:#065F46;padding:1px 7px;border-radius:10px;font-weight:600">Current</span>':''}</p>
+        <span>${s.loc} · ${s.time}</span>
+      </div>
+      ${!s.current?`<button class="btn btn-danger-outline btn-xs" onclick="showToast('Session revoked','success')"><i class="ti ti-x"></i> Revoke</button>`:''}
+    </div>`).join('');
+}
+
+function renderActivityLog(){
+  document.getElementById('activityLogList').innerHTML = activityLog.map(a=>`
+    <div class="log-item">
+      <div class="log-icon-wrap" style="background:${a.bg};color:${a.col}"><i class="ti ${a.icon}"></i></div>
+      <div class="log-body"><p>${a.text}</p><span>${a.time}</span></div>
+      <span class="log-badge" style="background:${a.badgeBg};color:${a.badgeCol}">${a.badge}</span>
+    </div>`).join('');
+}
+
+function getUptime(){
+  const h = Math.floor(Math.random()*24+100);
+  return `${Math.floor(h/24)}d ${h%24}h`;
+}
+
+/* ══════════════════════════════════════
+   ACCOUNT ACTIONS
+══════════════════════════════════════ */
+function addAccount(){
+  const fn = document.getElementById('newAccFn').value.trim();
+  const ln = document.getElementById('newAccLn').value.trim();
+  const email = document.getElementById('newAccEmail').value.trim();
+  const role = document.getElementById('newAccRole').value;
+  if(!fn||!ln||!email){ showToast('Please fill all required fields','warn'); return; }
+  const colors=['#6D28D9','#EC4899','#0F766E','#1D4ED8','#B45309'];
+  accounts.push({id:Date.now(),fn,ln,email,role,status:'active',lastLogin:'Just now',color:colors[accounts.length%colors.length],current:false});
+  closeModal('addAccountModal');
+  document.getElementById('newAccFn').value='';
+  document.getElementById('newAccLn').value='';
+  document.getElementById('newAccEmail').value='';
+  document.getElementById('newAccPwd').value='';
+  renderAccounts();
+  showToast(`Account for ${fn} ${ln} created!`,'success');
+}
+
+function openEditAccount(id){
+  const a = accounts.find(x=>x.id===id);
+  if(!a) return;
+  document.getElementById('editAccId').value = a.id;
+  document.getElementById('editAccFn').value = a.fn;
+  document.getElementById('editAccLn').value = a.ln;
+  document.getElementById('editAccEmail').value = a.email;
+  document.getElementById('editAccRole').value = a.role;
+  document.getElementById('editAccStatus').value = a.status;
+  openModal('editAccountModal');
+}
+
+function saveEditAccount(){
+  const id = +document.getElementById('editAccId').value;
+  const a = accounts.find(x=>x.id===id);
+  if(!a) return;
+  a.fn = document.getElementById('editAccFn').value;
+  a.ln = document.getElementById('editAccLn').value;
+  a.email = document.getElementById('editAccEmail').value;
+  a.role = document.getElementById('editAccRole').value;
+  a.status = document.getElementById('editAccStatus').value;
+  closeModal('editAccountModal');
+  renderAccounts();
+  showToast('Account updated successfully','success');
+}
+
+function removeAccount(id){
+  accounts = accounts.filter(a=>a.id!==id);
+  renderAccounts();
+  showToast('Account removed','success');
+}
+
+function switchToAccount(id){
+  accounts.forEach(a=>a.current=a.id===id);
+  const a = accounts.find(x=>x.id===id);
+  document.getElementById('sidebarName').textContent = a.fn+' '+a.ln;
+  document.getElementById('sidebarAva').innerHTML = getInitials(a.fn,a.ln)+'<div class="admin-online"></div>';
+  document.getElementById('heroName').textContent = a.fn+' '+a.ln;
+  document.getElementById('heroEmail').textContent = a.email;
+  document.getElementById('signedInAs').textContent = a.email;
+  document.getElementById('firstName').value = a.fn;
+  document.getElementById('lastName').value = a.ln;
+  document.getElementById('email').value = a.email;
+  renderAccounts();
+  showToast(`Switched to ${a.fn} ${a.ln}`,'success');
+}
+
+/* ══════════════════════════════════════
+   PERSONAL INFO
+══════════════════════════════════════ */
+function savePersonalInfo(){
+  const fn = document.getElementById('firstName').value.trim();
+  const ln = document.getElementById('lastName').value.trim();
+  const email = document.getElementById('email').value.trim();
+  if(!fn||!ln||!email){ showToast('Name and email are required','warn'); return; }
+  document.getElementById('heroName').textContent = fn+' '+ln;
+  document.getElementById('heroEmail').textContent = email;
+  document.getElementById('sidebarName').textContent = fn+' '+ln;
+  document.getElementById('profileAvatar').textContent = (fn[0]+ln[0]).toUpperCase();
+  document.getElementById('avatarPreviewLg').textContent = (fn[0]+ln[0]).toUpperCase();
+  document.getElementById('avatarPreviewSm').textContent = (fn[0]+ln[0]).toUpperCase();
+  document.getElementById('sidebarAva').innerHTML = (fn[0]+ln[0]).toUpperCase()+'<div class="admin-online"></div>';
+  showToast('Profile updated successfully!','success');
+  activityLog.unshift({icon:'ti-user-edit',bg:'#EDE9FE',col:'#6D28D9',text:'Updated personal information',time:'Just now',badge:'Profile',badgeCol:'#4C1D95',badgeBg:'#EDE9FE'});
+}
+function resetPersonalInfo(){
+  document.getElementById('firstName').value='Admin';
+  document.getElementById('lastName').value='User';
+  document.getElementById('email').value='admin@edunova.edu';
+  showToast('Form reset','warn');
+}
+
+/* ══════════════════════════════════════
+   AVATAR
+══════════════════════════════════════ */
+function handleAvatarChange(e){
+  const file = e.target.files[0];
+  if(!file) return;
+  if(file.size>5*1024*1024){ showToast('File too large (max 5MB)','warn'); return; }
+  const reader = new FileReader();
+  reader.onload = ev=>{
+    const src = ev.target.result;
+    const imgStyle = `width:100%;height:100%;object-fit:cover;border-radius:50%;`;
+    document.getElementById('profileAvatar').innerHTML = `<img src="${src}" style="${imgStyle}"/>`;
+    document.getElementById('avatarPreviewLg').innerHTML = `<img src="${src}" style="width:100%;height:100%;object-fit:cover;border-radius:50%"/>`;
+    document.getElementById('avatarPreviewSm').innerHTML = `<img src="${src}" style="width:100%;height:100%;object-fit:cover;border-radius:50%"/>`;
+    document.getElementById('sidebarAva').innerHTML = `<img src="${src}" style="width:32px;height:32px;object-fit:cover;border-radius:50%"/><div class="admin-online"></div>`;
+    showToast('Avatar updated!','success');
+  };
+  reader.readAsDataURL(file);
+}
+function removeAvatar(){
+  const ini = document.getElementById('firstName').value[0]+document.getElementById('lastName').value[0];
+  document.getElementById('profileAvatar').textContent = ini.toUpperCase();
+  document.getElementById('avatarPreviewLg').textContent = ini.toUpperCase();
+  document.getElementById('avatarPreviewSm').textContent = ini.toUpperCase();
+  document.getElementById('sidebarAva').innerHTML = ini.toUpperCase()+'<div class="admin-online"></div>';
+  showToast('Avatar removed','warn');
+}
+
+/* ══════════════════════════════════════
+   SECURITY
+══════════════════════════════════════ */
+function togglePwd(id, btn){
+  const input = document.getElementById(id);
+  const isText = input.type==='text';
+  input.type = isText?'password':'text';
+  btn.innerHTML = `<i class="ti ti-${isText?'eye':'eye-off'}"></i>`;
+}
+
+function checkPwdStrength(val){
+  const el = document.getElementById('pwdStrength');
+  if(!val){ el.style.display='none'; return; }
+  el.style.display='block';
+  const bars=[document.getElementById('pb1'),document.getElementById('pb2'),document.getElementById('pb3'),document.getElementById('pb4')];
+  bars.forEach(b=>b.className='pwd-bar');
+  let score = 0;
+  if(val.length>=8) score++;
+  if(/[A-Z]/.test(val)) score++;
+  if(/[0-9]/.test(val)) score++;
+  if(/[^A-Za-z0-9]/.test(val)) score++;
+  const labels=['weak','fair','good','strong'];
+  const colors={weak:'var(--danger)',fair:'var(--warn)',good:'#84CC16',strong:'var(--success)'};
+  const texts={weak:'Weak — too short or simple',fair:'Fair — add uppercase or numbers',good:'Good — almost there!',strong:'Strong — great password!'};
+  const cls = labels[score-1]||'weak';
+  for(let i=0;i<score;i++) bars[i].classList.add(cls);
+  const txt = document.getElementById('pwdStrengthText');
+  txt.textContent = texts[cls]||texts.weak;
+  txt.style.color = colors[cls]||colors.weak;
+}
+
+function changePassword(){
+  const cur = document.getElementById('currentPwd').value;
+  const nw  = document.getElementById('newPwd').value;
+  const cn  = document.getElementById('confirmPwd').value;
+  if(!cur||!nw||!cn){ showToast('All password fields are required','warn'); return; }
+  if(nw!==cn){ showToast('New passwords do not match','warn'); return; }
+  if(nw.length<8){ showToast('Password must be at least 8 characters','warn'); return; }
+  ['currentPwd','newPwd','confirmPwd'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('pwdStrength').style.display='none';
+  showToast('Password updated successfully!','success');
+  activityLog.unshift({icon:'ti-lock',bg:'#FFFBEB',col:'#92400E',text:'Password changed',time:'Just now',badge:'Security',badgeCol:'#92400E',badgeBg:'#FFFBEB'});
+}
+
+function toggle2FA(checked){
+  showToast(checked?'2FA enabled — scan the QR code in your authenticator app':'2FA disabled', checked?'success':'warn');
+}
+
+function revokeAllSessions(){
+  showToast('All sessions revoked. Redirecting…','danger');
+  setTimeout(()=>performLogout(),1800);
+}
+
+/* ══════════════════════════════════════
+   APPEARANCE
+══════════════════════════════════════ */
+function selectThemeCard(el, name){
+  document.querySelectorAll('.theme-card').forEach(c=>c.classList.remove('selected'));
+  el.classList.add('selected');
+  applyTheme(name, document.querySelector(`.theme-swatch[title="${{purple:'Purple',teal:'Teal',amber:'Amber',blue:'Blue',green:'Green',dark:'Dark'}[name]}"]`));
+  showToast(`Theme changed to "${el.querySelector('.theme-card-label').textContent.trim()}"`, 'success');
+  document.querySelectorAll('.theme-swatch').forEach(s=>s.classList.remove('active'));
+}
+function saveAppearance(){
+  const compact = document.getElementById('compactSidebar').checked;
+  if(compact) document.getElementById('sidebar').classList.add('collapsed');
+  else document.getElementById('sidebar').classList.remove('collapsed');
+  const showAnn = document.getElementById('showAnn').checked;
+  document.getElementById('annPanel').style.display = showAnn?'':'none';
+  showToast('Appearance preferences saved!','success');
+}
+
+/* ══════════════════════════════════════
+   MODALS
+══════════════════════════════════════ */
+function openModal(id){ document.getElementById(id).classList.add('open'); }
+function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+function openAddAccountModal(){ openModal('addAccountModal'); }
+
+let logoutAllDevices=false;
+function openLogoutModal(all){
+  logoutAllDevices=all;
+  document.getElementById('logoutTitle').textContent = all?'Sign out from all devices?':'Sign out from this device?';
+  document.getElementById('logoutDesc').textContent = all?'All active sessions will be revoked immediately.':'You will be redirected to the login page.';
+  openModal('logoutModal');
+}
+function performLogout(){
+  closeModal('logoutModal');
+  showToast('Signing out…','warn');
+  setTimeout(()=>{ window.location.href='login.html'; },1200);
+}
+
+const confirmCfg = {
+  reset:{ title:'Reset Platform Settings', desc:'This will restore ALL system settings to factory defaults. This cannot be undone.', word:'RESET' },
+  deactivate:{ title:'Deactivate Account', desc:'Your admin account will be deactivated. You will lose access until re-enabled by another admin.', word:'DEACTIVATE' },
+  delete:{ title:'Delete Account Permanently', desc:'Your account and ALL associated data will be permanently deleted. This action CANNOT be undone.', word:'DELETE' },
+};
+function openConfirmModal(action){
+  confirmAction=action;
+  const cfg=confirmCfg[action];
+  document.getElementById('confirmTitle').textContent=cfg.title;
+  document.getElementById('confirmDesc').textContent=cfg.desc;
+  document.getElementById('confirmWord').textContent=cfg.word;
+  document.getElementById('confirmInput').value='';
+  document.getElementById('confirmBtn').disabled=true;
+  openModal('confirmModal');
+}
+function checkConfirm(val){
+  const word=confirmCfg[confirmAction]?.word||'';
+  document.getElementById('confirmBtn').disabled = val!==word;
+}
+function executeConfirm(){
+  closeModal('confirmModal');
+  if(confirmAction==='delete'||confirmAction==='deactivate'){
+    showToast('Action executed. Redirecting…','danger');
+    setTimeout(()=>window.location.href='login.html',1500);
+  } else {
+    showToast('Settings reset to defaults','warn');
+  }
+}
+
+document.querySelectorAll('.modal-overlay').forEach(o=>{
+  o.addEventListener('click',e=>{ if(e.target===o) o.classList.remove('open'); });
+});
+
+/* ══════════════════════════════════════
+   SIDEBAR
+══════════════════════════════════════ */
+function toggleSidebar(){
+  const sb=document.getElementById('sidebar');
+  if(window.innerWidth<=900){ openMobileSidebar(); return; }
+  sb.classList.toggle('collapsed');
+  document.getElementById('toggleIcon').className=sb.classList.contains('collapsed')?'ti ti-chevron-right':'ti ti-chevron-left';
+}
+function openMobileSidebar(){
+  document.getElementById('sidebar').classList.add('mobile-open');
+  document.getElementById('mobileOverlay').style.display='block';
+}
+function closeMobileSidebar(){
+  document.getElementById('sidebar').classList.remove('mobile-open');
+  document.getElementById('mobileOverlay').style.display='none';
+}
+window.addEventListener('resize',()=>{
+  if(window.innerWidth<=900) document.getElementById('hamburger').style.display='flex';
+  else{ document.getElementById('hamburger').style.display='none'; closeMobileSidebar(); }
+});
+
+/* ══════════════════════════════════════
+   THEMES (identical to dashboard)
+══════════════════════════════════════ */
+const THEMES={
+  purple:{'--pu':'#6D28D9','--pu-soft':'#A78BFA','--pu-deep':'#4C1D95','--pu-pale':'#F5F3FF','--pu-mid':'#EDE9FE','--pk':'#EC4899','--pk-soft':'#F9A8D4','--pk-pale':'#FDF2F8','--bg':'#F4F2FF','--card':'#ffffff','--text':'#1E1B4B','--muted':'#6B7280','--border':'#E5E0F5','--sidebar':'linear-gradient(175deg,#2D1B69 0%,#4C1D95 45%,#6D28D9 100%)'},
+  teal:{'--pu':'#0F766E','--pu-soft':'#5EEAD4','--pu-deep':'#134E4A','--pu-pale':'#F0FDFA','--pu-mid':'#CCFBF1','--pk':'#06B6D4','--pk-soft':'#A5F3FC','--pk-pale':'#ECFEFF','--bg':'#F0FDFC','--card':'#ffffff','--text':'#134E4A','--muted':'#6B7280','--border':'#CCFBF1','--sidebar':'linear-gradient(175deg,#042F2E 0%,#0F766E 45%,#0D9488 100%)'},
+  amber:{'--pu':'#B45309','--pu-soft':'#FCD34D','--pu-deep':'#78350F','--pu-pale':'#FFFBEB','--pu-mid':'#FEF3C7','--pk':'#F59E0B','--pk-soft':'#FDE68A','--pk-pale':'#FFFBEB','--bg':'#FFFDF5','--card':'#ffffff','--text':'#451A03','--muted':'#6B7280','--border':'#FDE68A','--sidebar':'linear-gradient(175deg,#451A03 0%,#92400E 45%,#B45309 100%)'},
+  blue:{'--pu':'#1D4ED8','--pu-soft':'#93C5FD','--pu-deep':'#1E3A8A','--pu-pale':'#EFF6FF','--pu-mid':'#DBEAFE','--pk':'#6366F1','--pk-soft':'#C7D2FE','--pk-pale':'#EEF2FF','--bg':'#F0F4FF','--card':'#ffffff','--text':'#1E3A8A','--muted':'#6B7280','--border':'#DBEAFE','--sidebar':'linear-gradient(175deg,#0F172A 0%,#1E3A8A 45%,#1D4ED8 100%)'},
+  green:{'--pu':'#166534','--pu-soft':'#86EFAC','--pu-deep':'#14532D','--pu-pale':'#F0FDF4','--pu-mid':'#DCFCE7','--pk':'#22C55E','--pk-soft':'#BBF7D0','--pk-pale':'#F0FDF4','--bg':'#F0FDF5','--card':'#ffffff','--text':'#14532D','--muted':'#6B7280','--border':'#DCFCE7','--sidebar':'linear-gradient(175deg,#052E16 0%,#14532D 45%,#166534 100%)'},
+  dark:{'--pu':'#A78BFA','--pu-soft':'#C4B5FD','--pu-deep':'#7C3AED','--pu-pale':'#1E1B2E','--pu-mid':'#2D2A45','--pk':'#F472B6','--pk-soft':'#FBCFE8','--pk-pale':'#2D1F2E','--bg':'#0F0E1A','--card':'#1A1827','--text':'#E9E6FF','--muted':'#9CA3AF','--border':'#2D2A45','--sidebar':'linear-gradient(175deg,#0A0914 0%,#130F28 45%,#1E1840 100%)'},
+};
+function applyTheme(name,el){
+  const t=THEMES[name]; if(!t) return;
+  Object.entries(t).forEach(([k,v])=>{ if(k!=='--sidebar') document.documentElement.style.setProperty(k,v); });
+  document.getElementById('sidebar').style.background=t['--sidebar']||'';
+  document.querySelectorAll('.theme-swatch').forEach(s=>s.classList.remove('active'));
+  if(el) el.classList.add('active');
+  document.querySelector('.toggle-btn').style.borderColor=t['--bg'];
+  const sk=document.getElementById('skelStyle');
+  if(sk) sk.textContent=name==='dark'
+    ?'.skel{background:linear-gradient(90deg,#2D2A45 25%,#1E1B2E 50%,#2D2A45 75%);background-size:200% 100%;animation:shimmer 1.5s infinite;border-radius:6px}'
+    :'.skel{background:linear-gradient(90deg,#EDE9FE 25%,#F5F3FF 50%,#EDE9FE 75%);background-size:200% 100%;animation:shimmer 1.5s infinite;border-radius:6px}';
+  // sync theme card selection
+  document.querySelectorAll('.theme-card').forEach(c=>c.classList.remove('selected'));
+  const names=['purple','teal','amber','blue','green','dark'];
+  const idx=names.indexOf(name);
+  if(idx>=0) document.querySelectorAll('.theme-card')[idx]?.classList.add('selected');
+}
+
+/* ══════════════════════════════════════
+   TOAST
+══════════════════════════════════════ */
+function showToast(msg,type='success'){
+  const wrap=document.getElementById('toastWrap');
+  const t=document.createElement('div');
+  const icons={success:'ti-circle-check',warn:'ti-alert-circle',danger:'ti-alert-triangle'};
+  t.className=`toast ${type}`;
+  t.innerHTML=`<i class="ti ${icons[type]||'ti-info-circle'}"></i>${msg}`;
+  wrap.appendChild(t);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>t.classList.add('show')));
+  setTimeout(()=>{ t.classList.remove('show'); setTimeout(()=>t.remove(),350); },3000);
+}
+
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+/* ══════════════════════════════════════
+   INIT
+══════════════════════════════════════ */
+document.addEventListener('DOMContentLoaded',()=>{
+  if(window.innerWidth<=900){
+    document.getElementById('sidebar').classList.add('collapsed');
+    document.getElementById('hamburger').style.display='flex';
+  }
+  // load stored name if available
+  const stored=sessionStorage.getItem('edunova_user_name');
+  if(stored){
+    document.getElementById('heroName').textContent=stored;
+    document.getElementById('sidebarName').textContent=stored;
+  }
+  // set member since
+  document.getElementById('memberSince').textContent='Joined '+new Date().getFullYear();
+  renderAccounts();
+});
+</script>
+</body>
+</html>

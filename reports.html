@@ -1,0 +1,1189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>EduNova — Lecturer Reports</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Playfair+Display:wght@700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css"/>
+<style id="skelStyle">
+.skel{background:linear-gradient(90deg,#EDE9FE 25%,#F5F3FF 50%,#EDE9FE 75%);background-size:200% 100%;animation:shimmer 1.5s infinite;border-radius:6px}
+</style>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --pu:#6D28D9;--pu-soft:#A78BFA;--pu-deep:#4C1D95;--pu-pale:#F5F3FF;--pu-mid:#EDE9FE;
+  --pk:#EC4899;--pk-soft:#F9A8D4;--pk-pale:#FDF2F8;
+  --bg:#F4F2FF;--card:#fff;--text:#1E1B4B;--muted:#6B7280;--border:#E5E0F5;
+  --success:#10B981;--warn:#F59E0B;--danger:#EF4444;
+  --sidebar-w:224px;--topbar-h:64px;
+}
+html,body{width:100%;height:100%;font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);overflow:hidden}
+.shell{display:flex;height:100vh;width:100%}
+
+/* ══════════════════════════════════
+   SIDEBAR — exact match to dashboard
+══════════════════════════════════ */
+.sidebar{width:var(--sidebar-w);background:linear-gradient(175deg,#2D1B69 0%,#4C1D95 45%,#6D28D9 100%);display:flex;flex-direction:column;flex-shrink:0;position:relative;z-index:10;transition:width .3s;overflow:hidden}
+.sidebar.collapsed{width:60px}
+.sidebar-top{padding:18px 16px 12px;border-bottom:1px solid rgba(255,255,255,.08);flex-shrink:0}
+.logo-row{display:flex;align-items:center;gap:10px}
+.logo-icon{width:36px;height:36px;background:rgba(255,255,255,.12);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;overflow:visible}
+.logo-text{white-space:nowrap;overflow:hidden;transition:opacity .2s,max-width .3s;max-width:140px}
+.sidebar.collapsed .logo-text{opacity:0;max-width:0;pointer-events:none}
+.nav-section{padding:8px 10px;flex:1;overflow-y:auto;overflow-x:hidden}
+.nav-label{font-size:10px;font-weight:600;color:rgba(255,255,255,.35);letter-spacing:1.2px;text-transform:uppercase;padding:12px 8px 4px;white-space:nowrap;overflow:hidden;transition:opacity .2s}
+.sidebar.collapsed .nav-label{opacity:0}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;cursor:pointer;color:rgba(255,255,255,.65);font-size:13.5px;font-weight:500;transition:all .18s;white-space:nowrap;position:relative;user-select:none}
+.nav-item:hover{background:rgba(255,255,255,.1);color:#fff}
+.nav-item.active{background:rgba(255,255,255,.15);color:#fff}
+.nav-item.active::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);width:3px;height:22px;background:var(--pk-soft);border-radius:0 3px 3px 0}
+.nav-item i{font-size:18px;flex-shrink:0}
+.nav-item .nbadge{margin-left:auto;background:var(--pk);color:#fff;font-size:10px;font-weight:700;padding:1px 6px;border-radius:20px;flex-shrink:0}
+.sidebar.collapsed .nav-item span,.sidebar.collapsed .nbadge{opacity:0;width:0;overflow:hidden}
+/* Announcements mini panel */
+.ann-panel{margin:6px 10px 6px;border-radius:10px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);overflow:hidden;flex-shrink:0}
+.ann-head{display:flex;align-items:center;padding:8px 10px;gap:6px}
+.ann-head-label{font-size:11px;font-weight:600;color:rgba(255,255,255,.8);text-transform:uppercase;letter-spacing:.8px;flex:1;display:flex;align-items:center;gap:5px;white-space:nowrap}
+.ann-count-badge{background:var(--pk);color:#fff;font-size:10px;font-weight:700;padding:1px 5px;border-radius:10px;flex-shrink:0}
+.ann-body{display:flex;flex-direction:column}
+.ann-item-s{padding:7px 10px;border-top:1px solid rgba(255,255,255,.07);cursor:pointer;transition:background .15s}
+.ann-item-s:hover{background:rgba(255,255,255,.08)}
+.ann-item-s p{font-size:11.5px;color:rgba(255,255,255,.85);line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:4px}
+.ann-dot{width:5px;height:5px;border-radius:50%;background:var(--pk-soft);display:inline-block;flex-shrink:0}
+.ann-item-s span{font-size:10px;color:rgba(255,255,255,.4);margin-top:2px;display:block;padding-left:9px}
+.sidebar.collapsed .ann-panel{display:none}
+.sidebar-footer{padding:12px 10px;border-top:1px solid rgba(255,255,255,.08);flex-shrink:0}
+.admin-pill{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.08)}
+.admin-avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--pk),var(--pu-soft));display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;flex-shrink:0}
+.admin-info{overflow:hidden;flex:1;min-width:0}
+.admin-info p{font-size:12.5px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.admin-info span{font-size:11px;color:rgba(255,255,255,.5)}
+.sidebar.collapsed .admin-info{display:none}
+.toggle-btn{position:absolute;right:-13px;top:74px;width:26px;height:26px;background:var(--pu);border:2px solid var(--bg);border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#fff;font-size:14px;z-index:20;box-shadow:0 2px 8px rgba(109,40,217,.3)}
+.mobile-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9;backdrop-filter:blur(2px)}
+
+/* ══════════════════════════════════
+   MAIN / TOPBAR
+══════════════════════════════════ */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+.topbar{height:var(--topbar-h);background:var(--card);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 24px;gap:14px;flex-shrink:0}
+.hamburger{width:36px;height:36px;border-radius:9px;display:none;align-items:center;justify-content:center;cursor:pointer;color:var(--muted);border:1px solid var(--border);font-size:18px;background:var(--card);flex-shrink:0}
+.topbar-title{font-size:17px;font-weight:700;color:var(--text);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar-title span{color:var(--pu)}
+.search-box{display:flex;align-items:center;gap:8px;background:var(--pu-pale);border:1px solid var(--pu-mid);border-radius:10px;padding:7px 12px;width:220px;flex-shrink:0}
+.search-box input{border:none;background:transparent;outline:none;font-size:13px;font-family:'DM Sans',sans-serif;color:var(--text);width:100%}
+.search-box input::placeholder{color:var(--muted)}
+.search-box i{font-size:16px;color:var(--pu-soft)}
+.topbar-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.icon-btn{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--muted);border:1px solid var(--border);background:var(--card);transition:all .18s;position:relative;flex-shrink:0}
+.icon-btn:hover{background:var(--pu-pale);border-color:var(--pu-soft);color:var(--pu)}
+.icon-btn .dot{position:absolute;top:7px;right:7px;width:7px;height:7px;background:var(--pk);border-radius:50%;border:1.5px solid var(--card)}
+.theme-switcher{display:flex;align-items:center;gap:5px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:5px 8px;flex-shrink:0}
+.theme-swatch{width:19px;height:19px;border-radius:50%;cursor:pointer;transition:transform .18s;border:2px solid transparent;flex-shrink:0}
+.theme-swatch:hover{transform:scale(1.2)}
+.theme-swatch.active{border-color:#fff;box-shadow:0 0 0 2px var(--pu);transform:scale(1.15)}
+.theme-label{font-size:11px;font-weight:600;color:var(--muted);padding:0 2px;white-space:nowrap}
+
+/* ══════════════════════════════════
+   CONTENT
+══════════════════════════════════ */
+.content{flex:1;overflow-y:auto;padding:20px 24px;display:flex;flex-direction:column;gap:16px}
+
+/* Page header */
+.page-header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.page-header-left h1{font-size:22px;font-weight:700}
+.page-header-left p{font-size:13px;color:var(--muted);margin-top:2px}
+.page-header-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:7px;padding:9px 18px;border-radius:10px;font-size:13.5px;font-weight:600;cursor:pointer;border:none;transition:all .18s;font-family:'DM Sans',sans-serif;white-space:nowrap}
+.btn-primary{background:linear-gradient(135deg,var(--pu),var(--pk));color:#fff;box-shadow:0 4px 14px rgba(109,40,217,.25)}
+.btn-primary:hover{box-shadow:0 6px 20px rgba(109,40,217,.38);transform:translateY(-1px)}
+.btn-outline{background:var(--card);color:var(--pu);border:1.5px solid var(--pu-mid)}
+.btn-outline:hover{background:var(--pu-pale)}
+.btn-sm{padding:6px 13px;font-size:12.5px;border-radius:8px}
+.btn-danger-sm{background:#FEF2F2;color:var(--danger);border:1.5px solid #FECACA;padding:6px 13px;font-size:12.5px;border-radius:8px;display:inline-flex;align-items:center;gap:5px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .18s}
+.btn-danger-sm:hover{background:#FEE2E2}
+
+/* Stat strip */
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.stat-card{background:var(--card);border-radius:16px;border:1px solid var(--border);padding:18px 20px;position:relative;overflow:hidden;transition:transform .18s,box-shadow .18s}
+.stat-card:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(109,40,217,.1)}
+.stat-card .icon-ring{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:14px}
+.stat-card .label{font-size:11.5px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
+.stat-card .value{font-size:26px;font-weight:700;color:var(--text);line-height:1.1}
+.stat-card .delta{font-size:12px;font-weight:600;margin-top:6px;display:flex;align-items:center;gap:3px}
+.stat-card .delta.up{color:var(--success)}.stat-card .delta.down{color:var(--danger)}.stat-card .delta.neu{color:var(--muted)}
+.bg-dec{position:absolute;right:-10px;bottom:-10px;font-size:72px;opacity:.05;color:var(--pu)}
+
+/* Filter tabs */
+.filter-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.filter-tab{display:inline-flex;align-items:center;gap:5px;padding:7px 15px;border-radius:20px;font-size:13px;font-weight:500;cursor:pointer;border:1.5px solid var(--border);background:var(--card);color:var(--muted);transition:all .18s;user-select:none;white-space:nowrap}
+.filter-tab:hover{border-color:var(--pu-soft);color:var(--pu);background:var(--pu-pale)}
+.filter-tab.active{background:var(--pu);color:#fff;border-color:var(--pu);box-shadow:0 3px 10px rgba(109,40,217,.25)}
+.filter-tab .fc{font-size:10px;font-weight:700;background:rgba(255,255,255,.25);padding:1px 6px;border-radius:10px}
+.filter-tab:not(.active) .fc{background:var(--pu-mid);color:var(--pu)}
+.sort-sel{border:1.5px solid var(--border);border-radius:9px;padding:7px 12px;font-size:12.5px;font-family:'DM Sans',sans-serif;color:var(--text);background:var(--card);outline:none;cursor:pointer}
+
+/* ══════════════════════════════════
+   REPORT CARDS GRID
+══════════════════════════════════ */
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}
+
+.rcard{background:var(--card);border-radius:16px;border:1px solid var(--border);overflow:hidden;transition:transform .18s,box-shadow .18s;cursor:pointer;position:relative}
+.rcard:hover{transform:translateY(-3px);box-shadow:0 10px 30px rgba(109,40,217,.12)}
+.rcard.unread{border-left:3px solid var(--pk)}
+.rcard-top{display:flex;align-items:center;gap:12px;padding:16px 16px 12px}
+.rcard-ava{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#fff;flex-shrink:0;position:relative}
+.rcard-ava .unread-ring{position:absolute;inset:-3px;border-radius:50%;border:2px solid var(--pk);animation:pulse-ring 2s ease-in-out infinite}
+@keyframes pulse-ring{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(1.1)}}
+.rcard-meta{flex:1;min-width:0}
+.rcard-meta .rm-name{font-size:14px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rcard-meta .rm-dept{font-size:12px;color:var(--muted);margin-top:1px}
+.rcard-meta .rm-date{font-size:11px;color:var(--muted);margin-top:2px;display:flex;align-items:center;gap:3px}
+.rcard-status{flex-shrink:0}
+
+/* Progress bars in card */
+.rcard-progress{padding:0 16px 12px;display:flex;flex-direction:column;gap:6px}
+.prog-row{display:flex;align-items:center;gap:8px}
+.prog-code{font-size:11px;font-weight:700;color:var(--pu);width:52px;flex-shrink:0}
+.prog-track{flex:1;height:6px;background:var(--pu-mid);border-radius:6px;overflow:hidden}
+.prog-fill{height:100%;border-radius:6px;transition:width .7s cubic-bezier(.4,0,.2,1)}
+.prog-pct{font-size:11.5px;font-weight:700;width:32px;text-align:right;flex-shrink:0}
+
+/* Card snippet */
+.rcard-snippet{padding:0 16px 12px}
+.snippet-text{font-size:12.5px;color:var(--muted);line-height:1.55;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+/* Card footer */
+.rcard-footer{display:flex;align-items:center;justify-content:space-between;padding:10px 16px 14px;border-top:1px solid var(--border)}
+.rcard-classes{display:flex;gap:5px;flex-wrap:wrap}
+.cls-pill{font-size:10.5px;font-weight:600;padding:2px 8px;border-radius:8px;background:var(--pu-pale);color:var(--pu);border:1px solid var(--pu-mid)}
+.view-btn{font-size:12px;font-weight:600;color:var(--pu);display:flex;align-items:center;gap:3px;cursor:pointer;background:none;border:none;font-family:'DM Sans',sans-serif;padding:0;transition:gap .15s}
+.view-btn:hover{gap:6px}
+
+/* Status badge */
+.sbadge{font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:20px;display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
+.sbadge.pending{background:#FEF3C7;color:#92400E}
+.sbadge.reviewed{background:#D1FAE5;color:#065F46}
+.sbadge.reset{background:#EFF6FF;color:#1E40AF}
+
+/* ══════════════════════════════════
+   POPUP / MODAL
+══════════════════════════════════ */
+.overlay{display:none;position:fixed;inset:0;background:rgba(15,14,26,.55);z-index:300;backdrop-filter:blur(5px);align-items:center;justify-content:center;padding:16px}
+.overlay.open{display:flex}
+.popup{background:var(--card);border-radius:20px;width:100%;max-width:600px;max-height:90vh;display:flex;flex-direction:column;box-shadow:0 24px 64px rgba(0,0,0,.22);overflow:hidden;animation:popIn .25s cubic-bezier(.34,1.56,.64,1) both}
+@keyframes popIn{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:scale(1)}}
+
+.popup-head{display:flex;align-items:center;gap:14px;padding:20px 22px 16px;border-bottom:1px solid var(--border);flex-shrink:0}
+.popup-ava{width:50px;height:50px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;color:#fff;flex-shrink:0}
+.popup-head-info{flex:1;min-width:0}
+.popup-head-info .ph-name{font-size:16px;font-weight:700;color:var(--text)}
+.popup-head-info .ph-sub{font-size:12.5px;color:var(--muted);margin-top:2px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.popup-head-right{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.popup-close{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--muted);border:1px solid var(--border);background:none;font-size:17px;transition:all .15s;flex-shrink:0}
+.popup-close:hover{background:var(--pu-pale);color:var(--pu)}
+
+.popup-body{overflow-y:auto;padding:20px 22px;flex:1;display:flex;flex-direction:column;gap:18px}
+
+/* Section inside popup */
+.ps{display:flex;flex-direction:column;gap:8px}
+.ps-title{font-size:10.5px;font-weight:700;color:var(--pu);text-transform:uppercase;letter-spacing:.9px;display:flex;align-items:center;gap:5px;padding-bottom:4px;border-bottom:1px solid var(--pu-mid)}
+
+/* Progress section */
+.pp-bar-row{display:flex;align-items:center;gap:10px;background:var(--pu-pale);border:1px solid var(--pu-mid);border-radius:10px;padding:10px 14px}
+.pp-bar-left{flex:1;min-width:0}
+.pp-bar-left .pbl-name{font-size:13px;font-weight:600;color:var(--text);margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pp-bar-left .pbl-track{height:8px;background:rgba(109,40,217,.12);border-radius:8px;overflow:hidden;position:relative}
+.pp-bar-left .pbl-fill{height:100%;border-radius:8px;transition:width .7s cubic-bezier(.4,0,.2,1)}
+.pp-bar-right{text-align:right;flex-shrink:0}
+.pp-bar-right .pct{font-size:18px;font-weight:700}
+.pp-bar-right .plbl{font-size:10px;color:var(--muted)}
+
+/* Report text box */
+.rep-box{background:var(--pu-pale);border:1px solid var(--pu-mid);border-radius:12px;padding:14px 16px;font-size:13px;color:var(--text);line-height:1.65}
+
+/* Admin comment box */
+.ac-box{background:var(--pk-pale);border:1px solid var(--pk-soft);border-radius:12px;padding:14px 16px}
+.ac-box .ac-lbl{font-size:10.5px;font-weight:700;color:var(--pk);text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px;display:flex;align-items:center;gap:4px}
+.ac-box .ac-text{font-size:13px;color:var(--text);line-height:1.55}
+.ac-box .ac-by{font-size:11px;color:var(--muted);margin-top:5px}
+
+/* Admin action form */
+.action-form{background:var(--pu-pale);border:1px solid var(--pu-mid);border-radius:14px;padding:16px}
+.af-title{font-size:13px;font-weight:700;color:var(--text);margin-bottom:12px;display:flex;align-items:center;gap:6px}
+.af-label{font-size:12px;font-weight:600;color:var(--text);margin-bottom:6px;display:block}
+.af-textarea{width:100%;border:1.5px solid var(--border);border-radius:9px;padding:10px 13px;font-size:13px;font-family:'DM Sans',sans-serif;color:var(--text);background:var(--card);resize:vertical;min-height:80px;outline:none;transition:border-color .15s,box-shadow .15s;margin-bottom:12px}
+.af-textarea:focus{border-color:var(--pu-soft);box-shadow:0 0 0 3px rgba(109,40,217,.08)}
+
+/* Slider reset row */
+.reset-row{margin-bottom:12px}
+.slider-wrap{display:flex;align-items:center;gap:10px;margin-top:6px}
+.prog-slider{flex:1;-webkit-appearance:none;height:7px;border-radius:7px;background:var(--pu-mid);outline:none;cursor:pointer}
+.prog-slider::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:linear-gradient(135deg,var(--pu),var(--pk));cursor:pointer;box-shadow:0 2px 8px rgba(109,40,217,.4);border:2px solid #fff}
+.prog-slider::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:linear-gradient(135deg,var(--pu),var(--pk));cursor:pointer;box-shadow:0 2px 8px rgba(109,40,217,.4);border:2px solid #fff}
+.slider-val{font-size:16px;font-weight:700;color:var(--pu);width:48px;text-align:right;flex-shrink:0}
+.af-btns{display:flex;gap:8px;flex-wrap:wrap}
+
+.popup-foot{padding:14px 22px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-shrink:0;flex-wrap:wrap}
+
+/* ══════════════════════════════════
+   TOAST
+══════════════════════════════════ */
+#toastWrap{position:fixed;bottom:24px;right:24px;z-index:999;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast{display:flex;align-items:center;gap:10px;padding:11px 18px;border-radius:12px;font-size:13.5px;font-weight:600;color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.18);opacity:0;transform:translateX(40px);transition:all .3s;pointer-events:auto;min-width:220px}
+.toast.show{opacity:1;transform:none}
+.toast.success{background:linear-gradient(135deg,#10B981,#059669)}
+.toast.warn{background:linear-gradient(135deg,#F59E0B,#D97706)}
+.toast.info{background:linear-gradient(135deg,var(--pu),var(--pu-deep))}
+.toast.danger{background:linear-gradient(135deg,#EF4444,#DC2626)}
+
+/* ══════════════════════════════════
+   ANIMATIONS & UTILS
+══════════════════════════════════ */
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.fade-in{animation:fadeIn .4s ease both}
+.empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 24px;text-align:center;gap:10px;color:var(--muted)}
+.empty-state i{font-size:44px;opacity:.25}
+.empty-state p{font-size:14px}
+
+/* ══════════════════════════════════
+   RESPONSIVE
+══════════════════════════════════ */
+@media(max-width:900px){
+  .sidebar{position:fixed;left:0;top:0;bottom:0;z-index:100;width:0!important;transition:width .3s}
+  .sidebar.mobile-open{width:var(--sidebar-w)!important}
+  .stat-grid{grid-template-columns:1fr 1fr}
+  .content{padding:14px 16px}
+  .hamburger{display:flex!important}
+  .theme-switcher,.theme-label{display:none}
+}
+@media(max-width:560px){
+  .stat-grid{grid-template-columns:1fr 1fr}
+  .search-box{display:none}
+  .cards-grid{grid-template-columns:1fr}
+  .popup{max-width:100%;border-radius:16px}
+}
+@media(max-width:380px){
+  .stat-grid{grid-template-columns:1fr}
+}
+</style>
+<script>
+/* edunova_settings_sync — apply saved theme before paint to avoid flash */
+(function(){
+  try{
+    var raw=localStorage.getItem('edunova_settings');
+    if(!raw) return;
+    var s=JSON.parse(raw);
+    var themes={
+      purple:{"--pu":"#6D28D9","--pu-soft":"#A78BFA","--pu-deep":"#4C1D95","--pu-pale":"#F5F3FF","--pu-mid":"#EDE9FE","--pk":"#EC4899","--pk-soft":"#F9A8D4","--pk-pale":"#FDF2F8","--bg":"#F4F2FF","--card":"#ffffff","--text":"#1E1B4B","--muted":"#6B7280","--border":"#E5E0F5"},
+      teal:{"--pu":"#0F766E","--pu-soft":"#5EEAD4","--pu-deep":"#134E4A","--pu-pale":"#F0FDFA","--pu-mid":"#CCFBF1","--pk":"#06B6D4","--pk-soft":"#A5F3FC","--pk-pale":"#ECFEFF","--bg":"#F0FDFC","--card":"#ffffff","--text":"#134E4A","--muted":"#6B7280","--border":"#CCFBF1"},
+      amber:{"--pu":"#B45309","--pu-soft":"#FCD34D","--pu-deep":"#78350F","--pu-pale":"#FFFBEB","--pu-mid":"#FEF3C7","--pk":"#F59E0B","--pk-soft":"#FDE68A","--pk-pale":"#FFFBEB","--bg":"#FFFDF5","--card":"#ffffff","--text":"#451A03","--muted":"#6B7280","--border":"#FDE68A"},
+      blue:{"--pu":"#1D4ED8","--pu-soft":"#93C5FD","--pu-deep":"#1E3A8A","--pu-pale":"#EFF6FF","--pu-mid":"#DBEAFE","--pk":"#6366F1","--pk-soft":"#C7D2FE","--pk-pale":"#EEF2FF","--bg":"#F0F4FF","--card":"#ffffff","--text":"#1E3A8A","--muted":"#6B7280","--border":"#DBEAFE"},
+      green:{"--pu":"#166534","--pu-soft":"#86EFAC","--pu-deep":"#14532D","--pu-pale":"#F0FDF4","--pu-mid":"#DCFCE7","--pk":"#22C55E","--pk-soft":"#BBF7D0","--pk-pale":"#F0FDF4","--bg":"#F0FDF5","--card":"#ffffff","--text":"#14532D","--muted":"#6B7280","--border":"#DCFCE7"},
+      dark:{"--pu":"#A78BFA","--pu-soft":"#C4B5FD","--pu-deep":"#7C3AED","--pu-pale":"#1E1B2E","--pu-mid":"#2D2A45","--pk":"#F472B6","--pk-soft":"#FBCFE8","--pk-pale":"#2D1F2E","--bg":"#0F0E1A","--card":"#1A1827","--text":"#E9E6FF","--muted":"#9CA3AF","--border":"#2D2A45"}
+    };
+    var t=themes[s.theme||'purple']; if(!t) return;
+    Object.entries(t).forEach(function(e){ document.documentElement.style.setProperty(e[0],e[1]); });
+    // Apply sidebar gradient via CSS variable
+    var sbGrads={purple:'linear-gradient(175deg,#2D1B69 0%,#4C1D95 45%,#6D28D9 100%)',teal:'linear-gradient(175deg,#042F2E 0%,#0F766E 45%,#0D9488 100%)',amber:'linear-gradient(175deg,#451A03 0%,#92400E 45%,#B45309 100%)',blue:'linear-gradient(175deg,#0F172A 0%,#1E3A8A 45%,#1D4ED8 100%)',green:'linear-gradient(175deg,#052E16 0%,#14532D 45%,#166534 100%)',dark:'linear-gradient(175deg,#0A0914 0%,#130F28 45%,#1E1840 100%)'};
+    document.documentElement.style.setProperty('--saved-sidebar', sbGrads[s.theme||'purple']||sbGrads.purple);
+  }catch(ex){}
+})();
+</script>
+</head>
+<body>
+<div class="shell">
+
+  <!-- MOBILE OVERLAY -->
+  <div class="mobile-overlay" id="mobileOverlay" onclick="closeMobileSidebar()"></div>
+
+  <!-- ═══════════════ SIDEBAR (exact dashboard style) ═══════════════ -->
+  <aside class="sidebar" id="sidebar">
+    <div class="toggle-btn" onclick="toggleSidebar()" title="Toggle sidebar">
+      <i class="ti ti-chevron-left" id="toggleIcon"></i>
+    </div>
+
+    <div class="sidebar-top">
+      <div class="logo-row">
+        <div class="logo-icon" style="background:rgba(255,255,255,.10);overflow:visible;flex-shrink:0">
+          <svg viewBox="278 33 124 124" width="36" height="36" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="340" cy="95" r="62" fill="none" stroke="#A78BFA" stroke-width="1.5" stroke-dasharray="4 5" opacity="0.5"/>
+            <circle cx="388" cy="50" r="7" fill="#EC4899"/>
+            <circle cx="292" cy="140" r="4.5" fill="#A78BFA" opacity="0.7"/>
+            <circle cx="296" cy="52" r="3" fill="#C4B5FD" opacity="0.8"/>
+            <circle cx="340" cy="95" r="46" fill="#fff" opacity="0.15"/>
+            <path d="M318 88 Q329 84 340 86 L340 108 Q329 106 318 110 Z" fill="#ffffff" opacity="0.95"/>
+            <path d="M340 86 Q351 84 362 88 L362 110 Q351 106 340 108 Z" fill="#ffffff" opacity="0.75"/>
+            <line x1="340" y1="86" x2="340" y2="110" stroke="#A78BFA" stroke-width="1.5"/>
+            <path d="M316 110 Q328 107 340 109 Q352 107 364 110 L364 114 Q352 111 340 113 Q328 111 316 114 Z" fill="#C4B5FD"/>
+            <line x1="322" y1="93" x2="337" y2="92" stroke="#6D28D9" stroke-width="0.9" opacity="0.45"/>
+            <line x1="322" y1="98" x2="337" y2="97" stroke="#6D28D9" stroke-width="0.9" opacity="0.45"/>
+            <line x1="322" y1="103" x2="337" y2="102" stroke="#6D28D9" stroke-width="0.9" opacity="0.45"/>
+            <line x1="343" y1="92" x2="358" y2="93" stroke="#6D28D9" stroke-width="0.9" opacity="0.3"/>
+            <line x1="343" y1="97" x2="358" y2="98" stroke="#6D28D9" stroke-width="0.9" opacity="0.3"/>
+            <line x1="343" y1="102" x2="358" y2="103" stroke="#6D28D9" stroke-width="0.9" opacity="0.3"/>
+            <polygon points="340,49 333,68 347,68" fill="#ffffff" opacity="0.14"/>
+          </svg>
+        </div>
+        <div class="logo-text" style="display:flex;flex-direction:column;line-height:1;overflow:hidden">
+          <svg viewBox="202 140 276 130" width="112" height="52" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0;overflow:visible">
+            <text x="340" y="198" text-anchor="middle" font-family="Georgia,'Times New Roman',serif" font-size="54" font-weight="700">
+              <tspan fill="#A78BFA">Edu</tspan><tspan fill="#F472B6">Nova</tspan>
+            </text>
+            <line x1="210" y1="212" x2="300" y2="212" stroke="#A78BFA" stroke-width="0.8" opacity="0.35"/>
+            <line x1="380" y1="212" x2="468" y2="212" stroke="#F472B6" stroke-width="0.8" opacity="0.35"/>
+            <text x="340" y="232" text-anchor="middle" font-family="'Helvetica Neue',Arial,sans-serif" font-size="11" font-weight="400" fill="rgba(255,255,255,0.45)" letter-spacing="1.8">LEARN BEYOND LIMITS</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-label">Main</div>
+      <div class="nav-item" onclick="location.href='dashboard.html'"><i class="ti ti-layout-dashboard"></i><span>Dashboard</span></div>
+      <div class="nav-item" onclick="location.href='courses.html'"><i class="ti ti-book"></i><span>Courses</span></div>
+      <div class="nav-item" onclick="location.href='students.html'"><i class="ti ti-users"></i><span>Students</span></div>
+      <div class="nav-item" onclick="location.href='lecturers.html'"><i class="ti ti-chalkboard"></i><span>Lecturers</span></div>
+      <div class="nav-label">Analytics</div>
+      <div class="nav-item active"><i class="ti ti-chart-bar"></i><span>Reports</span><span class="nbadge" id="nav-badge">3</span></div>
+      <div class="nav-label">Communication</div>
+      <div class="nav-item" onclick="location.href='announcements.html'"><i class="ti ti-speakerphone"></i><span>Announcements</span></div>
+      <div class="nav-item" onclick="location.href='notifications.html'"><i class="ti ti-bell"></i><span>Notifications</span><span class="nbadge">2</span></div>
+      <div class="nav-label">System</div>
+      <div class="nav-item" onclick="location.href='settings.html'"><i class="ti ti-settings"></i><span>Settings</span></div>
+    </div>
+
+    <!-- Announcements mini panel -->
+    <div class="ann-panel" id="annPanel">
+      <div class="ann-head">
+        <div class="ann-head-label"><i class="ti ti-speakerphone" style="font-size:13px"></i>Announcements</div>
+        <span class="ann-count-badge">3</span>
+      </div>
+      <div class="ann-body" id="sidebar-announcements">
+        <div class="ann-item-s">
+          <p><span class="ann-dot"></span>New lecturer report submitted</p>
+          <span>Loading…</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="admin-pill">
+        <div class="admin-avatar">AD</div>
+        <div class="admin-info">
+          <p>Admin User</p>
+          <span>Super Admin</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ═══════════════ MAIN ═══════════════ -->
+  <div class="main">
+
+    <!-- TOPBAR -->
+    <div class="topbar">
+      <div class="hamburger" id="hamburger" onclick="toggleSidebar()"><i class="ti ti-menu-2"></i></div>
+      <div class="topbar-title">Reports <span>— Lecturer Progress</span></div>
+      <div class="search-box">
+        <i class="ti ti-search"></i>
+        <input type="text" placeholder="Search lecturer or course…" oninput="onSearch(this.value)"/>
+      </div>
+      <div class="topbar-actions">
+        <div class="icon-btn" title="Notifications"><i class="ti ti-bell"></i><span class="dot"></span></div>
+        <div class="icon-btn" title="Refresh" onclick="renderCards()"><i class="ti ti-refresh"></i></div>
+      </div>
+      <div class="theme-switcher" title="Change theme">
+        <span class="theme-label">Theme</span>
+        <div class="theme-swatch active" style="background:linear-gradient(135deg,#6D28D9,#EC4899)" onclick="applyTheme('purple',this)" title="Purple"></div>
+        <div class="theme-swatch" style="background:linear-gradient(135deg,#0F766E,#06B6D4)" onclick="applyTheme('teal',this)" title="Ocean Teal"></div>
+        <div class="theme-swatch" style="background:linear-gradient(135deg,#B45309,#F59E0B)" onclick="applyTheme('amber',this)" title="Warm Amber"></div>
+        <div class="theme-swatch" style="background:linear-gradient(135deg,#1D4ED8,#6366F1)" onclick="applyTheme('blue',this)" title="Midnight Blue"></div>
+        <div class="theme-swatch" style="background:linear-gradient(135deg,#166534,#22C55E)" onclick="applyTheme('green',this)" title="Forest Green"></div>
+        <div class="theme-swatch" style="background:linear-gradient(135deg,#1E1B4B,#6B7280)" onclick="applyTheme('dark',this)" title="Dark Mode"></div>
+      </div>
+    </div>
+
+    <!-- CONTENT -->
+    <div class="content">
+
+      <!-- Page header -->
+      <div class="page-header fade-in">
+        <div class="page-header-left">
+          <h1>Lecturer Reports &amp; Progress</h1>
+          <p>Review weekly reports, manage progress bars and leave admin feedback</p>
+        </div>
+        <div class="page-header-right">
+          <button class="btn btn-outline btn-sm" onclick="exportCSV()"><i class="ti ti-download"></i> Export CSV</button>
+        </div>
+      </div>
+
+      <!-- Stat cards -->
+      <div class="stat-grid fade-in" style="animation-delay:.04s">
+        <div class="stat-card">
+          <div class="icon-ring" style="background:#EDE9FE;color:#6D28D9"><i class="ti ti-report-analytics"></i></div>
+          <div class="label">Total Reports</div>
+          <div class="value" id="st-total">0</div>
+          <div class="delta up" id="st-total-d"><i class="ti ti-trending-up"></i> This week</div>
+          <i class="ti ti-report-analytics bg-dec"></i>
+        </div>
+        <div class="stat-card">
+          <div class="icon-ring" style="background:#FDF2F8;color:#EC4899"><i class="ti ti-hourglass"></i></div>
+          <div class="label">Pending Review</div>
+          <div class="value" id="st-pending">0</div>
+          <div class="delta down" id="st-pending-d"><i class="ti ti-alert-circle"></i> Need action</div>
+          <i class="ti ti-hourglass bg-dec"></i>
+        </div>
+        <div class="stat-card">
+          <div class="icon-ring" style="background:#ECFDF5;color:#065F46"><i class="ti ti-circle-check"></i></div>
+          <div class="label">Reviewed</div>
+          <div class="value" id="st-reviewed">0</div>
+          <div class="delta up" id="st-reviewed-d"><i class="ti ti-trending-up"></i> Completion rate</div>
+          <i class="ti ti-circle-check bg-dec"></i>
+        </div>
+        <div class="stat-card">
+          <div class="icon-ring" style="background:#EFF6FF;color:#1E40AF"><i class="ti ti-chart-line"></i></div>
+          <div class="label">Avg. Progress</div>
+          <div class="value" id="st-avg">0%</div>
+          <div class="delta neu"><i class="ti ti-minus"></i> All classes</div>
+          <i class="ti ti-chart-line bg-dec"></i>
+        </div>
+      </div>
+
+      <!-- Filter bar -->
+      <div class="filter-bar fade-in" style="animation-delay:.08s">
+        <div class="filter-tab active" onclick="setFilter('all',this)">All <span class="fc" id="fc-all">0</span></div>
+        <div class="filter-tab" onclick="setFilter('pending',this)"><i class="ti ti-hourglass" style="font-size:13px"></i> Pending <span class="fc" id="fc-pending">0</span></div>
+        <div class="filter-tab" onclick="setFilter('reviewed',this)"><i class="ti ti-check" style="font-size:13px"></i> Reviewed <span class="fc" id="fc-reviewed">0</span></div>
+        <div class="filter-tab" onclick="setFilter('reset',this)"><i class="ti ti-refresh" style="font-size:13px"></i> Reset <span class="fc" id="fc-reset">0</span></div>
+        <div style="margin-left:auto">
+          <select class="sort-sel" onchange="setSortKey(this.value)">
+            <option value="newest">Newest First</option>
+            <option value="oldest">Oldest First</option>
+            <option value="progress">By Progress</option>
+            <option value="name">By Name</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Cards grid -->
+      <div class="cards-grid fade-in" id="cardsGrid" style="animation-delay:.12s"></div>
+
+    </div><!-- /content -->
+  </div><!-- /main -->
+</div><!-- /shell -->
+
+<!-- ══════════════════════════════════
+     DETAIL POPUP
+══════════════════════════════════ -->
+<div class="overlay" id="detailOverlay" onclick="handleOverlayClick(event)">
+  <div class="popup" id="detailPopup">
+
+    <div class="popup-head">
+      <div class="popup-ava" id="pp-ava">EM</div>
+      <div class="popup-head-info">
+        <div class="ph-name" id="pp-name">Lecturer Name</div>
+        <div class="ph-sub">
+          <span id="pp-dept"></span>
+          <span id="pp-period" style="color:var(--pu);font-weight:600"></span>
+        </div>
+        <div style="margin-top:4px" id="pp-status-wrap"></div>
+      </div>
+      <div class="popup-head-right">
+        <button class="popup-close" onclick="closePopup()"><i class="ti ti-x"></i></button>
+      </div>
+    </div>
+
+    <div class="popup-body" id="pp-body">
+      <!-- dynamically filled -->
+    </div>
+
+    <div class="popup-foot">
+      <button class="btn-danger-sm" id="pp-delete-btn" onclick="deleteCurrentReport()">
+        <i class="ti ti-trash"></i> Remove Report
+      </button>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-outline btn-sm" onclick="closePopup()">Close</button>
+        <button class="btn btn-primary btn-sm" id="pp-save-btn" onclick="saveFromPopup()">
+          <i class="ti ti-check"></i> Save &amp; Notify
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toastWrap"></div>
+
+<script>
+/* ══════════════════════════════════════════════════════════════
+   ▶▶  API CONFIGURATION — SET YOUR BASE URL HERE  ◀◀
+   Replace the value below with your backend's base URL.
+   No trailing slash.
+   Examples:
+     const API_BASE_URL = 'https://api.yourapp.com/v1';
+     const API_BASE_URL = 'http://localhost:8000/api';
+══════════════════════════════════════════════════════════════ */
+const API_BASE_URL = 'https://edunova-8ut1.onrender.com';
+
+/*
+  ── EXPECTED API ENDPOINTS ─────────────────────────────────────
+  GET    ${API_BASE_URL}/reports                     → list all reports
+  GET    ${API_BASE_URL}/reports/:id                 → single report detail
+  PATCH  ${API_BASE_URL}/reports/:id                 → update comment / progress / status
+  PATCH  ${API_BASE_URL}/reports/:id/mark-reviewed   → mark as reviewed
+  DELETE ${API_BASE_URL}/reports/:id                 → delete a report
+
+  ── EXPECTED RESPONSE SHAPE ────────────────────────────────────
+  GET /reports  →  { data: [ ...report ] }  OR  [ ...report ]
+
+  Each report object:
+  {
+    id              : number | string,
+    lecturer        : string,          // full name e.g. "Dr. Emmanuel Mbah"
+    initials        : string,          // e.g. "EM"  (or derived if absent)
+    color           : string,          // hex avatar colour (fallback provided)
+    dept            : string,          // department name
+    period          : string,          // e.g. "Week 8 – May 2026"
+    date            : string,          // human-readable submission date
+    content         : string,          // full report text
+    remaining       : string,          // topics remaining
+    status          : "pending" | "reviewed" | "reset",
+    unread          : boolean,
+    adminComment    : string | null,
+    adminCommentDate: string | null,
+    classes: [{
+      name    : string,   // e.g. "CS301 – Data Structures"
+      code    : string,   // e.g. "CS301"
+      progress: number    // 0-100
+    }]
+  }
+
+  PATCH /reports/:id  body (JSON):
+  {
+    adminComment  : string,
+    adminCommentDate: string,
+    status        : "reviewed" | "reset",
+    classes       : [{ code, progress }]   // updated progress values
+  }
+
+  PATCH /reports/:id/mark-reviewed  body (JSON):  { status: "reviewed" }
+
+  DELETE /reports/:id  →  { success: true }  or  204 No Content
+
+  ── AUTH (if needed) ───────────────────────────────────────────
+  Add your token inside getAuthHeaders() below.
+*/
+
+/* ── Visual fallback colours if API does not supply them ─── */
+const AVATAR_COLORS = ['#6D28D9','#EC4899','#0F766E','#1D4ED8','#B45309','#166534','#7C3AED','#0369A1'];
+
+function getAuthHeaders() {
+  // Uncomment and set your token if your API requires authentication:
+  const token = sessionStorage.getItem('edunova_auth_token') || '';
+  return { 'Content-Type': 'application/json', ...(token ? { 'Authorization': `Bearer ${token}` } : {}) };
+}
+
+/* ── Normalise any API list response to a plain array ─────── */
+function normaliseReports(raw) {
+  const list = Array.isArray(raw) ? raw : (raw.data ?? raw.reports ?? raw.results ?? []);
+  return list.map((r, idx) => ({
+    ...r,
+    // Derive initials if the API doesn't supply them
+    initials: r.initials || r.lecturer.split(' ').filter(w => /[A-Z]/.test(w[0])).map(w => w[0]).join('').slice(0, 2).toUpperCase(),
+    color   : r.color || AVATAR_COLORS[idx % AVATAR_COLORS.length],
+    classes : r.classes ?? [],
+    unread  : r.unread ?? false,
+    adminComment    : r.adminComment     ?? null,
+    adminCommentDate: r.adminCommentDate ?? null,
+  }));
+}
+
+/* ── API calls ───────────────────────────────────────────────── */
+
+async function apiFetchReports() {
+  const res = await fetch(`${API_BASE_URL}/reports`, {
+    method : 'GET',
+    headers: getAuthHeaders(),
+  });
+  if (!res.ok) throw new Error(`GET /reports failed: ${res.status} ${res.statusText}`);
+  return normaliseReports(await res.json());
+}
+
+async function apiUpdateReport(id, payload) {
+  const res = await fetch(`${API_BASE_URL}/reports/${id}`, {
+    method : 'PATCH',
+    headers: getAuthHeaders(),
+    body   : JSON.stringify(payload),
+  });
+  if (!res.ok) throw new Error(`PATCH /reports/${id} failed: ${res.status} ${res.statusText}`);
+  const json = await res.json();
+  return normaliseReports([json.data ?? json])[0];
+}
+
+async function apiMarkReviewed(id) {
+  const res = await fetch(`${API_BASE_URL}/reports/${id}/mark-reviewed`, {
+    method : 'PATCH',
+    headers: getAuthHeaders(),
+    body   : JSON.stringify({ status: 'reviewed' }),
+  });
+  if (!res.ok) throw new Error(`PATCH /reports/${id}/mark-reviewed failed: ${res.status} ${res.statusText}`);
+  const json = await res.json();
+  return normaliseReports([json.data ?? json])[0];
+}
+
+async function apiDeleteReport(id) {
+  const res = await fetch(`${API_BASE_URL}/reports/${id}`, {
+    method : 'DELETE',
+    headers: getAuthHeaders(),
+  });
+  if (!res.ok) throw new Error(`DELETE /reports/${id} failed: ${res.status} ${res.statusText}`);
+}
+
+/* ══════════════════════════════════
+   STATE
+══════════════════════════════════ */
+let reports = [];
+let currentFilter='all', searchQuery='', sortKey='newest', openReportId=null;
+
+/* ══════════════════════════════════
+   HELPERS
+══════════════════════════════════ */
+function pColor(p){
+  if(p>=75) return 'var(--success)';
+  if(p>=45) return 'var(--pu)';
+  if(p>=25) return 'var(--warn)';
+  return 'var(--danger)';
+}
+function pGrad(p){
+  if(p>=75) return 'linear-gradient(90deg,#10B981,#34D399)';
+  if(p>=45) return 'linear-gradient(90deg,var(--pu),var(--pk))';
+  if(p>=25) return 'linear-gradient(90deg,#F59E0B,#FCD34D)';
+  return 'linear-gradient(90deg,#EF4444,#F87171)';
+}
+function avgProg(r){return Math.round(r.classes.reduce((s,c)=>s+c.progress,0)/r.classes.length)}
+function escHtml(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+
+/* ══════════════════════════════════
+   FILTER / SORT
+══════════════════════════════════ */
+function getFiltered(){
+  return reports.filter(r=>{
+    const mf = currentFilter==='all'||r.status===currentFilter;
+    const q  = searchQuery.toLowerCase();
+    const ms = !q||r.lecturer.toLowerCase().includes(q)||r.dept.toLowerCase().includes(q)||r.classes.some(c=>c.name.toLowerCase().includes(q)||c.code.toLowerCase().includes(q));
+    return mf&&ms;
+  }).sort((a,b)=>{
+    if(sortKey==='newest') return b.id-a.id;
+    if(sortKey==='oldest') return a.id-b.id;
+    if(sortKey==='progress') return avgProg(b)-avgProg(a);
+    if(sortKey==='name') return a.lecturer.localeCompare(b.lecturer);
+    return 0;
+  });
+}
+
+function setFilter(f,el){
+  currentFilter=f;
+  document.querySelectorAll('.filter-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  renderCards();
+}
+function setSortKey(v){sortKey=v;renderCards();}
+function onSearch(q){searchQuery=q;renderCards();}
+
+/* ══════════════════════════════════
+   STATS
+══════════════════════════════════ */
+function updateStats(){
+  const total=reports.length;
+  const pend=reports.filter(r=>r.status==='pending').length;
+  const rev=reports.filter(r=>r.status==='reviewed').length;
+  const rst=reports.filter(r=>r.status==='reset').length;
+  const avg=reports.length?Math.round(reports.reduce((s,r)=>s+avgProg(r),0)/reports.length):0;
+  document.getElementById('st-total').textContent=total;
+  document.getElementById('st-pending').textContent=pend;
+  document.getElementById('st-reviewed').textContent=rev;
+  document.getElementById('st-avg').textContent=avg+'%';
+  document.getElementById('fc-all').textContent=total;
+  document.getElementById('fc-pending').textContent=pend;
+  document.getElementById('fc-reviewed').textContent=rev;
+  document.getElementById('fc-reset').textContent=rst;
+  const unr=reports.filter(r=>r.unread).length;
+  const nb=document.getElementById('nav-badge');
+  nb.textContent=unr||''; nb.style.display=unr?'':'none';
+}
+
+/* ══════════════════════════════════
+   RENDER CARDS
+══════════════════════════════════ */
+function renderCards(){
+  updateStats();
+  const grid=document.getElementById('cardsGrid');
+  const list=getFiltered();
+  if(!list.length){
+    grid.innerHTML=`<div class="empty-state" style="grid-column:1/-1"><i class="ti ti-file-off"></i><p>No reports match your filter.</p></div>`;
+    return;
+  }
+  grid.innerHTML=list.map(r=>{
+    const ap=avgProg(r);
+    const stMap={pending:{lbl:'Pending',cls:'pending',icon:'ti-hourglass'},reviewed:{lbl:'Reviewed',cls:'reviewed',icon:'ti-circle-check'},reset:{lbl:'Reset',cls:'reset',icon:'ti-refresh'}};
+    const st=stMap[r.status]||stMap.pending;
+    return `
+    <div class="rcard fade-in ${r.unread?'unread':''}" onclick="openPopup(${r.id})">
+      <div class="rcard-top">
+        <div class="rcard-ava" style="background:${r.color}">
+          ${r.initials}
+          ${r.unread?'<div class="unread-ring"></div>':''}
+        </div>
+        <div class="rcard-meta">
+          <div class="rm-name">${escHtml(r.lecturer)}</div>
+          <div class="rm-dept">${escHtml(r.dept)}</div>
+          <div class="rm-date"><i class="ti ti-clock" style="font-size:11px"></i>${r.date}</div>
+        </div>
+        <div class="rcard-status">
+          <span class="sbadge ${st.cls}"><i class="ti ${st.icon}" style="font-size:10px"></i>${st.lbl}</span>
+        </div>
+      </div>
+
+      <div class="rcard-progress">
+        ${r.classes.map(c=>`
+        <div class="prog-row">
+          <div class="prog-code">${c.code}</div>
+          <div class="prog-track"><div class="prog-fill" style="width:${c.progress}%;background:${pGrad(c.progress)}"></div></div>
+          <div class="prog-pct" style="color:${pColor(c.progress)}">${c.progress}%</div>
+        </div>`).join('')}
+      </div>
+
+      <div class="rcard-snippet">
+        <div class="snippet-text">${escHtml(r.content)}</div>
+      </div>
+
+      <div class="rcard-footer">
+        <div class="rcard-classes">${r.classes.map(c=>`<span class="cls-pill">${c.code}</span>`).join('')}</div>
+        <button class="view-btn" onclick="event.stopPropagation();openPopup(${r.id})">
+          View details <i class="ti ti-arrow-right" style="font-size:12px"></i>
+        </button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* ══════════════════════════════════
+   POPUP
+══════════════════════════════════ */
+function openPopup(id){
+  const r=reports.find(x=>x.id===id);
+  if(!r) return;
+  openReportId=id;
+
+  // Mark as read locally and silently sync to API
+  if(r.unread){
+    r.unread=false;
+    renderCards();
+    // Fire-and-forget: mark read on the server (non-fatal if it fails)
+    apiUpdateReport(id, { unread: false }).catch(err=>console.warn('mark-read error:', err));
+  } else {
+    renderCards();
+  }
+
+  const ap=avgProg(r);
+  const stMap={pending:{lbl:'Pending Review',cls:'pending',icon:'ti-hourglass'},reviewed:{lbl:'Reviewed',cls:'reviewed',icon:'ti-circle-check'},reset:{lbl:'Progress Reset',cls:'reset',icon:'ti-refresh'}};
+  const st=stMap[r.status]||stMap.pending;
+
+  document.getElementById('pp-ava').textContent=r.initials;
+  document.getElementById('pp-ava').style.background=r.color;
+  document.getElementById('pp-name').textContent=r.lecturer;
+  document.getElementById('pp-dept').textContent=r.dept;
+  document.getElementById('pp-period').textContent=r.period;
+  document.getElementById('pp-status-wrap').innerHTML=`<span class="sbadge ${st.cls}"><i class="ti ${st.icon}" style="font-size:10px"></i>${st.lbl}</span>`;
+
+  const body=document.getElementById('pp-body');
+  body.innerHTML=`
+  <!-- Progress per class -->
+  <div class="ps">
+    <div class="ps-title"><i class="ti ti-chart-bar" style="font-size:12px"></i> Class Progress</div>
+    ${r.classes.map((c,i)=>`
+    <div class="pp-bar-row">
+      <div class="pp-bar-left">
+        <div class="pbl-name">${escHtml(c.name)}</div>
+        <div class="pbl-track">
+          <div class="pbl-fill" style="width:${c.progress}%;background:${pGrad(c.progress)}" id="pbl-${r.id}-${i}"></div>
+        </div>
+      </div>
+      <div class="pp-bar-right">
+        <div class="pct" style="color:${pColor(c.progress)}" id="pct-${r.id}-${i}">${c.progress}%</div>
+        <div class="plbl">progress</div>
+      </div>
+    </div>`).join('')}
+  </div>
+
+  <!-- Report text -->
+  <div class="ps">
+    <div class="ps-title"><i class="ti ti-file-text" style="font-size:12px"></i> What Was Done This Period</div>
+    <div class="rep-box">${escHtml(r.content)}</div>
+  </div>
+
+  <!-- Topics remaining -->
+  <div class="ps">
+    <div class="ps-title"><i class="ti ti-list-check" style="font-size:12px"></i> Topics Remaining</div>
+    <div class="rep-box" style="font-size:12.5px">${escHtml(r.remaining||'—')}</div>
+  </div>
+
+  ${r.adminComment?`
+  <!-- Existing admin comment -->
+  <div class="ps">
+    <div class="ps-title"><i class="ti ti-message-circle" style="font-size:12px"></i> Previous Admin Comment</div>
+    <div class="ac-box">
+      <div class="ac-lbl"><i class="ti ti-user-check" style="font-size:11px"></i> Admin Feedback</div>
+      <div class="ac-text">${escHtml(r.adminComment)}</div>
+      <div class="ac-by">${escHtml(r.adminCommentDate||'')}</div>
+    </div>
+  </div>`:''}
+
+  <!-- Admin action form -->
+  <div class="action-form">
+    <div class="af-title"><i class="ti ti-edit" style="font-size:15px;color:var(--pu)"></i> Admin Actions</div>
+
+    <label class="af-label">Comment / Feedback</label>
+    <textarea class="af-textarea" id="af-comment" placeholder="Write feedback, acknowledgement or instructions for the lecturer…">${r.adminComment||''}</textarea>
+
+    <div class="reset-row">
+      <label class="af-label">Adjust Overall Progress (all classes will be scaled to this)</label>
+      <div class="slider-wrap">
+        <input type="range" class="prog-slider" id="af-slider" min="0" max="100" value="${ap}"
+          oninput="previewProgress(${r.id},this.value)"/>
+        <span class="slider-val" id="af-slval">${ap}%</span>
+      </div>
+      <p style="font-size:11px;color:var(--muted);margin-top:4px">Move the slider to reset the lecturer's class progress bars. The existing values will be proportionally adjusted to match the chosen average.</p>
+    </div>
+
+    <div class="af-btns">
+      <button class="btn btn-primary btn-sm" onclick="saveFromPopup()"><i class="ti ti-check"></i> Save &amp; Notify</button>
+      <button class="btn btn-outline btn-sm" onclick="markReviewed(${r.id})"><i class="ti ti-circle-check"></i> Mark Reviewed</button>
+    </div>
+  </div>
+  `;
+
+  document.getElementById('detailOverlay').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+
+function previewProgress(id, val){
+  const r=reports.find(x=>x.id===id);
+  if(!r) return;
+  document.getElementById('af-slval').textContent=val+'%';
+  const ap=avgProg(r);
+  const newVal=parseInt(val);
+  r.classes.forEach((c,i)=>{
+    const scaled=ap===0?newVal:Math.round(Math.min(100,Math.max(0,c.progress*(newVal/ap))));
+    const fillEl=document.getElementById(`pbl-${id}-${i}`);
+    const pctEl=document.getElementById(`pct-${id}-${i}`);
+    if(fillEl){fillEl.style.width=scaled+'%';fillEl.style.background=pGrad(scaled);}
+    if(pctEl){pctEl.textContent=scaled+'%';pctEl.style.color=pColor(scaled);}
+  });
+}
+
+function closePopup(){
+  document.getElementById('detailOverlay').classList.remove('open');
+  document.body.style.overflow='';
+  openReportId=null;
+}
+function handleOverlayClick(e){
+  if(e.target===document.getElementById('detailOverlay')) closePopup();
+}
+
+/* ══════════════════════════════════
+   SAVE / ACTIONS  (API-backed)
+══════════════════════════════════ */
+async function saveFromPopup(){
+  const r = reports.find(x=>x.id===openReportId);
+  if(!r) return;
+  const comment    = document.getElementById('af-comment')?.value.trim();
+  const sliderVal  = parseInt(document.getElementById('af-slider')?.value||'0');
+  if(!comment){ showToast('Please enter a comment before saving','warn'); return; }
+
+  const saveBtn = document.getElementById('pp-save-btn');
+  if(saveBtn){ saveBtn.disabled=true; saveBtn.innerHTML='<i class="ti ti-loader-2"></i> Saving…'; }
+
+  const ap = avgProg(r);
+  const progressReset = sliderVal !== ap;
+  const newStatus = progressReset ? 'reset' : 'reviewed';
+
+  // Build adjusted class progress if slider was moved
+  const updatedClasses = progressReset
+    ? r.classes.map(c=>({
+        ...c,
+        progress: ap===0 ? sliderVal : Math.round(Math.min(100, Math.max(0, c.progress*(sliderVal/ap))))
+      }))
+    : r.classes;
+
+  try {
+    const updated = await apiUpdateReport(r.id, {
+      adminComment    : comment,
+      adminCommentDate: new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}) + ' – Admin',
+      status          : newStatus,
+      classes         : updatedClasses,
+    });
+
+    // Sync local cache
+    const idx = reports.findIndex(x=>x.id===r.id);
+    if(idx>-1) reports[idx] = updated;
+
+    if(progressReset){
+      showToast(`Progress adjusted to ~${sliderVal}% & comment saved`, 'info');
+    } else {
+      showToast(`Comment saved — ${r.lecturer} notified`, 'success');
+    }
+    closePopup();
+    renderCards();
+  } catch(err) {
+    console.error('saveFromPopup error:', err);
+    showToast('Failed to save: ' + err.message, 'danger');
+    if(saveBtn){ saveBtn.disabled=false; saveBtn.innerHTML='<i class="ti ti-check"></i> Save &amp; Notify'; }
+  }
+}
+
+async function markReviewed(id){
+  const r = reports.find(x=>x.id===id);
+  if(!r) return;
+
+  try {
+    const updated = await apiMarkReviewed(id);
+    const idx = reports.findIndex(x=>x.id===id);
+    if(idx>-1) reports[idx] = updated;
+    showToast(`${r.lecturer} marked as Reviewed`, 'success');
+    closePopup();
+    renderCards();
+  } catch(err) {
+    console.error('markReviewed error:', err);
+    showToast('Failed to update status: ' + err.message, 'danger');
+  }
+}
+
+async function deleteCurrentReport(){
+  const r = reports.find(x=>x.id===openReportId);
+  if(!r) return;
+  if(!confirm(`Remove report from ${r.lecturer} (${r.period})? This cannot be undone.`)) return;
+
+  const delBtn = document.getElementById('pp-delete-btn');
+  if(delBtn){ delBtn.disabled=true; delBtn.innerHTML='<i class="ti ti-loader-2"></i> Removing…'; }
+
+  try {
+    await apiDeleteReport(r.id);
+    reports = reports.filter(x=>x.id!==openReportId);
+    showToast('Report removed', 'danger');
+    closePopup();
+    renderCards();
+  } catch(err) {
+    console.error('deleteCurrentReport error:', err);
+    showToast('Failed to delete: ' + err.message, 'danger');
+    if(delBtn){ delBtn.disabled=false; delBtn.innerHTML='<i class="ti ti-trash"></i> Remove Report'; }
+  }
+}
+
+/* ══════════════════════════════════
+   EXPORT
+══════════════════════════════════ */
+function exportCSV(){
+  const rows=[['Lecturer','Department','Class','Code','Progress','Period','Status','Date']];
+  reports.forEach(r=>r.classes.forEach(c=>rows.push([r.lecturer,r.dept,c.name,c.code,c.progress+'%',r.period,r.status,r.date])));
+  const csv=rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const a=document.createElement('a');
+  a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);
+  a.download='lecturer_reports.csv';a.click();
+  showToast('CSV exported','success');
+}
+
+/* ══════════════════════════════════
+   TOAST
+══════════════════════════════════ */
+function showToast(msg,type='success'){
+  const wrap=document.getElementById('toastWrap');
+  const t=document.createElement('div');
+  const icons={success:'ti-circle-check',warn:'ti-alert-circle',danger:'ti-trash',info:'ti-info-circle'};
+  t.className=`toast ${type}`;
+  t.innerHTML=`<i class="ti ${icons[type]||'ti-info-circle'}"></i>${msg}`;
+  wrap.appendChild(t);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>t.classList.add('show')));
+  setTimeout(()=>{t.classList.remove('show');setTimeout(()=>t.remove(),350);},3500);
+}
+
+/* ══════════════════════════════════
+   SIDEBAR
+══════════════════════════════════ */
+function toggleSidebar(){
+  const sb=document.getElementById('sidebar');
+  if(window.innerWidth<=900){openMobileSidebar();return;}
+  const c=sb.classList.toggle('collapsed');
+  document.getElementById('toggleIcon').className=c?'ti ti-chevron-right':'ti ti-chevron-left';
+}
+function openMobileSidebar(){
+  document.getElementById('sidebar').classList.add('mobile-open');
+  document.getElementById('mobileOverlay').style.display='block';
+}
+function closeMobileSidebar(){
+  document.getElementById('sidebar').classList.remove('mobile-open');
+  document.getElementById('mobileOverlay').style.display='none';
+}
+window.addEventListener('resize',()=>{
+  if(window.innerWidth<=900){document.getElementById('hamburger').style.display='flex';}
+  else{document.getElementById('hamburger').style.display='none';closeMobileSidebar();}
+});
+
+/* ══════════════════════════════════
+   THEMES
+══════════════════════════════════ */
+const THEMES={
+  purple:{'--pu':'#6D28D9','--pu-soft':'#A78BFA','--pu-deep':'#4C1D95','--pu-pale':'#F5F3FF','--pu-mid':'#EDE9FE','--pk':'#EC4899','--pk-soft':'#F9A8D4','--pk-pale':'#FDF2F8','--bg':'#F4F2FF','--card':'#ffffff','--text':'#1E1B4B','--muted':'#6B7280','--border':'#E5E0F5','--sidebar':'linear-gradient(175deg,#2D1B69 0%,#4C1D95 45%,#6D28D9 100%)'},
+  teal:{'--pu':'#0F766E','--pu-soft':'#5EEAD4','--pu-deep':'#134E4A','--pu-pale':'#F0FDFA','--pu-mid':'#CCFBF1','--pk':'#06B6D4','--pk-soft':'#A5F3FC','--pk-pale':'#ECFEFF','--bg':'#F0FDFC','--card':'#ffffff','--text':'#134E4A','--muted':'#6B7280','--border':'#CCFBF1','--sidebar':'linear-gradient(175deg,#042F2E 0%,#0F766E 45%,#0D9488 100%)'},
+  amber:{'--pu':'#B45309','--pu-soft':'#FCD34D','--pu-deep':'#78350F','--pu-pale':'#FFFBEB','--pu-mid':'#FEF3C7','--pk':'#F59E0B','--pk-soft':'#FDE68A','--pk-pale':'#FFFBEB','--bg':'#FFFDF5','--card':'#ffffff','--text':'#451A03','--muted':'#6B7280','--border':'#FDE68A','--sidebar':'linear-gradient(175deg,#451A03 0%,#92400E 45%,#B45309 100%)'},
+  blue:{'--pu':'#1D4ED8','--pu-soft':'#93C5FD','--pu-deep':'#1E3A8A','--pu-pale':'#EFF6FF','--pu-mid':'#DBEAFE','--pk':'#6366F1','--pk-soft':'#C7D2FE','--pk-pale':'#EEF2FF','--bg':'#F0F4FF','--card':'#ffffff','--text':'#1E3A8A','--muted':'#6B7280','--border':'#DBEAFE','--sidebar':'linear-gradient(175deg,#0F172A 0%,#1E3A8A 45%,#1D4ED8 100%)'},
+  green:{'--pu':'#166534','--pu-soft':'#86EFAC','--pu-deep':'#14532D','--pu-pale':'#F0FDF4','--pu-mid':'#DCFCE7','--pk':'#22C55E','--pk-soft':'#BBF7D0','--pk-pale':'#F0FDF4','--bg':'#F0FDF5','--card':'#ffffff','--text':'#14532D','--muted':'#6B7280','--border':'#DCFCE7','--sidebar':'linear-gradient(175deg,#052E16 0%,#14532D 45%,#166534 100%)'},
+  dark:{'--pu':'#A78BFA','--pu-soft':'#C4B5FD','--pu-deep':'#7C3AED','--pu-pale':'#1E1B2E','--pu-mid':'#2D2A45','--pk':'#F472B6','--pk-soft':'#FBCFE8','--pk-pale':'#2D1F2E','--bg':'#0F0E1A','--card':'#1A1827','--text':'#E9E6FF','--muted':'#9CA3AF','--border':'#2D2A45','--sidebar':'linear-gradient(175deg,#0A0914 0%,#130F28 45%,#1E1840 100%)'},
+};
+function applyTheme(name,el){
+  const t=THEMES[name];if(!t)return;
+  Object.entries(t).forEach(([k,v])=>{if(k!=='--sidebar')document.documentElement.style.setProperty(k,v);});
+  document.getElementById('sidebar').style.background=t['--sidebar']||'';
+  document.querySelectorAll('.theme-swatch').forEach(s=>s.classList.remove('active'));
+  if(el)el.classList.add('active');
+  document.querySelector('.toggle-btn').style.borderColor=t['--bg'];
+  // Persist theme
+  try{ const raw=localStorage.getItem('edunova_settings'); const s=raw?JSON.parse(raw):{}; s.theme=name; localStorage.setItem('edunova_settings',JSON.stringify(s)); }catch(ex){}
+  const sk=document.getElementById('skelStyle');
+  if(sk)sk.textContent=name==='dark'
+    ?'.skel{background:linear-gradient(90deg,#2D2A45 25%,#1E1B2E 50%,#2D2A45 75%);background-size:200% 100%;animation:shimmer 1.5s infinite;border-radius:6px}'
+    :'.skel{background:linear-gradient(90deg,#EDE9FE 25%,#F5F3FF 50%,#EDE9FE 75%);background-size:200% 100%;animation:shimmer 1.5s infinite;border-radius:6px}';
+}
+
+/* ══════════════════════════════════
+   SKELETON / ERROR
+══════════════════════════════════ */
+function showSkeletons(count=6){
+  const grid = document.getElementById('cardsGrid');
+  grid.innerHTML = Array.from({length:count}, ()=>`
+    <div style="background:var(--card);border-radius:16px;border:1px solid var(--border);overflow:hidden;padding:16px">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
+        <div class="skel" style="width:44px;height:44px;border-radius:50%;flex-shrink:0"></div>
+        <div style="flex:1">
+          <div class="skel" style="height:13px;width:65%;margin-bottom:8px"></div>
+          <div class="skel" style="height:11px;width:40%"></div>
+        </div>
+        <div class="skel" style="height:22px;width:70px;border-radius:20px"></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px">
+        <div style="display:flex;align-items:center;gap:8px">
+          <div class="skel" style="height:6px;width:52px;border-radius:6px;flex-shrink:0"></div>
+          <div class="skel" style="height:6px;flex:1;border-radius:6px"></div>
+          <div class="skel" style="height:11px;width:30px;border-radius:4px"></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <div class="skel" style="height:6px;width:52px;border-radius:6px;flex-shrink:0"></div>
+          <div class="skel" style="height:6px;flex:1;border-radius:6px"></div>
+          <div class="skel" style="height:11px;width:30px;border-radius:4px"></div>
+        </div>
+      </div>
+      <div class="skel" style="height:11px;width:100%;margin-bottom:6px;border-radius:4px"></div>
+      <div class="skel" style="height:11px;width:80%;border-radius:4px"></div>
+    </div>`).join('');
+}
+
+function showLoadError(msg){
+  const grid = document.getElementById('cardsGrid');
+  grid.innerHTML = `
+    <div class="empty-state" style="grid-column:1/-1">
+      <i class="ti ti-wifi-off" style="font-size:42px;color:var(--danger);margin-bottom:12px;display:block"></i>
+      <p style="font-size:14px;font-weight:600;margin-bottom:6px">Could not load reports</p>
+      <p style="font-size:12.5px;color:var(--muted);margin-bottom:14px;max-width:340px">${escHtml(msg)}</p>
+      <button class="btn btn-primary btn-sm" onclick="loadReports()">
+        <i class="ti ti-refresh"></i> Retry
+      </button>
+    </div>`;
+}
+
+/* ══════════════════════════════════
+   LOAD (API)
+══════════════════════════════════ */
+async function loadReports(){
+  showSkeletons();
+  try {
+    reports = await apiFetchReports();
+    renderCards();
+    populateSidebarAnnouncements();
+  } catch(err) {
+    console.error('loadReports error:', err);
+    showLoadError(err.message);
+  }
+}
+
+function populateSidebarAnnouncements(){
+  const wrap = document.getElementById('sidebar-announcements');
+  if(!wrap) return;
+  // Show the 3 most recent reports as announcement items
+  const recent = [...reports].sort((a,b)=> b.id - a.id).slice(0,3);
+  if(!recent.length){ wrap.innerHTML='<div class="ann-item-s"><p style="color:rgba(255,255,255,.5);font-size:11px">No reports yet</p></div>'; return; }
+  wrap.innerHTML = recent.map(r=>`
+    <div class="ann-item-s" onclick="openPopup(${r.id})">
+      <p>${r.unread?'<span class="ann-dot"></span>':''}${escHtml(r.lecturer)} — ${escHtml(r.period)}</p>
+      <span>${escHtml(r.date)}</span>
+    </div>`).join('');
+  // Update the badge count
+  const badge = document.querySelector('.ann-count-badge');
+  if(badge) badge.textContent = reports.filter(r=>r.unread).length || reports.length;
+}
+
+/* ══════════════════════════════════
+   INIT
+══════════════════════════════════ */
+document.addEventListener('DOMContentLoaded',()=>{
+  /* edunova_sidebar_sync */
+  // ── Restore saved admin info from settings ──
+  (function(){
+    try{
+      var raw=localStorage.getItem('edunova_settings');
+      if(!raw) return;
+      var s=JSON.parse(raw);
+      var nameEl=document.getElementById('sidebarName');
+      if(nameEl && s.adminName) nameEl.textContent=s.adminName;
+      var roleEl=document.getElementById('sidebarRole');
+      if(roleEl) roleEl.textContent=s.adminRole||'Super Admin';
+      var ava=document.getElementById('sidebarAva');
+      if(ava){
+        var fn=(s.adminFirstName||s.adminName||'A')[0];
+        var ln=(s.adminLastName||(s.adminName||'AD').split(' ')[1]||'D')[0];
+        var ini=(fn+ln).toUpperCase();
+        if(s.adminAvatar){
+          var dot=ava.querySelector('.admin-online');
+          ava.innerHTML='<img src="'+s.adminAvatar+'" style="width:100%;height:100%;object-fit:cover;border-radius:50%"/>';
+          if(dot) ava.appendChild(dot.cloneNode(true));
+        } else {
+          var dot2=ava.querySelector('.admin-online');
+          ava.textContent=ini;
+          if(dot2) ava.appendChild(dot2.cloneNode(true));
+        }
+      }
+      // Apply sidebar background
+      var sb=document.getElementById('sidebar');
+      if(sb){
+        var sbGrads={purple:'linear-gradient(175deg,#2D1B69 0%,#4C1D95 45%,#6D28D9 100%)',teal:'linear-gradient(175deg,#042F2E 0%,#0F766E 45%,#0D9488 100%)',amber:'linear-gradient(175deg,#451A03 0%,#92400E 45%,#B45309 100%)',blue:'linear-gradient(175deg,#0F172A 0%,#1E3A8A 45%,#1D4ED8 100%)',green:'linear-gradient(175deg,#052E16 0%,#14532D 45%,#166534 100%)',dark:'linear-gradient(175deg,#0A0914 0%,#130F28 45%,#1E1840 100%)'};
+        sb.style.background=sbGrads[s.theme||'purple']||sbGrads.purple;
+      }
+      // Apply theme swatches
+      var names=['purple','teal','amber','blue','green','dark'];
+      document.querySelectorAll('.theme-swatch').forEach(function(sw,i){ sw.classList.toggle('active',names[i]===s.theme); });
+    }catch(ex){}
+  })();
+
+  if(window.innerWidth<=900){
+    document.getElementById('sidebar').classList.add('collapsed');
+    document.getElementById('hamburger').style.display='flex';
+  }
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')closePopup();});
+  loadReports();
+});
+</script>
+<script src="edunova-core.js"></script>
+</body>
+</html>

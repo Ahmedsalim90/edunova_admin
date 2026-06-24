@@ -1,0 +1,1544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>EduNova — Courses Management</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Playfair+Display:wght@700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --pu:#6D28D9;--pu-soft:#A78BFA;--pu-deep:#4C1D95;--pu-pale:#F5F3FF;--pu-mid:#EDE9FE;
+  --pk:#EC4899;--pk-soft:#F9A8D4;--pk-pale:#FDF2F8;
+  --bg:#F4F2FF;--card:#fff;--text:#1E1B4B;--muted:#6B7280;--border:#E5E0F5;
+  --success:#10B981;--warn:#F59E0B;--danger:#EF4444;
+  --sidebar-w:224px;--topbar-h:64px;
+}
+html,body{width:100%;height:100%;font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);overflow:hidden}
+.shell{display:flex;height:100vh;width:100%}
+
+/* ─── SIDEBAR ─── */
+.sidebar{width:var(--sidebar-w);background:linear-gradient(175deg,#2D1B69 0%,#4C1D95 45%,#6D28D9 100%);display:flex;flex-direction:column;flex-shrink:0;position:relative;z-index:10;transition:width .3s;overflow:hidden}
+.sidebar.collapsed{width:60px}
+.sidebar-top{padding:18px 16px 12px;border-bottom:1px solid rgba(255,255,255,.08);flex-shrink:0}
+.logo-row{display:flex;align-items:center;gap:10px}
+.logo-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;overflow:visible}
+.logo-text{white-space:nowrap;overflow:hidden;transition:opacity .2s,max-width .3s;max-width:140px}
+.logo-text span{color:#F9A8D4}
+.sidebar.collapsed .logo-text{opacity:0;max-width:0;pointer-events:none}
+.nav-section{padding:8px 10px;flex:1;overflow-y:auto;overflow-x:hidden}
+.nav-label{font-size:10px;font-weight:600;color:rgba(255,255,255,.35);letter-spacing:1.2px;text-transform:uppercase;padding:12px 8px 4px;white-space:nowrap;overflow:hidden;transition:opacity .2s}
+.sidebar.collapsed .nav-label{opacity:0}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;cursor:pointer;color:rgba(255,255,255,.65);font-size:13.5px;font-weight:500;transition:all .18s;white-space:nowrap;position:relative;user-select:none}
+.nav-item:hover{background:rgba(255,255,255,.1);color:#fff}
+.nav-item.active{background:rgba(255,255,255,.15);color:#fff}
+.nav-item.active::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);width:3px;height:22px;background:var(--pk-soft);border-radius:0 3px 3px 0}
+.nav-item i{font-size:18px;flex-shrink:0}
+.nav-item .nbadge{margin-left:auto;background:var(--pk);color:#fff;font-size:10px;font-weight:700;padding:1px 6px;border-radius:20px;flex-shrink:0}
+.sidebar.collapsed .nav-item span,.sidebar.collapsed .nbadge{opacity:0;width:0;overflow:hidden}
+.sidebar-footer{padding:12px 10px;border-top:1px solid rgba(255,255,255,.08);flex-shrink:0}
+.admin-pill{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.08)}
+.admin-avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--pk),var(--pu-soft));display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;flex-shrink:0}
+.admin-info{overflow:hidden;flex:1;min-width:0}
+.admin-info p{font-size:12.5px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.admin-info span{font-size:11px;color:rgba(255,255,255,.5)}
+.sidebar.collapsed .admin-info{display:none}
+.toggle-btn{position:absolute;right:-13px;top:74px;width:26px;height:26px;background:var(--pu);border:2px solid var(--bg);border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#fff;font-size:14px;z-index:20;box-shadow:0 2px 8px rgba(109,40,217,.3)}
+
+/* ─── MAIN ─── */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+.topbar{height:var(--topbar-h);background:var(--card);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 24px;gap:14px;flex-shrink:0}
+.topbar-title{font-size:17px;font-weight:700;color:var(--text);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar-title span{color:var(--pu)}
+.search-box{display:flex;align-items:center;gap:8px;background:var(--pu-pale);border:1px solid var(--pu-mid);border-radius:10px;padding:7px 12px;min-width:180px;flex-shrink:0}
+.search-box input{border:none;background:transparent;outline:none;font-size:13px;font-family:'DM Sans',sans-serif;color:var(--text);width:100%}
+.search-box input::placeholder{color:var(--muted)}
+.search-box i{font-size:16px;color:var(--pu-soft);flex-shrink:0}
+.topbar-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.icon-btn{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--muted);border:1px solid var(--border);background:var(--card);transition:all .18s;position:relative;flex-shrink:0}
+.icon-btn:hover{background:var(--pu-pale);border-color:var(--pu-soft);color:var(--pu)}
+.icon-btn .dot{position:absolute;top:7px;right:7px;width:7px;height:7px;background:var(--pk);border-radius:50%;border:1.5px solid var(--card)}
+.content{flex:1;overflow-y:auto;padding:20px 24px;display:flex;flex-direction:column;gap:16px}
+
+/* ─── PAGE HEADER ─── */
+.page-header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-shrink:0}
+.page-header-left h1{font-size:22px;font-weight:700;color:var(--text)}
+.page-header-left p{font-size:13px;color:var(--muted);margin-top:2px}
+.btn{display:inline-flex;align-items:center;gap:7px;padding:9px 18px;border-radius:10px;font-size:13.5px;font-weight:600;cursor:pointer;border:none;transition:all .18s;font-family:'DM Sans',sans-serif;white-space:nowrap}
+.btn-primary{background:linear-gradient(135deg,var(--pu),var(--pk));color:#fff;box-shadow:0 4px 14px rgba(109,40,217,.25)}
+.btn-primary:hover{box-shadow:0 6px 20px rgba(109,40,217,.38);transform:translateY(-1px)}
+.btn-outline{background:var(--card);color:var(--pu);border:1px solid var(--pu-mid)}
+.btn-outline:hover{background:var(--pu-pale)}
+.btn-sm{padding:6px 12px;font-size:12px;border-radius:8px}
+.btn-danger-sm{background:#FEF2F2;color:var(--danger);border:1px solid #FECACA;padding:5px 10px;font-size:11.5px;border-radius:7px;cursor:pointer;font-family:'DM Sans',sans-serif;font-weight:600;transition:all .15s;display:inline-flex;align-items:center;gap:4px}
+.btn-danger-sm:hover{background:#FEE2E2}
+
+/* ─── FILTER BAR ─── */
+.filter-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.filter-tab{padding:7px 16px;border-radius:20px;font-size:13px;font-weight:600;cursor:pointer;border:1.5px solid var(--border);background:var(--card);color:var(--muted);transition:all .18s;white-space:nowrap}
+.filter-tab:hover{border-color:var(--pu-soft);color:var(--pu)}
+.filter-tab.active{background:var(--pu);color:#fff;border-color:var(--pu);box-shadow:0 3px 10px rgba(109,40,217,.22)}
+.filter-select{padding:7px 12px;border-radius:10px;border:1.5px solid var(--border);background:var(--card);color:var(--text);font-size:13px;font-family:'DM Sans',sans-serif;cursor:pointer;outline:none}
+.filter-select:focus{border-color:var(--pu-soft)}
+.filter-spacer{flex:1}
+
+/* ─── STAT STRIP ─── */
+.stat-strip{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.strip-card{background:var(--card);border-radius:14px;border:1px solid var(--border);padding:14px 18px;display:flex;align-items:center;gap:13px;transition:transform .18s,box-shadow .18s;position:relative;overflow:hidden}
+.strip-card:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(109,40,217,.1)}
+.strip-icon{width:40px;height:40px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.strip-body .val{font-size:22px;font-weight:700;color:var(--text);line-height:1.1}
+.strip-body .lbl{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin-top:2px}
+.strip-bg-dec{position:absolute;right:-8px;bottom:-8px;font-size:52px;opacity:.05;color:var(--pu)}
+
+/* ─── COURSE GRID ─── */
+.course-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.course-card{background:var(--card);border-radius:16px;border:1px solid var(--border);overflow:hidden;transition:transform .2s,box-shadow .2s;cursor:pointer;position:relative}
+.course-card:hover{transform:translateY(-3px);box-shadow:0 10px 30px rgba(109,40,217,.13)}
+.course-thumb{height:8px;width:100%}
+.course-body{padding:16px}
+.course-meta{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.course-cat{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;padding:3px 9px;border-radius:20px}
+.course-status-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.course-title{font-size:15px;font-weight:700;color:var(--text);margin-bottom:5px;line-height:1.3}
+.course-desc{font-size:12.5px;color:var(--muted);line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:12px}
+.course-lecturer{display:flex;align-items:center;gap:8px;margin-bottom:12px;padding:8px 10px;background:var(--pu-pale);border-radius:9px;border:1px solid var(--pu-mid)}
+.lec-ava{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0}
+.lec-info{flex:1;min-width:0}
+.lec-info p{font-size:12px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lec-info span{font-size:10.5px;color:var(--muted)}
+.lec-rating{display:flex;align-items:center;gap:3px;font-size:12px;font-weight:700;color:var(--warn);flex-shrink:0}
+.course-progress-row{margin-bottom:10px}
+.cprog-label{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:4px}
+.cprog-bar{height:5px;background:var(--pu-mid);border-radius:99px;overflow:hidden}
+.cprog-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--pu),var(--pk))}
+.course-stats{display:flex;gap:12px;border-top:1px solid var(--border);padding-top:10px}
+.cs-stat{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--muted)}
+.cs-stat i{font-size:14px;color:var(--pu-soft)}
+.cs-stat strong{color:var(--text);font-weight:700}
+.course-actions{display:flex;gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid var(--border)}
+.course-card .action-overlay{position:absolute;top:16px;right:14px;display:flex;gap:5px;opacity:0;transition:opacity .2s}
+.course-card:hover .action-overlay{opacity:1}
+.act-ico-btn{width:28px;height:28px;border-radius:7px;background:var(--card);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:13px;cursor:pointer;color:var(--muted);transition:all .15s;box-shadow:0 2px 6px rgba(0,0,0,.06)}
+.act-ico-btn:hover{background:var(--pu-pale);color:var(--pu);border-color:var(--pu-soft)}
+.act-ico-btn.del:hover{background:#FEF2F2;color:var(--danger);border-color:#FECACA}
+
+/* ─── MODAL OVERLAY ─── */
+.modal-overlay{position:fixed;inset:0;background:rgba(15,14,26,.55);backdrop-filter:blur(6px);z-index:200;display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .25s}
+.modal-overlay.open{opacity:1;pointer-events:all}
+.modal{background:var(--card);border-radius:20px;width:100%;max-width:600px;max-height:90vh;overflow-y:auto;box-shadow:0 24px 80px rgba(0,0,0,.2);transform:translateY(20px) scale(.97);transition:transform .25s,opacity .25s;opacity:0}
+.modal-overlay.open .modal{transform:translateY(0) scale(1);opacity:1}
+.modal-header{padding:22px 24px 16px;border-bottom:1px solid var(--border);display:flex;align-items:flex-start;justify-content:space-between;gap:12px;position:sticky;top:0;background:var(--card);z-index:2}
+.modal-header h2{font-size:17px;font-weight:700;color:var(--text)}
+.modal-header p{font-size:12.5px;color:var(--muted);margin-top:2px}
+.modal-close{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--muted);border:1px solid var(--border);background:var(--card);flex-shrink:0;font-size:16px;transition:all .15s}
+.modal-close:hover{background:var(--pu-pale);color:var(--pu)}
+.modal-body{padding:20px 24px}
+.modal-footer{padding:16px 24px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:10px;position:sticky;bottom:0;background:var(--card)}
+
+/* ─── FORM ─── */
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.form-row.full{grid-template-columns:1fr}
+.form-group{display:flex;flex-direction:column;gap:5px}
+.form-label{font-size:12px;font-weight:600;color:var(--text);letter-spacing:.2px}
+.form-label span{color:var(--danger)}
+.form-input,.form-select,.form-textarea{width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:9px;font-size:13px;font-family:'DM Sans',sans-serif;color:var(--text);background:var(--bg);outline:none;transition:border-color .15s}
+.form-input:focus,.form-select:focus,.form-textarea:focus{border-color:var(--pu-soft);background:var(--card)}
+.form-textarea{resize:vertical;min-height:80px}
+.form-hint{font-size:11px;color:var(--muted)}
+
+/* ─── COURSE DETAIL MODAL ─── */
+.detail-modal{max-width:680px}
+.detail-banner{height:9px;width:100%;border-radius:20px 20px 0 0}
+.detail-hero{padding:20px 24px;border-bottom:1px solid var(--border)}
+.detail-hero-top{display:flex;align-items:flex-start;gap:14px}
+.detail-icon{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0}
+.detail-hero-info{flex:1;min-width:0}
+.detail-hero-info h2{font-size:18px;font-weight:700;color:var(--text);line-height:1.3}
+.detail-hero-badges{display:flex;gap:7px;margin-top:6px;flex-wrap:wrap}
+.detail-badge{font-size:11px;font-weight:600;padding:3px 10px;border-radius:20px}
+.detail-section{padding:16px 24px;border-bottom:1px solid var(--border)}
+.detail-section h4{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin-bottom:12px;display:flex;align-items:center;gap:6px}
+.detail-section h4 i{font-size:14px;color:var(--pu-soft)}
+/* Enrollment progress ring */
+.enroll-ring-wrap{display:flex;align-items:center;gap:18px}
+.ring-canvas{width:80px;height:80px;flex-shrink:0}
+.enroll-details{flex:1}
+.enroll-details .big-num{font-size:28px;font-weight:700;color:var(--pu);line-height:1}
+.enroll-details .big-lbl{font-size:12px;color:var(--muted);margin-top:2px}
+.enroll-stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.enroll-stat{background:var(--pu-pale);border:1px solid var(--pu-mid);border-radius:10px;padding:10px;text-align:center}
+.enroll-stat .ev{font-size:18px;font-weight:700;color:var(--text)}
+.enroll-stat .el{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+/* Weekly bars */
+.weekly-bars{display:flex;align-items:flex-end;gap:6px;height:60px}
+.wbar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px}
+.wbar{width:100%;background:linear-gradient(180deg,var(--pu),var(--pk));border-radius:4px 4px 0 0;transition:height .6s cubic-bezier(.34,1.56,.64,1);min-height:2px}
+.wbar-label{font-size:9.5px;color:var(--muted);text-align:center;white-space:nowrap}
+/* Lecturer rate section */
+.rate-stars{display:flex;gap:6px;margin-bottom:12px}
+.star-btn{font-size:26px;cursor:pointer;color:#D1D5DB;transition:color .15s;line-height:1}
+.star-btn.lit,.star-btn:hover,.star-btn:hover~.star-btn+.star-btn,.rate-stars:hover .star-btn{color:var(--warn)}
+.rate-stars .star-btn:hover~.star-btn{color:#D1D5DB}
+.comment-area{width:100%;border:1.5px solid var(--border);border-radius:10px;padding:10px 13px;font-size:13px;font-family:'DM Sans',sans-serif;color:var(--text);background:var(--bg);resize:vertical;min-height:75px;outline:none;transition:border-color .15s}
+.comment-area:focus{border-color:var(--pu-soft);background:var(--card)}
+.feedback-list{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.fb-item{background:var(--pu-pale);border:1px solid var(--pu-mid);border-radius:10px;padding:11px 13px}
+.fb-item-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:5px}
+.fb-item-who{font-size:12.5px;font-weight:600;color:var(--text)}
+.fb-stars{display:flex;gap:2px;font-size:12px}
+.fb-text{font-size:12.5px;color:var(--muted);line-height:1.4}
+.fb-date{font-size:10.5px;color:var(--muted);margin-top:4px}
+
+/* ─── TOAST ─── */
+.toast-wrap{position:fixed;bottom:24px;right:24px;z-index:999;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast{background:var(--text);color:#fff;padding:11px 16px;border-radius:12px;font-size:13px;font-weight:600;display:flex;align-items:center;gap:8px;box-shadow:0 6px 20px rgba(0,0,0,.2);transform:translateX(110%);transition:transform .3s cubic-bezier(.34,1.56,.64,1);pointer-events:all;max-width:300px}
+.toast.show{transform:translateX(0)}
+.toast.success{background:var(--success)}
+.toast.warn{background:var(--warn)}
+.toast.danger{background:var(--danger)}
+.toast i{font-size:16px;flex-shrink:0}
+
+/* ─── PANEL ─── */
+.panel{background:var(--card);border-radius:16px;border:1px solid var(--border);overflow:hidden}
+.panel-head{display:flex;align-items:center;justify-content:space-between;padding:15px 20px;border-bottom:1px solid var(--border)}
+.panel-head h3{font-size:14px;font-weight:700;color:var(--text);display:flex;align-items:center;gap:7px}
+.pill{font-size:11px;font-weight:600;padding:4px 10px;border-radius:20px;background:var(--pu-pale);color:var(--pu);border:1px solid var(--pu-mid);white-space:nowrap}
+.status-badge{font-size:11px;font-weight:600;padding:3px 9px;border-radius:20px;display:inline-block;white-space:nowrap}
+.status-badge.active{background:#ECFDF5;color:#065F46}
+.status-badge.upcoming{background:#EFF6FF;color:#1E40AF}
+.status-badge.completed{background:#F3F4F6;color:#374151}
+.status-badge.draft{background:#FEF3C7;color:#92400E}
+.status-badge.paused{background:#FEF2F2;color:#991B1B}
+
+/* ─── LECTURER TABLE ─── */
+.lec-table{width:100%;border-collapse:collapse;font-size:13px}
+.lec-table th{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;padding:10px 16px;text-align:left;background:var(--pu-pale)}
+.lec-table td{padding:11px 16px;border-top:1px solid var(--border);color:var(--text);vertical-align:middle}
+.lec-table tr:hover td{background:var(--pu-pale)}
+.stars-display{display:flex;gap:2px;font-size:13px}
+.progress-mini{width:80px;height:5px;background:var(--pu-mid);border-radius:99px;overflow:hidden;display:inline-block;vertical-align:middle}
+.progress-mini-fill{height:100%;background:linear-gradient(90deg,var(--pu),var(--pk));border-radius:99px}
+.avatar-stack{display:flex}
+.avatar-stack .ava-s{width:24px;height:24px;border-radius:50%;border:2px solid var(--card);margin-left:-6px;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;flex-shrink:0}
+.avatar-stack .ava-s:first-child{margin-left:0}
+
+/* ─── THEME SWITCHER ─── */
+.theme-switcher{display:flex;align-items:center;gap:5px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:5px 8px;flex-shrink:0}
+.theme-swatch{width:19px;height:19px;border-radius:50%;cursor:pointer;transition:transform .18s;border:2px solid transparent;flex-shrink:0}
+.theme-swatch:hover{transform:scale(1.2)}
+.theme-swatch.active{border-color:#fff;box-shadow:0 0 0 2px var(--pu);transform:scale(1.15)}
+.theme-label{font-size:11px;font-weight:600;color:var(--muted);padding:0 2px;white-space:nowrap}
+
+/* ─── EMPTY STATE ─── */
+.empty-state{text-align:center;padding:48px 24px}
+.empty-state i{font-size:48px;color:var(--pu-soft);opacity:.5;display:block;margin-bottom:12px}
+.empty-state p{color:var(--muted);font-size:14px}
+
+/* ─── SKELETON ─── */
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.skel{background:linear-gradient(90deg,#EDE9FE 25%,#F5F3FF 50%,#EDE9FE 75%);background-size:200% 100%;animation:shimmer 1.5s infinite;border-radius:6px}
+
+/* ─── VIEW TOGGLE ─── */
+.view-toggle{display:flex;border:1.5px solid var(--border);border-radius:9px;overflow:hidden}
+.view-btn{width:32px;height:32px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--muted);font-size:15px;background:var(--card);transition:all .15s}
+.view-btn:hover{color:var(--pu);background:var(--pu-pale)}
+.view-btn.active{background:var(--pu);color:#fff}
+
+/* ─── LIST VIEW ─── */
+.course-list{display:flex;flex-direction:column;gap:0}
+.list-item{display:flex;align-items:center;gap:14px;padding:13px 18px;border-bottom:1px solid var(--border);cursor:pointer;transition:background .15s}
+.list-item:hover{background:var(--pu-pale)}
+.list-item:last-child{border-bottom:none}
+.list-thumb{width:10px;height:48px;border-radius:5px;flex-shrink:0}
+.list-info{flex:1;min-width:0}
+.list-info p{font-size:13.5px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.list-info span{font-size:12px;color:var(--muted)}
+.list-meta{display:flex;align-items:center;gap:16px;flex-shrink:0}
+.list-meta .lm-item{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--muted)}
+.list-meta .lm-item i{font-size:14px;color:var(--pu-soft)}
+.list-meta .lm-item strong{color:var(--text)}
+
+/* ─── CONFIRM MODAL ─── */
+.confirm-modal{max-width:380px}
+.confirm-body{padding:24px;text-align:center}
+.confirm-icon{width:56px;height:56px;border-radius:50%;background:#FEF2F2;display:flex;align-items:center;justify-content:center;margin:0 auto 14px;font-size:26px;color:var(--danger)}
+.confirm-body h3{font-size:16px;font-weight:700;margin-bottom:8px}
+.confirm-body p{font-size:13px;color:var(--muted);line-height:1.5}
+
+/* ─── RESPONSIVE ─── */
+@media(max-width:1100px){.stat-strip{grid-template-columns:repeat(3,1fr)}.course-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:900px){
+  .sidebar{position:fixed;left:0;top:0;bottom:0;z-index:100;width:0!important}
+  .sidebar.mobile-open{width:var(--sidebar-w)!important}
+  .content{padding:16px}
+  .course-grid{grid-template-columns:1fr}
+  .stat-strip{grid-template-columns:repeat(2,1fr)}
+  .form-row{grid-template-columns:1fr}
+  .enroll-stats-row{grid-template-columns:1fr 1fr}
+}
+@media(max-width:520px){
+  .stat-strip{grid-template-columns:1fr 1fr}
+  .search-box,.theme-label{display:none}
+  .page-header{flex-direction:column;align-items:flex-start}
+  .list-meta{display:none}
+}
+.fade-in{animation:fadeIn .45s ease both}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+</style>
+<script>
+/* edunova_settings_sync — apply saved theme before paint to avoid flash */
+(function(){
+  try{
+    var raw=localStorage.getItem('edunova_settings');
+    if(!raw) return;
+    var s=JSON.parse(raw);
+    var themes={
+      purple:{"--pu":"#6D28D9","--pu-soft":"#A78BFA","--pu-deep":"#4C1D95","--pu-pale":"#F5F3FF","--pu-mid":"#EDE9FE","--pk":"#EC4899","--pk-soft":"#F9A8D4","--pk-pale":"#FDF2F8","--bg":"#F4F2FF","--card":"#ffffff","--text":"#1E1B4B","--muted":"#6B7280","--border":"#E5E0F5"},
+      teal:{"--pu":"#0F766E","--pu-soft":"#5EEAD4","--pu-deep":"#134E4A","--pu-pale":"#F0FDFA","--pu-mid":"#CCFBF1","--pk":"#06B6D4","--pk-soft":"#A5F3FC","--pk-pale":"#ECFEFF","--bg":"#F0FDFC","--card":"#ffffff","--text":"#134E4A","--muted":"#6B7280","--border":"#CCFBF1"},
+      amber:{"--pu":"#B45309","--pu-soft":"#FCD34D","--pu-deep":"#78350F","--pu-pale":"#FFFBEB","--pu-mid":"#FEF3C7","--pk":"#F59E0B","--pk-soft":"#FDE68A","--pk-pale":"#FFFBEB","--bg":"#FFFDF5","--card":"#ffffff","--text":"#451A03","--muted":"#6B7280","--border":"#FDE68A"},
+      blue:{"--pu":"#1D4ED8","--pu-soft":"#93C5FD","--pu-deep":"#1E3A8A","--pu-pale":"#EFF6FF","--pu-mid":"#DBEAFE","--pk":"#6366F1","--pk-soft":"#C7D2FE","--pk-pale":"#EEF2FF","--bg":"#F0F4FF","--card":"#ffffff","--text":"#1E3A8A","--muted":"#6B7280","--border":"#DBEAFE"},
+      green:{"--pu":"#166534","--pu-soft":"#86EFAC","--pu-deep":"#14532D","--pu-pale":"#F0FDF4","--pu-mid":"#DCFCE7","--pk":"#22C55E","--pk-soft":"#BBF7D0","--pk-pale":"#F0FDF4","--bg":"#F0FDF5","--card":"#ffffff","--text":"#14532D","--muted":"#6B7280","--border":"#DCFCE7"},
+      dark:{"--pu":"#A78BFA","--pu-soft":"#C4B5FD","--pu-deep":"#7C3AED","--pu-pale":"#1E1B2E","--pu-mid":"#2D2A45","--pk":"#F472B6","--pk-soft":"#FBCFE8","--pk-pale":"#2D1F2E","--bg":"#0F0E1A","--card":"#1A1827","--text":"#E9E6FF","--muted":"#9CA3AF","--border":"#2D2A45"}
+    };
+    var t=themes[s.theme||'purple']; if(!t) return;
+    Object.entries(t).forEach(function(e){ document.documentElement.style.setProperty(e[0],e[1]); });
+    // Apply sidebar gradient via CSS variable
+    var sbGrads={purple:'linear-gradient(175deg,#2D1B69 0%,#4C1D95 45%,#6D28D9 100%)',teal:'linear-gradient(175deg,#042F2E 0%,#0F766E 45%,#0D9488 100%)',amber:'linear-gradient(175deg,#451A03 0%,#92400E 45%,#B45309 100%)',blue:'linear-gradient(175deg,#0F172A 0%,#1E3A8A 45%,#1D4ED8 100%)',green:'linear-gradient(175deg,#052E16 0%,#14532D 45%,#166534 100%)',dark:'linear-gradient(175deg,#0A0914 0%,#130F28 45%,#1E1840 100%)'};
+    document.documentElement.style.setProperty('--saved-sidebar', sbGrads[s.theme||'purple']||sbGrads.purple);
+  }catch(ex){}
+})();
+</script>
+</head>
+<body>
+<div class="shell">
+
+<!-- ═══ SIDEBAR ═══ -->
+<aside class="sidebar" id="sidebar">
+  <div class="toggle-btn" onclick="toggleSidebar()" title="Toggle sidebar">
+    <i class="ti ti-chevron-left" id="toggleIcon"></i>
+  </div>
+  <div class="sidebar-top">
+    <div class="logo-row">
+      <div class="logo-icon" style="background:rgba(255,255,255,.10);overflow:visible;flex-shrink:0">
+        <svg viewBox="278 33 124 124" width="36" height="36" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="340" cy="95" r="62" fill="none" stroke="#A78BFA" stroke-width="1.5" stroke-dasharray="4 5" opacity="0.5"/>
+          <circle cx="388" cy="50" r="7" fill="#EC4899"/>
+          <circle cx="292" cy="140" r="4.5" fill="#A78BFA" opacity="0.7"/>
+          <circle cx="296" cy="52" r="3" fill="#C4B5FD" opacity="0.8"/>
+          <circle cx="340" cy="95" r="46" fill="#fff" opacity="0.15"/>
+          <path d="M318 88 Q329 84 340 86 L340 108 Q329 106 318 110 Z" fill="#ffffff" opacity="0.95"/>
+          <path d="M340 86 Q351 84 362 88 L362 110 Q351 106 340 108 Z" fill="#ffffff" opacity="0.75"/>
+          <line x1="340" y1="86" x2="340" y2="110" stroke="#A78BFA" stroke-width="1.5"/>
+          <path d="M316 110 Q328 107 340 109 Q352 107 364 110 L364 114 Q352 111 340 113 Q328 111 316 114 Z" fill="#C4B5FD"/>
+          <line x1="322" y1="93" x2="337" y2="92" stroke="#6D28D9" stroke-width="0.9" opacity="0.45"/>
+          <line x1="322" y1="98" x2="337" y2="97" stroke="#6D28D9" stroke-width="0.9" opacity="0.45"/>
+          <line x1="322" y1="103" x2="337" y2="102" stroke="#6D28D9" stroke-width="0.9" opacity="0.45"/>
+          <line x1="343" y1="92" x2="358" y2="93" stroke="#6D28D9" stroke-width="0.9" opacity="0.3"/>
+          <line x1="343" y1="97" x2="358" y2="98" stroke="#6D28D9" stroke-width="0.9" opacity="0.3"/>
+          <line x1="343" y1="102" x2="358" y2="103" stroke="#6D28D9" stroke-width="0.9" opacity="0.3"/>
+          <polygon points="340,49 333,68 347,68" fill="#ffffff" opacity="0.14"/>
+        </svg>
+      </div>
+      <div class="logo-text" style="display:flex;flex-direction:column;line-height:1;overflow:hidden">
+        <svg viewBox="202 140 276 130" width="112" height="52" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0;overflow:visible">
+          <text x="340" y="198" text-anchor="middle" font-family="Georgia,'Times New Roman',serif" font-size="54" font-weight="700">
+            <tspan fill="#A78BFA">Edu</tspan><tspan fill="#F472B6">Nova</tspan>
+          </text>
+          <line x1="210" y1="212" x2="300" y2="212" stroke="#A78BFA" stroke-width="0.8" opacity="0.35"/>
+          <line x1="380" y1="212" x2="468" y2="212" stroke="#F472B6" stroke-width="0.8" opacity="0.35"/>
+          <text x="340" y="232" text-anchor="middle" font-family="'Helvetica Neue',Arial,sans-serif" font-size="11" font-weight="400" fill="rgba(255,255,255,0.45)" letter-spacing="1.8">LEARN BEYOND LIMITS</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+  <div class="nav-section">
+    <div class="nav-label">Main</div>
+    <div class="nav-item" onclick="location.href='dashboard.html'"><i class="ti ti-layout-dashboard"></i><span>Dashboard</span></div>
+    <div class="nav-item active"><i class="ti ti-book"></i><span>Courses</span></div>
+    <div class="nav-item" onclick="location.href='students.html'"><i class="ti ti-users"></i><span>Students</span></div>
+    <div class="nav-item" onclick="location.href='lecturers.html'"><i class="ti ti-chalkboard"></i><span>Lecturers</span></div>
+    <div class="nav-label">Analytics</div>
+    <div class="nav-item" onclick="location.href='reports.html'"><i class="ti ti-chart-bar"></i><span>Reports</span></div>
+    <div class="nav-label">Communication</div>
+    <div class="nav-item" onclick="location.href='announcements.html'"><i class="ti ti-speakerphone"></i><span>Announcements</span></div>
+    <div class="nav-item" onclick="location.href='notifications.html'"><i class="ti ti-bell"></i><span>Notifications</span></div>
+    <div class="nav-label">System</div>
+    <div class="nav-item" onclick="location.href='settings.html'"><i class="ti ti-settings"></i><span>Settings</span></div>
+  </div>
+  <div class="sidebar-footer">
+    <div class="admin-pill">
+      <div class="admin-avatar">AD</div>
+      <div class="admin-info">
+        <p>Admin User</p>
+        <span>Super Admin</span>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- Mobile overlay -->
+<div id="mobileOverlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:99" onclick="closeMobileSidebar()"></div>
+
+<!-- ═══ MAIN ═══ -->
+<div class="main">
+  <div class="topbar">
+    <div class="icon-btn" id="hamburger" onclick="openMobileSidebar()" style="display:none"><i class="ti ti-menu-2"></i></div>
+    <div class="topbar-title"><span>Courses</span> Management</div>
+    <div class="search-box">
+      <i class="ti ti-search"></i>
+      <input type="text" id="searchInput" placeholder="Search courses…" oninput="filterCourses()"/>
+    </div>
+    <div class="topbar-actions">
+      <div class="theme-switcher" title="Change theme">
+        <span class="theme-label">Theme</span>
+        <div class="theme-swatch active" style="background:linear-gradient(135deg,#6D28D9,#EC4899)" onclick="applyTheme('purple',this)" title="Purple"></div>
+        <div class="theme-swatch" style="background:linear-gradient(135deg,#0F766E,#06B6D4)" onclick="applyTheme('teal',this)" title="Ocean Teal"></div>
+        <div class="theme-swatch" style="background:linear-gradient(135deg,#B45309,#F59E0B)" onclick="applyTheme('amber',this)" title="Warm Amber"></div>
+        <div class="theme-swatch" style="background:linear-gradient(135deg,#1D4ED8,#6366F1)" onclick="applyTheme('blue',this)" title="Midnight Blue"></div>
+        <div class="theme-swatch" style="background:linear-gradient(135deg,#166534,#22C55E)" onclick="applyTheme('green',this)" title="Forest Green"></div>
+        <div class="theme-swatch" style="background:linear-gradient(135deg,#1E1B4B,#6B7280)" onclick="applyTheme('dark',this)" title="Dark Mode"></div>
+      </div>
+      <div class="icon-btn" title="Export"><i class="ti ti-download"></i></div>
+      <div class="icon-btn" title="Notifications"><i class="ti ti-bell"></i><span class="dot"></span></div>
+    </div>
+  </div>
+
+  <div class="content" id="mainContent">
+
+    <!-- PAGE HEADER -->
+    <div class="page-header fade-in">
+      <div class="page-header-left">
+        <h1>Course Management</h1>
+        <p>Track progress, rate lecturers, and manage all courses</p>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <div class="view-toggle">
+          <div class="view-btn active" id="gridViewBtn" onclick="setView('grid')" title="Grid view"><i class="ti ti-layout-grid"></i></div>
+          <div class="view-btn" id="listViewBtn" onclick="setView('list')" title="List view"><i class="ti ti-list"></i></div>
+        </div>
+        <button class="btn btn-outline btn-sm" onclick="openLecturerModal()"><i class="ti ti-chalkboard"></i> Lecturers</button>
+        <button class="btn btn-primary" onclick="openCreateModal()"><i class="ti ti-plus"></i> New Course</button>
+      </div>
+    </div>
+
+    <!-- STAT STRIP -->
+    <div class="stat-strip fade-in" style="animation-delay:.05s">
+      <div class="strip-card">
+        <div class="strip-icon" style="background:#EDE9FE;color:#6D28D9"><i class="ti ti-book"></i></div>
+        <div class="strip-body">
+          <div class="val" id="statTotal">0</div>
+          <div class="lbl">Total Courses</div>
+        </div>
+        <i class="ti ti-book strip-bg-dec"></i>
+      </div>
+      <div class="strip-card">
+        <div class="strip-icon" style="background:#ECFDF5;color:#065F46"><i class="ti ti-circle-check"></i></div>
+        <div class="strip-body">
+          <div class="val" id="statActive">0</div>
+          <div class="lbl">Active</div>
+        </div>
+        <i class="ti ti-circle-check strip-bg-dec"></i>
+      </div>
+      <div class="strip-card">
+        <div class="strip-icon" style="background:#FDF2F8;color:#EC4899"><i class="ti ti-users"></i></div>
+        <div class="strip-body">
+          <div class="val" id="statStudents">0</div>
+          <div class="lbl">Total Enrolled</div>
+        </div>
+        <i class="ti ti-users strip-bg-dec"></i>
+      </div>
+      <div class="strip-card">
+        <div class="strip-icon" style="background:#FFFBEB;color:#92400E"><i class="ti ti-star"></i></div>
+        <div class="strip-body">
+          <div class="val" id="statAvgRating">0</div>
+          <div class="lbl">Avg Lecturer Rating</div>
+        </div>
+        <i class="ti ti-star strip-bg-dec"></i>
+      </div>
+      <div class="strip-card">
+        <div class="strip-icon" style="background:#EFF6FF;color:#1E40AF"><i class="ti ti-chart-line"></i></div>
+        <div class="strip-body">
+          <div class="val" id="statCompletion">0%</div>
+          <div class="lbl">Avg Completion</div>
+        </div>
+        <i class="ti ti-chart-line strip-bg-dec"></i>
+      </div>
+    </div>
+
+    <!-- FILTER BAR -->
+    <div class="filter-bar fade-in" style="animation-delay:.1s">
+      <div class="filter-tab active" onclick="setFilter('all',this)">All Courses</div>
+      <div class="filter-tab" onclick="setFilter('active',this)">Active</div>
+      <div class="filter-tab" onclick="setFilter('upcoming',this)">Upcoming</div>
+      <div class="filter-tab" onclick="setFilter('completed',this)">Completed</div>
+      <div class="filter-tab" onclick="setFilter('draft',this)">Draft</div>
+      <div class="filter-tab" onclick="setFilter('paused',this)">Paused</div>
+      <div class="filter-spacer"></div>
+      <select class="filter-select" id="sortSelect" onchange="sortCourses()">
+        <option value="name">Sort: Name</option>
+        <option value="students">Sort: Students</option>
+        <option value="progress">Sort: Progress</option>
+        <option value="rating">Sort: Rating</option>
+        <option value="created">Sort: Newest</option>
+      </select>
+      <select class="filter-select" id="categoryFilter" onchange="filterCourses()">
+        <option value="">All Categories</option>
+        <option value="Computer Science">Computer Science</option>
+        <option value="Mathematics">Mathematics</option>
+        <option value="Physics">Physics</option>
+        <option value="Business">Business</option>
+        <option value="Languages">Languages</option>
+        <option value="Arts">Arts</option>
+        <option value="Engineering">Engineering</option>
+      </select>
+    </div>
+
+    <!-- COURSE GRID / LIST -->
+    <div id="courseContainer" class="fade-in" style="animation-delay:.15s"></div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+</div><!-- /shell -->
+
+<!-- TOAST CONTAINER -->
+<div class="toast-wrap" id="toastWrap"></div>
+
+<!-- ═══ CREATE / EDIT COURSE MODAL ═══ -->
+<div class="modal-overlay" id="createModal">
+  <div class="modal" style="max-width:640px">
+    <div class="modal-header">
+      <div>
+        <h2 id="createModalTitle">Create New Course</h2>
+        <p id="createModalSub">Fill in the details to create a new course</p>
+      </div>
+      <div class="modal-close" onclick="closeModal('createModal')"><i class="ti ti-x"></i></div>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Course Title <span>*</span></label>
+          <input class="form-input" id="fTitle" placeholder="e.g. Introduction to Python"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Category <span>*</span></label>
+          <select class="form-select" id="fCategory">
+            <option value="">Select category…</option>
+            <option>Computer Science</option><option>Mathematics</option><option>Physics</option>
+            <option>Business</option><option>Languages</option><option>Arts</option><option>Engineering</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row full">
+        <div class="form-group">
+          <label class="form-label">Description</label>
+          <textarea class="form-textarea" id="fDesc" placeholder="Brief course description…"></textarea>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Assign Lecturer <span>*</span></label>
+          <select class="form-select" id="fLecturer"></select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Status</label>
+          <select class="form-select" id="fStatus">
+            <option value="draft">Draft</option>
+            <option value="upcoming">Upcoming</option>
+            <option value="active">Active</option>
+            <option value="paused">Paused</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Start Date</label>
+          <input class="form-input" id="fStart" type="date"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">End Date</label>
+          <input class="form-input" id="fEnd" type="date"/>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Max Students</label>
+          <input class="form-input" id="fMaxStudents" type="number" placeholder="e.g. 50" min="1"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Schedule</label>
+          <input class="form-input" id="fSchedule" placeholder="e.g. Mon/Wed 10:00–12:00"/>
+        </div>
+      </div>
+      <div class="form-row full">
+        <div class="form-group">
+          <label class="form-label">Course Color</label>
+          <div style="display:flex;gap:8px;flex-wrap:wrap" id="colorPicker">
+            <div class="color-opt" data-color="linear-gradient(135deg,#6D28D9,#EC4899)" style="width:28px;height:28px;border-radius:7px;background:linear-gradient(135deg,#6D28D9,#EC4899);cursor:pointer;border:2px solid var(--pu);box-shadow:0 0 0 2px var(--pu)"></div>
+            <div class="color-opt" data-color="linear-gradient(135deg,#0F766E,#06B6D4)" style="width:28px;height:28px;border-radius:7px;background:linear-gradient(135deg,#0F766E,#06B6D4);cursor:pointer;border:2px solid transparent"></div>
+            <div class="color-opt" data-color="linear-gradient(135deg,#B45309,#F59E0B)" style="width:28px;height:28px;border-radius:7px;background:linear-gradient(135deg,#B45309,#F59E0B);cursor:pointer;border:2px solid transparent"></div>
+            <div class="color-opt" data-color="linear-gradient(135deg,#1D4ED8,#6366F1)" style="width:28px;height:28px;border-radius:7px;background:linear-gradient(135deg,#1D4ED8,#6366F1);cursor:pointer;border:2px solid transparent"></div>
+            <div class="color-opt" data-color="linear-gradient(135deg,#166534,#22C55E)" style="width:28px;height:28px;border-radius:7px;background:linear-gradient(135deg,#166534,#22C55E);cursor:pointer;border:2px solid transparent"></div>
+            <div class="color-opt" data-color="linear-gradient(135deg,#BE185D,#F43F5E)" style="width:28px;height:28px;border-radius:7px;background:linear-gradient(135deg,#BE185D,#F43F5E);cursor:pointer;border:2px solid transparent"></div>
+            <div class="color-opt" data-color="linear-gradient(135deg,#0369A1,#38BDF8)" style="width:28px;height:28px;border-radius:7px;background:linear-gradient(135deg,#0369A1,#38BDF8);cursor:pointer;border:2px solid transparent"></div>
+            <div class="color-opt" data-color="linear-gradient(135deg,#7C3AED,#A78BFA)" style="width:28px;height:28px;border-radius:7px;background:linear-gradient(135deg,#7C3AED,#A78BFA);cursor:pointer;border:2px solid transparent"></div>
+          </div>
+          <span class="form-hint" style="margin-top:4px">Shown as course card accent</span>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('createModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveCourse()"><i class="ti ti-check"></i> <span id="saveBtnLabel">Create Course</span></button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ COURSE DETAIL MODAL ═══ -->
+<div class="modal-overlay" id="detailModal">
+  <div class="modal detail-modal">
+    <div class="detail-banner" id="detailBanner"></div>
+    <div class="modal-header" style="padding-top:16px">
+      <div style="flex:1;min-width:0">
+        <h2 id="detailTitle" style="font-size:18px"></h2>
+        <p id="detailSub"></p>
+      </div>
+      <div style="display:flex;gap:6px;flex-shrink:0">
+        <button class="btn btn-outline btn-sm" onclick="editCurrentCourse()"><i class="ti ti-edit"></i> Edit</button>
+        <div class="modal-close" onclick="closeModal('detailModal')"><i class="ti ti-x"></i></div>
+      </div>
+    </div>
+    <div class="modal-body" style="padding:0">
+
+      <!-- Enrollment Overview -->
+      <div class="detail-section">
+        <h4><i class="ti ti-users"></i>Enrollment Overview</h4>
+        <div class="enroll-ring-wrap">
+          <canvas class="ring-canvas" id="enrollRingCanvas"></canvas>
+          <div class="enroll-details">
+            <div class="big-num" id="detailEnrolled">0</div>
+            <div class="big-lbl">Students Enrolled</div>
+            <div style="margin-top:8px;font-size:12.5px;color:var(--muted)">Capacity: <strong id="detailCapacity" style="color:var(--text)">—</strong></div>
+          </div>
+        </div>
+        <div class="enroll-stats-row">
+          <div class="enroll-stat">
+            <div class="ev" id="detailCompleted">0</div>
+            <div class="el">Completed</div>
+          </div>
+          <div class="enroll-stat">
+            <div class="ev" id="detailInProgress">0</div>
+            <div class="el">In Progress</div>
+          </div>
+          <div class="enroll-stat">
+            <div class="ev" id="detailDropped">0</div>
+            <div class="el">Dropped</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Weekly Enrollment Chart -->
+      <div class="detail-section">
+        <h4><i class="ti ti-chart-bar"></i>Weekly New Enrollments</h4>
+        <div class="weekly-bars" id="weeklyBars"></div>
+      </div>
+
+      <!-- Course Progress -->
+      <div class="detail-section">
+        <h4><i class="ti ti-progress"></i>Course Progress</h4>
+        <div style="margin-bottom:6px;display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted)">
+          <span>Overall completion</span>
+          <strong id="detailProgress" style="color:var(--pu)">0%</strong>
+        </div>
+        <div style="height:8px;background:var(--pu-mid);border-radius:99px;overflow:hidden">
+          <div id="detailProgressBar" style="height:100%;background:linear-gradient(90deg,var(--pu),var(--pk));border-radius:99px;transition:width .8s ease"></div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px">
+          <div style="font-size:12px;color:var(--muted);display:flex;align-items:center;gap:5px"><i class="ti ti-calendar" style="font-size:14px;color:var(--pu-soft)"></i><span>Start: <strong id="detailStart" style="color:var(--text)">—</strong></span></div>
+          <div style="font-size:12px;color:var(--muted);display:flex;align-items:center;gap:5px"><i class="ti ti-calendar-event" style="font-size:14px;color:var(--pk-soft)"></i><span>End: <strong id="detailEnd" style="color:var(--text)">—</strong></span></div>
+          <div style="font-size:12px;color:var(--muted);display:flex;align-items:center;gap:5px"><i class="ti ti-clock" style="font-size:14px;color:var(--success)"></i><span>Schedule: <strong id="detailSchedule" style="color:var(--text)">—</strong></span></div>
+        </div>
+      </div>
+
+      <!-- Lecturer Section -->
+      <div class="detail-section">
+        <h4><i class="ti ti-chalkboard"></i>Lecturer</h4>
+        <div id="detailLecturerCard" style="display:flex;align-items:center;gap:13px;background:var(--pu-pale);border:1px solid var(--pu-mid);border-radius:13px;padding:14px 16px"></div>
+      </div>
+
+      <!-- Rate Lecturer -->
+      <div class="detail-section">
+        <h4><i class="ti ti-star"></i>Rate &amp; Comment on Lecturer</h4>
+        <div class="rate-stars" id="rateStars">
+          <span class="star-btn" onclick="setRating(1)">★</span>
+          <span class="star-btn" onclick="setRating(2)">★</span>
+          <span class="star-btn" onclick="setRating(3)">★</span>
+          <span class="star-btn" onclick="setRating(4)">★</span>
+          <span class="star-btn" onclick="setRating(5)">★</span>
+        </div>
+        <textarea class="comment-area" id="commentInput" placeholder="Write a comment or feedback for the lecturer…" rows="3"></textarea>
+        <div style="display:flex;justify-content:flex-end;margin-top:8px">
+          <button class="btn btn-primary btn-sm" onclick="submitRating()"><i class="ti ti-send"></i> Submit Feedback</button>
+        </div>
+        <!-- Existing feedback -->
+        <div id="feedbackList" class="feedback-list"></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ═══ LECTURER OVERVIEW MODAL ═══ -->
+<div class="modal-overlay" id="lecturerModal">
+  <div class="modal" style="max-width:760px">
+    <div class="modal-header">
+      <div>
+        <h2>Lecturer Overview</h2>
+        <p>Ratings, course load, and performance at a glance</p>
+      </div>
+      <div class="modal-close" onclick="closeModal('lecturerModal')"><i class="ti ti-x"></i></div>
+    </div>
+    <div class="modal-body" style="padding:0">
+      <div style="overflow-x:auto">
+        <table class="lec-table" id="lecturerTable">
+          <thead>
+            <tr>
+              <th>Lecturer</th>
+              <th>Courses</th>
+              <th>Students</th>
+              <th>Avg Rating</th>
+              <th>Completion</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="lecturerTbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ CONFIRM DELETE MODAL ═══ -->
+<div class="modal-overlay" id="confirmModal">
+  <div class="modal confirm-modal">
+    <div class="confirm-body">
+      <div class="confirm-icon"><i class="ti ti-trash"></i></div>
+      <h3>Delete Course?</h3>
+      <p id="confirmMsg">This action cannot be undone. All associated data will be removed.</p>
+    </div>
+    <div class="modal-footer" style="justify-content:center">
+      <button class="btn btn-outline" onclick="closeModal('confirmModal')">Cancel</button>
+      <button class="btn btn-primary" style="background:var(--danger);box-shadow:0 4px 14px rgba(239,68,68,.25)" onclick="confirmDelete()"><i class="ti ti-trash"></i> Delete</button>
+    </div>
+  </div>
+</div>
+
+<style id="skelStyle">
+.skel{background:linear-gradient(90deg,#EDE9FE 25%,#F5F3FF 50%,#EDE9FE 75%);background-size:200% 100%;animation:shimmer 1.5s infinite;border-radius:6px}
+</style>
+
+<script>
+/* ═══════════════════════════════════════════════════════════
+   ▶ API CONFIGURATION — SET YOUR BASE URL HERE
+   ═══════════════════════════════════════════════════════════
+   Replace the value below with your actual backend base URL.
+   Examples:
+     const API_BASE = 'https://api.myschool.com/v1';
+     const API_BASE = 'http://localhost:3000/api';
+
+   Expected REST endpoints this page calls:
+     GET    /courses              → list all courses
+     POST   /courses              → create a course
+     PUT    /courses/:id          → update a course
+     DELETE /courses/:id          → delete a course
+     GET    /lecturers            → list all lecturers
+     POST   /courses/:id/feedback → submit a rating/review
+
+   Every endpoint should return JSON. See each api*() function
+   below for the exact request/response shape expected.
+═══════════════════════════════════════════════════════════ */
+const API_BASE = 'https://edunova-8ut1.onrender.com';
+
+/* ─── Optional auth token ───────────────────────────────────
+   If your API requires a Bearer token, paste it here.
+   Leave as empty string '' if not needed.
+─────────────────────────────────────────────────────────── */
+const API_TOKEN = () => sessionStorage.getItem('edunova_auth_token') || '';
+
+/* ─── Helper: build fetch headers ─────────────────────────── */
+function apiHeaders() {
+  const h = { 'Content-Type': 'application/json' };
+  const t = API_TOKEN();
+  if (t) h['Authorization'] = `Bearer ${t}`;
+  return h;
+}
+
+/* ─── Helper: generic API request ─────────────────────────── */
+async function apiFetch(path, options = {}) {
+  const res = await fetch(`${API_BASE}${path}`, {
+    ...options,
+    headers: { ...apiHeaders(), ...(options.headers || {}) },
+  });
+  if (!res.ok) {
+    const err = await res.text();
+    throw new Error(`API ${options.method || 'GET'} ${path} failed (${res.status}): ${err}`);
+  }
+  return res.json();
+}
+
+/* ═══════════════════════════════════════════════════════════
+   API CALLS
+   ─────────────────────────────────────────────────────────
+   Adjust the field names inside these functions to match
+   whatever your backend actually returns.
+   ═══════════════════════════════════════════════════════════ */
+
+/**
+ * GET /lecturers
+ * Expected response: array of lecturer objects, e.g.
+ * [{ id, name, department, avatarInitials, avatarColor }, ...]
+ *
+ * The mapping below converts your API's field names to what
+ * the UI expects. Edit the right-hand sides to match your API.
+ */
+async function apiGetLecturers() {
+  const data = await apiFetch('/lecturers');
+  const AVATAR_GRADIENTS = [
+    'linear-gradient(135deg,#6D28D9,#EC4899)',
+    'linear-gradient(135deg,#0F766E,#06B6D4)',
+    'linear-gradient(135deg,#B45309,#F59E0B)',
+    'linear-gradient(135deg,#1D4ED8,#6366F1)',
+    'linear-gradient(135deg,#166534,#22C55E)',
+    'linear-gradient(135deg,#BE185D,#F43F5E)',
+    'linear-gradient(135deg,#0369A1,#38BDF8)',
+    'linear-gradient(135deg,#7C3AED,#A78BFA)',
+  ];
+  return data.map((l, i) => ({
+    id:       l.id,                                            // your API field
+    name:     l.name,                                         // your API field
+    dept:     l.department || l.dept,                         // your API field
+    avatar:   l.avatarInitials || l.avatar
+               || (l.name||'??').split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase(),
+    avatarBg: l.avatarColor || l.avatarBg || AVATAR_GRADIENTS[i % AVATAR_GRADIENTS.length],
+  }));
+}
+
+/**
+ * GET /courses
+ * Expected response: array of course objects, e.g.
+ * [{ id, title, category, description, lecturerId, status,
+ *    startDate, endDate, maxStudents, enrolled, completed,
+ *    inProgress, dropped, progress, schedule, color,
+ *    createdAt, weeklyEnrollment, feedback }, ...]
+ *
+ * Edit the right-hand field names to match your API.
+ */
+async function apiGetCourses() {
+  const data = await apiFetch('/courses');
+  return data.map(c => ({
+    id:           c.id,
+    title:        c.title,
+    category:     c.category,
+    desc:         c.description || c.desc || '',
+    lecturerId:   c.lecturerId  || c.lecturer_id,
+    status:       c.status      || 'draft',
+    start:        c.startDate   || c.start || '',
+    end:          c.endDate     || c.end   || '',
+    maxStudents:  c.maxStudents || c.max_students || 50,
+    enrolled:     c.enrolled    || 0,
+    completed:    c.completed   || 0,
+    inProgress:   c.inProgress  || c.in_progress || 0,
+    dropped:      c.dropped     || 0,
+    progress:     c.progress    || 0,
+    schedule:     c.schedule    || 'TBD',
+    color:        c.color       || 'linear-gradient(135deg,#6D28D9,#EC4899)',
+    created:      c.createdAt   || c.created || 0,
+    weeklyEnroll: c.weeklyEnrollment || c.weekly_enroll || [0,0,0,0,0,0,0],
+    feedback:     (c.feedback || []).map(f => ({
+      who:    f.who    || f.author || 'Admin',
+      rating: f.rating || 0,
+      text:   f.text   || f.comment || '',
+      date:   f.date   || f.createdAt || '',
+    })),
+  }));
+}
+
+/**
+ * POST /courses
+ * Sends the new course payload; expects the created course back.
+ */
+async function apiCreateCourse(payload) {
+  return apiFetch('/courses', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+/**
+ * PUT /courses/:id
+ * Sends updated fields; expects the updated course back (or 200 OK).
+ */
+async function apiUpdateCourse(id, payload) {
+  return apiFetch(`/courses/${id}`, {
+    method: 'PUT',
+    body: JSON.stringify(payload),
+  });
+}
+
+/**
+ * DELETE /courses/:id
+ * Expects a 200/204 response on success.
+ */
+async function apiDeleteCourse(id) {
+  return apiFetch(`/courses/${id}`, { method: 'DELETE' });
+}
+
+/**
+ * POST /courses/:id/feedback
+ * Sends a rating + comment; expects updated course or 200 OK.
+ */
+async function apiSubmitFeedback(courseId, payload) {
+  return apiFetch(`/courses/${courseId}/feedback`, {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+/* ═══════════════════════════════════════════════════════════
+   RUNTIME STATE  (populated from API, never hardcoded)
+   ═══════════════════════════════════════════════════════════ */
+let LECTURERS = [];
+let courses   = [];
+
+const CAT_COLORS = {
+  'Computer Science':['#EDE9FE','#6D28D9'],
+  'Mathematics':['#ECFDF5','#065F46'],
+  'Physics':['#EFF6FF','#1E40AF'],
+  'Business':['#FFFBEB','#92400E'],
+  'Languages':['#FDF2F8','#BE185D'],
+  'Arts':['#FEF2F2','#991B1B'],
+  'Engineering':['#F0F9FF','#0369A1'],
+};
+const CAT_ICONS = {
+  'Computer Science':'ti-device-laptop','Mathematics':'ti-math-function','Physics':'ti-atom',
+  'Business':'ti-briefcase','Languages':'ti-language','Arts':'ti-palette','Engineering':'ti-tools',
+};
+const STATUS_LABELS = {active:'Active',upcoming:'Upcoming',completed:'Completed',draft:'Draft',paused:'Paused'};
+
+
+
+let editingId = null;
+let deletingId = null;
+let detailCourseId = null;
+let currentRating = 0;
+let currentFilter = 'all';
+let currentView = 'grid';
+let selectedColor = 'linear-gradient(135deg,#6D28D9,#EC4899)';
+
+/* ───────────────────────────────
+   RENDER
+─────────────────────────────── */
+function getLecById(id){ return LECTURERS.find(l=>l.id===id)||LECTURERS[0]; }
+function filteredCourses(){
+  let list = [...courses];
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  const cat = document.getElementById('categoryFilter').value;
+  if(q) list = list.filter(c=>c.title.toLowerCase().includes(q)||c.category.toLowerCase().includes(q)||(getLecById(c.lecturerId).name.toLowerCase().includes(q)));
+  if(cat) list = list.filter(c=>c.category===cat);
+  if(currentFilter!=='all') list = list.filter(c=>c.status===currentFilter);
+  const sort = document.getElementById('sortSelect').value;
+  if(sort==='name') list.sort((a,b)=>a.title.localeCompare(b.title));
+  else if(sort==='students') list.sort((a,b)=>b.enrolled-a.enrolled);
+  else if(sort==='progress') list.sort((a,b)=>b.progress-a.progress);
+  else if(sort==='rating') list.sort((a,b)=>avgRating(b)-avgRating(a));
+  else if(sort==='created') list.sort((a,b)=>b.created-a.created);
+  return list;
+}
+function avgRating(c){
+  if(!c.feedback||c.feedback.length===0) return 0;
+  return (c.feedback.reduce((s,f)=>s+f.rating,0)/c.feedback.length);
+}
+function renderAll(){
+  updateStats();
+  const list = filteredCourses();
+  const container = document.getElementById('courseContainer');
+  if(list.length===0){
+    container.innerHTML=`<div class="empty-state"><i class="ti ti-search-off"></i><p>No courses match your filters.</p></div>`;
+    return;
+  }
+  if(currentView==='grid'){
+    container.innerHTML=`<div class="course-grid">${list.map(courseCard).join('')}</div>`;
+  } else {
+    container.innerHTML=`<div class="panel"><div class="course-list">${list.map(listItem).join('')}</div></div>`;
+  }
+}
+function courseCard(c){
+  const lec = getLecById(c.lecturerId);
+  const [catBg,catFg] = CAT_COLORS[c.category]||['#F5F3FF','#6D28D9'];
+  const icon = CAT_ICONS[c.category]||'ti-book';
+  const rating = avgRating(c);
+  const stars = rating>0 ? '★'.repeat(Math.round(rating))+'☆'.repeat(5-Math.round(rating)) : '☆☆☆☆☆';
+  const capPct = c.maxStudents>0?Math.min(100,Math.round(c.enrolled/c.maxStudents*100)):0;
+  return `
+  <div class="course-card fade-in" onclick="openDetail(${c.id})" style="animation-delay:${Math.random()*.15}s">
+    <div class="course-thumb" style="background:${c.color}"></div>
+    <div class="action-overlay" onclick="event.stopPropagation()">
+      <div class="act-ico-btn" onclick="editCourse(${c.id})" title="Edit"><i class="ti ti-edit"></i></div>
+      <div class="act-ico-btn del" onclick="deleteCourse(${c.id},'${escHtml(c.title)}')" title="Delete"><i class="ti ti-trash"></i></div>
+    </div>
+    <div class="course-body">
+      <div class="course-meta">
+        <span class="course-cat" style="background:${catBg};color:${catFg}">${c.category}</span>
+        <span class="status-badge ${c.status}">${STATUS_LABELS[c.status]}</span>
+      </div>
+      <div class="course-title">${escHtml(c.title)}</div>
+      <div class="course-desc">${escHtml(c.desc)}</div>
+      <div class="course-lecturer">
+        <div class="lec-ava" style="background:${lec.avatarBg};color:#fff">${lec.avatar}</div>
+        <div class="lec-info">
+          <p>${lec.name}</p>
+          <span>${lec.dept}</span>
+        </div>
+        <div class="lec-rating">
+          <span style="font-size:14px">★</span>
+          <span>${rating>0?rating.toFixed(1):'—'}</span>
+        </div>
+      </div>
+      <div class="course-progress-row">
+        <div class="cprog-label">
+          <span>Completion</span>
+          <span>${c.progress}%</span>
+        </div>
+        <div class="cprog-bar"><div class="cprog-fill" style="width:${c.progress}%"></div></div>
+      </div>
+      <div class="course-stats">
+        <div class="cs-stat"><i class="ti ti-users"></i><span><strong>${c.enrolled}</strong>/${c.maxStudents} students</span></div>
+        <div class="cs-stat"><i class="ti ti-clock"></i><span>${c.schedule||'TBD'}</span></div>
+        <div class="cs-stat" style="margin-left:auto"><i class="ti ti-message-circle" style="color:var(--pk-soft)"></i><span><strong>${c.feedback.length}</strong> review${c.feedback.length!==1?'s':''}</span></div>
+      </div>
+    </div>
+  </div>`;
+}
+function listItem(c){
+  const lec = getLecById(c.lecturerId);
+  const rating = avgRating(c);
+  return `
+  <div class="list-item" onclick="openDetail(${c.id})">
+    <div class="list-thumb" style="background:${c.color}"></div>
+    <div class="list-info">
+      <p>${escHtml(c.title)}</p>
+      <span>${c.category} • ${lec.name}</span>
+    </div>
+    <div class="list-meta">
+      <div class="lm-item"><i class="ti ti-users"></i><strong>${c.enrolled}</strong><span>/${c.maxStudents}</span></div>
+      <div class="lm-item"><i class="ti ti-star" style="color:var(--warn)"></i><strong>${rating>0?rating.toFixed(1):'—'}</strong></div>
+      <div class="lm-item"><i class="ti ti-chart-line"></i><strong>${c.progress}%</strong></div>
+      <span class="status-badge ${c.status}">${STATUS_LABELS[c.status]}</span>
+      <div class="act-ico-btn" onclick="event.stopPropagation();editCourse(${c.id})" title="Edit"><i class="ti ti-edit"></i></div>
+      <div class="act-ico-btn del" onclick="event.stopPropagation();deleteCourse(${c.id},'${escHtml(c.title)}')" title="Delete"><i class="ti ti-trash"></i></div>
+    </div>
+  </div>`;
+}
+function updateStats(){
+  document.getElementById('statTotal').textContent = courses.length;
+  document.getElementById('statActive').textContent = courses.filter(c=>c.status==='active').length;
+  document.getElementById('statStudents').textContent = courses.reduce((s,c)=>s+c.enrolled,0).toLocaleString();
+  const ratings = courses.filter(c=>c.feedback.length>0).map(c=>avgRating(c));
+  const avgR = ratings.length>0?(ratings.reduce((s,r)=>s+r,0)/ratings.length).toFixed(1):'—';
+  document.getElementById('statAvgRating').textContent = avgR;
+  const progs = courses.filter(c=>c.enrolled>0).map(c=>c.progress);
+  const avgP = progs.length>0?Math.round(progs.reduce((s,p)=>s+p,0)/progs.length)+'%':'0%';
+  document.getElementById('statCompletion').textContent = avgP;
+}
+
+/* ───────────────────────────────
+   DETAIL MODAL
+─────────────────────────────── */
+let enrollRingChart = null;
+function openDetail(id){
+  const c = courses.find(x=>x.id===id);
+  if(!c) return;
+  detailCourseId = id;
+  currentRating = 0;
+  const lec = getLecById(c.lecturerId);
+  document.getElementById('detailBanner').style.background = c.color;
+  document.getElementById('detailTitle').textContent = c.title;
+  document.getElementById('detailSub').textContent = `${c.category} • ${STATUS_LABELS[c.status]}`;
+  document.getElementById('detailEnrolled').textContent = c.enrolled.toLocaleString();
+  document.getElementById('detailCapacity').textContent = c.maxStudents;
+  document.getElementById('detailCompleted').textContent = c.completed;
+  document.getElementById('detailInProgress').textContent = c.inProgress;
+  document.getElementById('detailDropped').textContent = c.dropped;
+  document.getElementById('detailProgress').textContent = c.progress+'%';
+  document.getElementById('detailProgressBar').style.width = c.progress+'%';
+  document.getElementById('detailStart').textContent = c.start||'—';
+  document.getElementById('detailEnd').textContent = c.end||'—';
+  document.getElementById('detailSchedule').textContent = c.schedule||'TBD';
+  // Lecturer card
+  const [catBg,catFg] = CAT_COLORS[c.category]||['#F5F3FF','#6D28D9'];
+  const icon = CAT_ICONS[c.category]||'ti-book';
+  const lRating = avgRating(c);
+  document.getElementById('detailLecturerCard').innerHTML=`
+    <div style="width:46px;height:46px;border-radius:13px;background:${lec.avatarBg};display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;color:#fff;flex-shrink:0">${lec.avatar}</div>
+    <div style="flex:1">
+      <p style="font-size:14px;font-weight:700;color:var(--text)">${lec.name}</p>
+      <span style="font-size:12px;color:var(--muted)">${lec.dept}</span>
+    </div>
+    <div style="text-align:right;flex-shrink:0">
+      <div style="font-size:18px;font-weight:700;color:var(--warn)">${lRating>0?lRating.toFixed(1):'No ratings'}</div>
+      <div style="font-size:11px;color:var(--muted)">${c.feedback.length} review${c.feedback.length!==1?'s':''}</div>
+    </div>`;
+  // Ring chart
+  const filled = c.maxStudents>0?Math.min(c.enrolled/c.maxStudents,1):0;
+  const ctx = document.getElementById('enrollRingCanvas').getContext('2d');
+  if(enrollRingChart) enrollRingChart.destroy();
+  enrollRingChart = new Chart(ctx,{type:'doughnut',data:{datasets:[{data:[filled,1-filled],backgroundColor:['#6D28D9','#EDE9FE'],borderWidth:0,borderRadius:4,spacing:2}]},options:{cutout:'78%',plugins:{legend:{display:false},tooltip:{enabled:false}},animation:{duration:700}}});
+  // Weekly bars
+  const maxBar = Math.max(...c.weeklyEnroll,1);
+  const days=['Mo','Tu','We','Th','Fr','Sa','Su'];
+  document.getElementById('weeklyBars').innerHTML = c.weeklyEnroll.map((v,i)=>
+    `<div class="wbar-wrap"><div class="wbar" style="height:${Math.round((v/maxBar)*52)+4}px" title="${v} students"></div><div class="wbar-label">${days[i]}<br><b style="color:var(--text)">${v}</b></div></div>`
+  ).join('');
+  // Stars reset
+  document.getElementById('commentInput').value='';
+  updateStarUI(0);
+  // Feedback
+  renderFeedback(c);
+  openModal('detailModal');
+}
+function renderFeedback(c){
+  const container = document.getElementById('feedbackList');
+  if(!c.feedback||c.feedback.length===0){
+    container.innerHTML='<div style="text-align:center;padding:12px;color:var(--muted);font-size:12.5px">No feedback yet. Be the first to rate!</div>';
+    return;
+  }
+  container.innerHTML = [...c.feedback].reverse().map(f=>`
+    <div class="fb-item">
+      <div class="fb-item-top">
+        <span class="fb-item-who">${f.who}</span>
+        <div class="fb-stars" style="color:var(--warn)">${'★'.repeat(f.rating)}${'☆'.repeat(5-f.rating)}</div>
+      </div>
+      <div class="fb-text">${escHtml(f.text)}</div>
+      <div class="fb-date">${f.date}</div>
+    </div>`).join('');
+}
+function setRating(n){
+  currentRating = n;
+  updateStarUI(n);
+}
+function updateStarUI(n){
+  document.querySelectorAll('#rateStars .star-btn').forEach((s,i)=>{
+    s.style.color = i<n?'var(--warn)':'#D1D5DB';
+  });
+}
+async function submitRating(){
+  const c = courses.find(x=>x.id===detailCourseId);
+  if(!c) return;
+  if(currentRating===0){ showToast('Please select a star rating.','warn'); return; }
+  const text = document.getElementById('commentInput').value.trim();
+  const now = new Date();
+
+  /* Build the feedback payload your API expects.
+     Adjust field names to match your backend schema. */
+  const payload = {
+    rating:  currentRating,
+    comment: text || '',          // your API field: "comment" or "text"
+    date:    now.toISOString().slice(0,10),
+  };
+
+  try {
+    await apiSubmitFeedback(detailCourseId, payload);
+    /* Optimistically update local state */
+    c.feedback.push({ who:'Admin', rating:currentRating, text:text||'(No comment)', date:payload.date });
+    renderFeedback(c);
+    updateStarUI(0);
+    currentRating=0;
+    document.getElementById('commentInput').value='';
+    updateStats();
+    showToast('Feedback submitted!','success');
+  } catch(err){
+    console.error(err);
+    showToast('Feedback failed: ' + err.message,'danger');
+  }
+}
+
+/* ───────────────────────────────
+   CREATE / EDIT
+─────────────────────────────── */
+function populateLecturerSelect(selId){
+  const sel = document.getElementById(selId);
+  sel.innerHTML = LECTURERS.map(l=>`<option value="${l.id}">${l.name} (${l.dept})</option>`).join('');
+}
+function openCreateModal(){
+  editingId = null;
+  selectedColor = 'linear-gradient(135deg,#6D28D9,#EC4899)';
+  document.getElementById('createModalTitle').textContent = 'Create New Course';
+  document.getElementById('createModalSub').textContent = 'Fill in the details to create a new course';
+  document.getElementById('saveBtnLabel').textContent = 'Create Course';
+  ['fTitle','fDesc','fSchedule'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('fCategory').value='';
+  document.getElementById('fStatus').value='draft';
+  document.getElementById('fStart').value='';
+  document.getElementById('fEnd').value='';
+  document.getElementById('fMaxStudents').value='';
+  populateLecturerSelect('fLecturer');
+  resetColorPicker(selectedColor);
+  openModal('createModal');
+}
+function editCourse(id){
+  const c = courses.find(x=>x.id===id);
+  if(!c) return;
+  closeModal('detailModal');
+  editingId = id;
+  selectedColor = c.color;
+  document.getElementById('createModalTitle').textContent = 'Edit Course';
+  document.getElementById('createModalSub').textContent = 'Update the course details';
+  document.getElementById('saveBtnLabel').textContent = 'Save Changes';
+  document.getElementById('fTitle').value = c.title;
+  document.getElementById('fDesc').value = c.desc;
+  document.getElementById('fSchedule').value = c.schedule||'';
+  document.getElementById('fCategory').value = c.category;
+  document.getElementById('fStatus').value = c.status;
+  document.getElementById('fStart').value = c.start||'';
+  document.getElementById('fEnd').value = c.end||'';
+  document.getElementById('fMaxStudents').value = c.maxStudents||'';
+  populateLecturerSelect('fLecturer');
+  document.getElementById('fLecturer').value = c.lecturerId;
+  resetColorPicker(c.color);
+  openModal('createModal');
+}
+function editCurrentCourse(){
+  if(detailCourseId) editCourse(detailCourseId);
+}
+async function saveCourse(){
+  const title = document.getElementById('fTitle').value.trim();
+  const cat   = document.getElementById('fCategory').value;
+  const lecId = parseInt(document.getElementById('fLecturer').value);
+  if(!title){ showToast('Course title is required.','warn'); return; }
+  if(!cat){ showToast('Please select a category.','warn'); return; }
+
+  /* Build the payload that your API expects.
+     Adjust field names on the right to match your backend schema. */
+  const payload = {
+    title,
+    category:    cat,
+    description: document.getElementById('fDesc').value.trim(),  // your API field: "description"
+    lecturerId:  lecId,                                           // your API field: "lecturerId"
+    status:      document.getElementById('fStatus').value,
+    startDate:   document.getElementById('fStart').value,         // your API field: "startDate"
+    endDate:     document.getElementById('fEnd').value,           // your API field: "endDate"
+    maxStudents: parseInt(document.getElementById('fMaxStudents').value) || 50,
+    schedule:    document.getElementById('fSchedule').value.trim(),
+    color:       selectedColor,
+  };
+
+  const btn = document.getElementById('saveBtnLabel');
+  const orig = btn.textContent;
+  btn.textContent = editingId ? 'Saving…' : 'Creating…';
+
+  try {
+    if(editingId){
+      const updated = await apiUpdateCourse(editingId, payload);
+      /* Merge the API response back into local state so UI is in sync */
+      const idx = courses.findIndex(x=>x.id===editingId);
+      if(idx>-1){
+        // Re-normalise the returned course through the same mapper
+        const normalised = (await apiGetCourses()).find(c=>c.id===editingId) || courses[idx];
+        courses[idx] = normalised;
+      }
+      showToast('Course updated!','success');
+    } else {
+      /* After creation, reload courses list so the new ID from server is used */
+      await apiCreateCourse(payload);
+      courses = await apiGetCourses();
+      showToast('Course created!','success');
+    }
+    closeModal('createModal');
+    renderAll();
+  } catch(err){
+    console.error(err);
+    showToast('Save failed: ' + err.message, 'danger');
+  } finally {
+    btn.textContent = orig;
+  }
+}
+
+/* ───────────────────────────────
+   DELETE
+─────────────────────────────── */
+function deleteCourse(id,title){
+  deletingId = id;
+  document.getElementById('confirmMsg').textContent = `Delete "${title}"? This cannot be undone.`;
+  openModal('confirmModal');
+}
+async function confirmDelete(){
+  try {
+    await apiDeleteCourse(deletingId);
+    courses = courses.filter(x=>x.id!==deletingId);
+    closeModal('confirmModal');
+    showToast('Course deleted.','danger');
+    renderAll();
+  } catch(err){
+    console.error(err);
+    closeModal('confirmModal');
+    showToast('Delete failed: ' + err.message,'danger');
+  }
+}
+
+/* ───────────────────────────────
+   LECTURER TABLE
+─────────────────────────────── */
+function openLecturerModal(){
+  const tbody = document.getElementById('lecturerTbody');
+  tbody.innerHTML = LECTURERS.map(lec=>{
+    const myCourses = courses.filter(c=>c.lecturerId===lec.id);
+    const totalStudents = myCourses.reduce((s,c)=>s+c.enrolled,0);
+    const allFeedback = myCourses.flatMap(c=>c.feedback);
+    const rating = allFeedback.length>0?(allFeedback.reduce((s,f)=>s+f.rating,0)/allFeedback.length).toFixed(1):null;
+    const progs = myCourses.filter(c=>c.enrolled>0).map(c=>c.progress);
+    const avgProg = progs.length>0?Math.round(progs.reduce((s,p)=>s+p,0)/progs.length):0;
+    const stars = rating?'★'.repeat(Math.round(parseFloat(rating)))+'☆'.repeat(5-Math.round(parseFloat(rating))):'☆☆☆☆☆';
+    return `<tr>
+      <td>
+        <div style="display:flex;align-items:center;gap:10px">
+          <div style="width:34px;height:34px;border-radius:50%;background:${lec.avatarBg};display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;flex-shrink:0">${lec.avatar}</div>
+          <div>
+            <p style="font-weight:600;font-size:13px">${lec.name}</p>
+            <span style="font-size:11.5px;color:var(--muted)">${lec.dept}</span>
+          </div>
+        </div>
+      </td>
+      <td><strong>${myCourses.length}</strong></td>
+      <td><strong>${totalStudents.toLocaleString()}</strong></td>
+      <td>
+        <div style="display:flex;align-items:center;gap:5px">
+          <span style="color:var(--warn);font-size:13px">${stars}</span>
+          <strong style="font-size:13px;color:var(--text)">${rating||'—'}</strong>
+        </div>
+      </td>
+      <td>
+        <div style="display:flex;align-items:center;gap:7px">
+          <div class="progress-mini"><div class="progress-mini-fill" style="width:${avgProg}%"></div></div>
+          <span style="font-size:12.5px;font-weight:600">${avgProg}%</span>
+        </div>
+      </td>
+      <td>
+        <button class="btn btn-outline btn-sm" onclick="showLecturerCourses(${lec.id},'${lec.name}')">View Courses</button>
+      </td>
+    </tr>`;
+  }).join('');
+  openModal('lecturerModal');
+}
+function showLecturerCourses(lecId,lecName){
+  closeModal('lecturerModal');
+  currentFilter='all';
+  document.getElementById('searchInput').value=getLecById(lecId).name;
+  filterCourses();
+  showToast(`Showing courses by ${lecName}`,'success');
+}
+
+/* ───────────────────────────────
+   HELPERS
+─────────────────────────────── */
+function openModal(id){ document.getElementById(id).classList.add('open'); }
+function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+function setFilter(f,el){
+  currentFilter=f;
+  document.querySelectorAll('.filter-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  renderAll();
+}
+function filterCourses(){ renderAll(); }
+function sortCourses(){ renderAll(); }
+function setView(v){
+  currentView=v;
+  document.getElementById('gridViewBtn').classList.toggle('active',v==='grid');
+  document.getElementById('listViewBtn').classList.toggle('active',v==='list');
+  renderAll();
+}
+function escHtml(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function showToast(msg,type='success'){
+  const wrap = document.getElementById('toastWrap');
+  const t = document.createElement('div');
+  const icons = {success:'ti-circle-check',warn:'ti-alert-circle',danger:'ti-trash'};
+  t.className = `toast ${type}`;
+  t.innerHTML = `<i class="ti ${icons[type]||'ti-info-circle'}"></i>${msg}`;
+  wrap.appendChild(t);
+  requestAnimationFrame(()=>{ requestAnimationFrame(()=>t.classList.add('show')); });
+  setTimeout(()=>{ t.classList.remove('show'); setTimeout(()=>t.remove(),350); },3200);
+}
+function resetColorPicker(sel){
+  selectedColor=sel;
+  document.querySelectorAll('.color-opt').forEach(el=>{
+    const active = el.dataset.color===sel;
+    el.style.border = active?`2px solid #6D28D9`:'2px solid transparent';
+    el.style.boxShadow = active?'0 0 0 2px var(--pu)':'none';
+  });
+}
+document.getElementById('colorPicker').addEventListener('click',e=>{
+  const opt = e.target.closest('.color-opt');
+  if(!opt) return;
+  resetColorPicker(opt.dataset.color);
+});
+
+// Close modals on overlay click
+document.querySelectorAll('.modal-overlay').forEach(o=>{
+  o.addEventListener('click',e=>{ if(e.target===o) o.classList.remove('open'); });
+});
+
+/* ───────────────────────────────
+   SIDEBAR
+─────────────────────────────── */
+function toggleSidebar(){
+  const sb = document.getElementById('sidebar');
+  const ic = document.getElementById('toggleIcon');
+  if(window.innerWidth<=900){ openMobileSidebar(); return; }
+  sb.classList.toggle('collapsed');
+  ic.className = sb.classList.contains('collapsed')?'ti ti-chevron-right':'ti ti-chevron-left';
+}
+function openMobileSidebar(){
+  document.getElementById('sidebar').classList.add('mobile-open');
+  document.getElementById('mobileOverlay').style.display='block';
+}
+function closeMobileSidebar(){
+  document.getElementById('sidebar').classList.remove('mobile-open');
+  document.getElementById('mobileOverlay').style.display='none';
+}
+window.addEventListener('resize',()=>{
+  const hb = document.getElementById('hamburger');
+  if(window.innerWidth<=900){ hb.style.display='flex'; }
+  else { hb.style.display='none'; closeMobileSidebar(); }
+});
+
+/* ───────────────────────────────
+   THEME
+─────────────────────────────── */
+const THEMES={
+  purple:{'--pu':'#6D28D9','--pu-soft':'#A78BFA','--pu-deep':'#4C1D95','--pu-pale':'#F5F3FF','--pu-mid':'#EDE9FE','--pk':'#EC4899','--pk-soft':'#F9A8D4','--pk-pale':'#FDF2F8','--bg':'#F4F2FF','--card':'#ffffff','--text':'#1E1B4B','--muted':'#6B7280','--border':'#E5E0F5','--sidebar':'linear-gradient(175deg,#2D1B69 0%,#4C1D95 45%,#6D28D9 100%)'},
+  teal:{'--pu':'#0F766E','--pu-soft':'#5EEAD4','--pu-deep':'#134E4A','--pu-pale':'#F0FDFA','--pu-mid':'#CCFBF1','--pk':'#06B6D4','--pk-soft':'#A5F3FC','--pk-pale':'#ECFEFF','--bg':'#F0FDFC','--card':'#ffffff','--text':'#134E4A','--muted':'#6B7280','--border':'#CCFBF1','--sidebar':'linear-gradient(175deg,#042F2E 0%,#0F766E 45%,#0D9488 100%)'},
+  amber:{'--pu':'#B45309','--pu-soft':'#FCD34D','--pu-deep':'#78350F','--pu-pale':'#FFFBEB','--pu-mid':'#FEF3C7','--pk':'#F59E0B','--pk-soft':'#FDE68A','--pk-pale':'#FFFBEB','--bg':'#FFFDF5','--card':'#ffffff','--text':'#451A03','--muted':'#6B7280','--border':'#FDE68A','--sidebar':'linear-gradient(175deg,#451A03 0%,#92400E 45%,#B45309 100%)'},
+  blue:{'--pu':'#1D4ED8','--pu-soft':'#93C5FD','--pu-deep':'#1E3A8A','--pu-pale':'#EFF6FF','--pu-mid':'#DBEAFE','--pk':'#6366F1','--pk-soft':'#C7D2FE','--pk-pale':'#EEF2FF','--bg':'#F0F4FF','--card':'#ffffff','--text':'#1E3A8A','--muted':'#6B7280','--border':'#DBEAFE','--sidebar':'linear-gradient(175deg,#0F172A 0%,#1E3A8A 45%,#1D4ED8 100%)'},
+  green:{'--pu':'#166534','--pu-soft':'#86EFAC','--pu-deep':'#14532D','--pu-pale':'#F0FDF4','--pu-mid':'#DCFCE7','--pk':'#22C55E','--pk-soft':'#BBF7D0','--pk-pale':'#F0FDF4','--bg':'#F0FDF5','--card':'#ffffff','--text':'#14532D','--muted':'#6B7280','--border':'#DCFCE7','--sidebar':'linear-gradient(175deg,#052E16 0%,#14532D 45%,#166534 100%)'},
+  dark:{'--pu':'#A78BFA','--pu-soft':'#C4B5FD','--pu-deep':'#7C3AED','--pu-pale':'#1E1B2E','--pu-mid':'#2D2A45','--pk':'#F472B6','--pk-soft':'#FBCFE8','--pk-pale':'#2D1F2E','--bg':'#0F0E1A','--card':'#1A1827','--text':'#E9E6FF','--muted':'#9CA3AF','--border':'#2D2A45','--sidebar':'linear-gradient(175deg,#0A0914 0%,#130F28 45%,#1E1840 100%)'},
+};
+function applyTheme(name,el){
+  const t=THEMES[name]; if(!t) return;
+  const root=document.documentElement;
+  Object.entries(t).forEach(([k,v])=>{ if(k!=='--sidebar') root.style.setProperty(k,v); });
+  document.getElementById('sidebar').style.background=t['--sidebar']||'';
+  document.querySelectorAll('.theme-swatch').forEach(s=>s.classList.remove('active'));
+  if(el) el.classList.add('active');
+  const tb=document.querySelector('.toggle-btn'); if(tb) tb.style.borderColor=t['--bg'];
+  // Persist theme
+  try{ const raw=localStorage.getItem('edunova_settings'); const s=raw?JSON.parse(raw):{}; s.theme=name; localStorage.setItem('edunova_settings',JSON.stringify(s)); }catch(ex){}
+  const sk=document.getElementById('skelStyle');
+  if(sk) sk.textContent=name==='dark'
+    ?'.skel{background:linear-gradient(90deg,#2D2A45 25%,#1E1B2E 50%,#2D2A45 75%);background-size:200% 100%;animation:shimmer 1.5s infinite;border-radius:6px}'
+    :'.skel{background:linear-gradient(90deg,#EDE9FE 25%,#F5F3FF 50%,#EDE9FE 75%);background-size:200% 100%;animation:shimmer 1.5s infinite;border-radius:6px}';
+}
+
+/* ───────────────────────────────
+   LOADING SKELETON HELPERS
+─────────────────────────────── */
+function showLoadingSkeleton(){
+  document.getElementById('courseContainer').innerHTML = `
+    <div class="course-grid">
+      ${Array(6).fill(0).map(()=>`
+        <div class="course-card" style="pointer-events:none">
+          <div class="course-thumb skel" style="height:8px"></div>
+          <div class="course-body">
+            <div style="display:flex;justify-content:space-between;margin-bottom:12px">
+              <div class="skel" style="width:90px;height:18px"></div>
+              <div class="skel" style="width:60px;height:18px"></div>
+            </div>
+            <div class="skel" style="width:80%;height:16px;margin-bottom:8px"></div>
+            <div class="skel" style="width:100%;height:12px;margin-bottom:4px"></div>
+            <div class="skel" style="width:70%;height:12px;margin-bottom:14px"></div>
+            <div class="skel" style="width:100%;height:42px;border-radius:9px;margin-bottom:12px"></div>
+            <div class="skel" style="width:100%;height:5px;margin-bottom:12px"></div>
+            <div style="display:flex;gap:12px;border-top:1px solid var(--border);padding-top:10px">
+              <div class="skel" style="width:60px;height:12px"></div>
+              <div class="skel" style="width:60px;height:12px"></div>
+              <div class="skel" style="width:60px;height:12px"></div>
+            </div>
+          </div>
+        </div>`).join('')}
+    </div>`;
+}
+
+/* ───────────────────────────────
+   INIT  (async — fetches from API)
+─────────────────────────────── */
+document.addEventListener('DOMContentLoaded', async () => {
+  if(window.innerWidth<=900){
+    document.getElementById('sidebar').classList.add('collapsed');
+    document.getElementById('hamburger').style.display='flex';
+  }
+
+  showLoadingSkeleton();
+
+  try {
+    /* Load lecturers and courses in parallel */
+    [LECTURERS, courses] = await Promise.all([
+      apiGetLecturers(),
+      apiGetCourses(),
+    ]);
+  } catch(err) {
+    console.error('Failed to load data from API:', err);
+    showToast('Could not load data. Check your API_BASE and network.', 'danger');
+    /* Show empty state so the UI doesn't stay in skeleton limbo */
+    courses   = [];
+    LECTURERS = [];
+  }
+
+  renderAll();
+});
+</script>
+<script>
+/* edunova_sidebar_sync */
+document.addEventListener("DOMContentLoaded",function(){
+
+  // ── Restore saved admin info from settings ──
+  (function(){
+    try{
+      var raw=localStorage.getItem('edunova_settings');
+      if(!raw) return;
+      var s=JSON.parse(raw);
+      var nameEl=document.getElementById('sidebarName');
+      if(nameEl && s.adminName) nameEl.textContent=s.adminName;
+      var roleEl=document.getElementById('sidebarRole');
+      if(roleEl) roleEl.textContent=s.adminRole||'Super Admin';
+      var ava=document.getElementById('sidebarAva');
+      if(ava){
+        var fn=(s.adminFirstName||s.adminName||'A')[0];
+        var ln=(s.adminLastName||(s.adminName||'AD').split(' ')[1]||'D')[0];
+        var ini=(fn+ln).toUpperCase();
+        if(s.adminAvatar){
+          var dot=ava.querySelector('.admin-online');
+          ava.innerHTML='<img src="'+s.adminAvatar+'" style="width:100%;height:100%;object-fit:cover;border-radius:50%"/>';
+          if(dot) ava.appendChild(dot.cloneNode(true));
+        } else {
+          var dot2=ava.querySelector('.admin-online');
+          ava.textContent=ini;
+          if(dot2) ava.appendChild(dot2.cloneNode(true));
+        }
+      }
+      // Apply sidebar background
+      var sb=document.getElementById('sidebar');
+      if(sb){
+        var sbGrads={purple:'linear-gradient(175deg,#2D1B69 0%,#4C1D95 45%,#6D28D9 100%)',teal:'linear-gradient(175deg,#042F2E 0%,#0F766E 45%,#0D9488 100%)',amber:'linear-gradient(175deg,#451A03 0%,#92400E 45%,#B45309 100%)',blue:'linear-gradient(175deg,#0F172A 0%,#1E3A8A 45%,#1D4ED8 100%)',green:'linear-gradient(175deg,#052E16 0%,#14532D 45%,#166534 100%)',dark:'linear-gradient(175deg,#0A0914 0%,#130F28 45%,#1E1840 100%)'};
+        sb.style.background=sbGrads[s.theme||'purple']||sbGrads.purple;
+      }
+      // Apply theme swatches
+      var names=['purple','teal','amber','blue','green','dark'];
+      document.querySelectorAll('.theme-swatch').forEach(function(sw,i){ sw.classList.toggle('active',names[i]===s.theme); });
+    }catch(ex){}
+  })();
+
+});
+</script>
+<script src="edunova-core.js"></script>
+</body>
+</html>

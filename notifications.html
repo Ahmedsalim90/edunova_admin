@@ -1,0 +1,1102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>EduNova — Notifications</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Playfair+Display:wght@700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --pu:#6D28D9;--pu-soft:#A78BFA;--pu-deep:#4C1D95;--pu-pale:#F5F3FF;--pu-mid:#EDE9FE;
+  --pk:#EC4899;--pk-soft:#F9A8D4;--pk-pale:#FDF2F8;
+  --bg:#F4F2FF;--card:#fff;--text:#1E1B4B;--muted:#6B7280;--border:#E5E0F5;
+  --success:#10B981;--warn:#F59E0B;--danger:#EF4444;
+  --sidebar-w:224px;--topbar-h:64px;
+}
+html,body{width:100%;height:100%;font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);overflow:hidden}
+.shell{display:flex;height:100vh;width:100%}
+
+/* ─── SIDEBAR ─── */
+.sidebar{width:var(--sidebar-w);background:linear-gradient(175deg,#2D1B69 0%,#4C1D95 45%,#6D28D9 100%);display:flex;flex-direction:column;flex-shrink:0;position:relative;z-index:10;transition:width .3s;overflow:hidden}
+.sidebar.collapsed{width:60px}
+.sidebar-top{padding:18px 16px 12px;border-bottom:1px solid rgba(255,255,255,.08);flex-shrink:0}
+.logo-row{display:flex;align-items:center;gap:10px}
+.logo-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;overflow:visible}
+.logo-text{white-space:nowrap;overflow:hidden;transition:opacity .2s,max-width .3s;max-width:140px}
+.sidebar.collapsed .logo-text{opacity:0;max-width:0;pointer-events:none}
+.nav-section{padding:8px 10px;flex:1;overflow-y:auto;overflow-x:hidden}
+.nav-label{font-size:10px;font-weight:600;color:rgba(255,255,255,.35);letter-spacing:1.2px;text-transform:uppercase;padding:12px 8px 4px;white-space:nowrap;overflow:hidden;transition:opacity .2s}
+.sidebar.collapsed .nav-label{opacity:0}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;cursor:pointer;color:rgba(255,255,255,.65);font-size:13.5px;font-weight:500;transition:all .18s;white-space:nowrap;position:relative;user-select:none}
+.nav-item:hover{background:rgba(255,255,255,.1);color:#fff}
+.nav-item.active{background:rgba(255,255,255,.15);color:#fff}
+.nav-item.active::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);width:3px;height:22px;background:var(--pk-soft);border-radius:0 3px 3px 0}
+.nav-item i{font-size:18px;flex-shrink:0}
+.nav-item .nbadge{margin-left:auto;background:var(--pk);color:#fff;font-size:10px;font-weight:700;padding:1px 6px;border-radius:20px;flex-shrink:0}
+.sidebar.collapsed .nav-item span,.sidebar.collapsed .nbadge{opacity:0;width:0;overflow:hidden}
+.sidebar-footer{padding:12px 10px;border-top:1px solid rgba(255,255,255,.08);flex-shrink:0}
+.admin-pill{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.08)}
+.admin-avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--pk),var(--pu-soft));display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;flex-shrink:0}
+.admin-info{overflow:hidden;flex:1;min-width:0}
+.admin-info p{font-size:12.5px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.admin-info span{font-size:11px;color:rgba(255,255,255,.5)}
+.sidebar.collapsed .admin-info{display:none}
+.toggle-btn{position:absolute;right:-13px;top:74px;width:26px;height:26px;background:var(--pu);border:2px solid var(--bg);border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#fff;font-size:14px;z-index:20;box-shadow:0 2px 8px rgba(109,40,217,.3)}
+
+/* ─── MAIN ─── */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+.topbar{height:var(--topbar-h);background:var(--card);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 24px;gap:14px;flex-shrink:0}
+.topbar-title{font-size:17px;font-weight:700;color:var(--text);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar-title span{color:var(--pu)}
+.search-box{display:flex;align-items:center;gap:8px;background:var(--pu-pale);border:1px solid var(--pu-mid);border-radius:10px;padding:7px 12px;color:var(--muted);font-size:13px;cursor:text;min-width:150px;flex-shrink:0}
+.search-box input{border:none;background:transparent;outline:none;color:var(--text);font-size:13px;font-family:'DM Sans',sans-serif;width:100%}
+.search-box input::placeholder{color:var(--muted)}
+.search-box i{font-size:16px;color:var(--pu-soft);flex-shrink:0}
+.topbar-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.icon-btn{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--muted);border:1px solid var(--border);background:var(--card);transition:all .18s;position:relative;flex-shrink:0}
+.icon-btn:hover{background:var(--pu-pale);border-color:var(--pu-soft);color:var(--pu)}
+.icon-btn .dot{position:absolute;top:7px;right:7px;width:7px;height:7px;background:var(--pk);border-radius:50%;border:1.5px solid var(--card)}
+.content{flex:1;overflow-y:auto;padding:20px 24px;display:flex;flex-direction:column;gap:16px}
+
+/* ─── THEME SWITCHER ─── */
+.theme-switcher{display:flex;align-items:center;gap:5px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:5px 8px;flex-shrink:0}
+.theme-swatch{width:19px;height:19px;border-radius:50%;cursor:pointer;transition:transform .18s;border:2px solid transparent;flex-shrink:0}
+.theme-swatch:hover{transform:scale(1.2)}
+.theme-swatch.active{border-color:#fff;box-shadow:0 0 0 2px var(--pu);transform:scale(1.15)}
+.theme-label{font-size:11px;font-weight:600;color:var(--muted);padding:0 2px;white-space:nowrap}
+
+/* ─── ANNOUNCEMENTS MINI PANEL ─── */
+.ann-panel{margin:6px 10px 6px;border-radius:10px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);overflow:hidden;flex-shrink:0}
+.ann-head{display:flex;align-items:center;padding:8px 10px;gap:6px}
+.ann-head-label{font-size:11px;font-weight:600;color:rgba(255,255,255,.8);text-transform:uppercase;letter-spacing:.8px;flex:1;display:flex;align-items:center;gap:5px;white-space:nowrap}
+.ann-count-badge{background:var(--pk);color:#fff;font-size:10px;font-weight:700;padding:1px 5px;border-radius:10px;flex-shrink:0}
+.ann-body{display:flex;flex-direction:column}
+.ann-item{padding:7px 10px;border-top:1px solid rgba(255,255,255,.07);cursor:pointer;transition:background .15s}
+.ann-item:hover{background:rgba(255,255,255,.08)}
+.ann-item p{font-size:11.5px;color:rgba(255,255,255,.85);line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:4px}
+.ann-dot{width:5px;height:5px;border-radius:50%;background:var(--pk-soft);display:inline-block;flex-shrink:0}
+.ann-item span{font-size:10px;color:rgba(255,255,255,.4);margin-top:2px;display:block;padding-left:9px}
+.sidebar.collapsed .ann-panel{display:none}
+.notif-header{background:linear-gradient(120deg,var(--pu-deep),var(--pu) 50%,var(--pk));border-radius:18px;padding:22px 28px;display:flex;align-items:center;justify-content:space-between;gap:16px;position:relative;overflow:hidden;flex-shrink:0}
+.notif-header::before{content:'';position:absolute;right:-30px;top:-40px;width:170px;height:170px;background:rgba(255,255,255,.06);border-radius:50%}
+.notif-header::after{content:'';position:absolute;right:80px;bottom:-45px;width:110px;height:110px;background:rgba(255,255,255,.04);border-radius:50%}
+.nh-left{position:relative;z-index:1}
+.nh-title{font-size:21px;font-weight:700;color:#fff;margin-bottom:4px}
+.nh-sub{font-size:13px;color:rgba(255,255,255,.65)}
+.nh-right{position:relative;z-index:1;display:flex;align-items:center;gap:10px;flex-shrink:0}
+.nh-stat{text-align:center;background:rgba(255,255,255,.12);border-radius:12px;padding:11px 18px;min-width:70px}
+.nhs-val{font-size:19px;font-weight:700;color:#fff}
+.nhs-lbl{font-size:11px;color:rgba(255,255,255,.62);margin-top:2px}
+
+/* ─── FILTER BAR ─── */
+.filter-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.filter-tabs{display:flex;gap:6px;flex:1;flex-wrap:wrap}
+.ftab{padding:7px 16px;border-radius:20px;font-size:12.5px;font-weight:600;cursor:pointer;border:1px solid var(--border);color:var(--muted);background:var(--card);transition:all .18s;white-space:nowrap;display:flex;align-items:center;gap:6px}
+.ftab:hover{border-color:var(--pu-soft);color:var(--pu);background:var(--pu-pale)}
+.ftab.active{background:var(--pu);border-color:var(--pu);color:#fff}
+.ftab .fcount{font-size:10px;font-weight:700;padding:1px 5px;border-radius:10px;background:rgba(255,255,255,.25)}
+.ftab:not(.active) .fcount{background:var(--pu-pale);color:var(--pu)}
+.filter-actions{display:flex;gap:8px;flex-shrink:0}
+.btn-ghost{padding:7px 14px;border-radius:9px;font-size:12.5px;font-weight:600;cursor:pointer;border:1px solid var(--border);color:var(--muted);background:var(--card);transition:all .18s;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.btn-ghost:hover{border-color:var(--pu-soft);color:var(--pu);background:var(--pu-pale)}
+.btn-primary{padding:7px 16px;border-radius:9px;font-size:12.5px;font-weight:600;cursor:pointer;border:none;background:var(--pu);color:#fff;transition:all .18s;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.btn-primary:hover{background:var(--pu-deep);transform:translateY(-1px);box-shadow:0 4px 14px rgba(109,40,217,.3)}
+
+/* ─── NOTIFICATION LIST ─── */
+.notif-body{display:flex;flex-direction:column;gap:0;background:var(--card);border-radius:16px;border:1px solid var(--border);overflow:hidden}
+.notif-date-group{}
+.notif-date-label{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;padding:10px 20px 8px;background:var(--pu-pale);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:6px}
+.notif-date-label i{font-size:13px;color:var(--pu-soft)}
+
+.notif-item{display:flex;align-items:flex-start;gap:14px;padding:14px 20px;border-bottom:1px solid var(--border);cursor:pointer;transition:background .15s;position:relative;animation:fadeIn .35s ease both}
+.notif-item:last-child{border-bottom:none}
+.notif-item:hover{background:var(--pu-pale)}
+.notif-item.unread{background:linear-gradient(90deg,rgba(109,40,217,.04) 0%,transparent 60%)}
+.notif-item.unread::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(180deg,var(--pu),var(--pk));border-radius:0 2px 2px 0}
+
+.ni-avatar{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0;position:relative}
+.ni-avatar .ni-badge{position:absolute;bottom:-2px;right:-2px;width:16px;height:16px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;border:2px solid var(--card)}
+.ni-body{flex:1;min-width:0}
+.ni-row1{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:3px}
+.ni-sender{font-size:13px;font-weight:700;color:var(--text)}
+.ni-time{font-size:11px;color:var(--muted);white-space:nowrap;flex-shrink:0}
+.ni-subject{font-size:13px;font-weight:600;color:var(--text);margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ni-preview{font-size:12.5px;color:var(--muted);line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ni-tags{display:flex;align-items:center;gap:6px;margin-top:6px;flex-wrap:wrap}
+.ni-tag{font-size:10.5px;font-weight:600;padding:2px 8px;border-radius:20px;white-space:nowrap}
+.ni-tag.student{background:#EFF6FF;color:#1E40AF}
+.ni-tag.lecturer{background:#FDF2F8;color:#9D174D}
+.ni-tag.system{background:#F0FDF4;color:#065F46}
+.ni-tag.urgent{background:#FEF2F2;color:#991B1B}
+.ni-tag.course{background:var(--pu-pale);color:var(--pu)}
+.ni-tag.assignment{background:#FFFBEB;color:#92400E}
+.ni-actions{display:flex;gap:6px;flex-shrink:0;align-self:flex-start;margin-top:2px}
+.ni-action-btn{width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;border:1px solid var(--border);background:var(--card);cursor:pointer;color:var(--muted);font-size:14px;transition:all .18s;opacity:0}
+.notif-item:hover .ni-action-btn{opacity:1}
+.ni-action-btn:hover{background:var(--pu-pale);border-color:var(--pu-soft);color:var(--pu)}
+.ni-action-btn.danger:hover{background:#FEF2F2;border-color:#FCA5A5;color:var(--danger)}
+.unread-dot{width:8px;height:8px;border-radius:50%;background:var(--pu);flex-shrink:0;margin-top:16px}
+
+/* Empty state */
+.empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 20px;text-align:center}
+.empty-state i{font-size:48px;color:var(--pu-soft);margin-bottom:14px;opacity:.5}
+.empty-state p{font-size:15px;font-weight:600;color:var(--text);margin-bottom:6px}
+.empty-state span{font-size:13px;color:var(--muted)}
+
+/* Pagination */
+.notif-footer{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-top:1px solid var(--border);background:var(--card);border-radius:0 0 16px 16px;flex-wrap:wrap;gap:10px}
+.page-info{font-size:13px;color:var(--muted)}
+.page-btns{display:flex;gap:6px}
+.page-btn{width:32px;height:32px;border-radius:8px;border:1px solid var(--border);background:var(--card);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:12.5px;font-weight:600;color:var(--muted);transition:all .18s}
+.page-btn:hover,.page-btn.active{background:var(--pu);border-color:var(--pu);color:#fff}
+
+/* ─── RESPONSIVE ─── */
+@media(max-width:900px){
+  .sidebar{position:fixed;left:0;top:0;bottom:0;z-index:100;width:0!important}
+  .sidebar.mobile-open{width:var(--sidebar-w)!important}
+  .content{padding:16px}
+  .nh-right{display:none}
+  .filter-actions .btn-primary span{display:none}
+}
+@media(max-width:600px){
+  .search-box,.theme-label,.theme-switcher{display:none}
+  .notif-header{padding:18px 20px}
+  .nh-title{font-size:18px}
+  .ni-actions{display:none}
+}
+@media(max-width:400px){
+  .filter-tabs{gap:4px}
+  .ftab{padding:6px 12px;font-size:12px}
+}
+
+/* ─── ANIMATIONS ─── */
+.fade-in{animation:fadeIn .5s ease both}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ─── OVERLAY for mobile sidebar ─── */
+.sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:99}
+.sidebar-overlay.show{display:block}
+
+/* ─── DETAIL DRAWER ─── */
+.drawer-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:200}
+.drawer-overlay.show{display:block}
+.drawer{position:fixed;right:0;top:0;bottom:0;width:420px;max-width:100vw;background:var(--card);box-shadow:-8px 0 40px rgba(0,0,0,.15);z-index:201;display:flex;flex-direction:column;transform:translateX(100%);transition:transform .3s cubic-bezier(.4,0,.2,1)}
+.drawer.open{transform:translateX(0)}
+.drawer-head{padding:20px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px}
+.drawer-head h3{font-size:15px;font-weight:700;color:var(--text);flex:1}
+.drawer-body{flex:1;overflow-y:auto;padding:20px 24px;display:flex;flex-direction:column;gap:16px}
+.drawer-sender-row{display:flex;align-items:center;gap:12px}
+.drawer-avatar{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700}
+.drawer-sender-info p{font-size:14px;font-weight:700;color:var(--text)}
+.drawer-sender-info span{font-size:12px;color:var(--muted)}
+.drawer-meta{display:flex;flex-wrap:wrap;gap:8px}
+.drawer-meta-chip{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--muted);background:var(--pu-pale);padding:5px 10px;border-radius:8px}
+.drawer-meta-chip i{font-size:14px;color:var(--pu-soft)}
+.drawer-message{font-size:13.5px;color:var(--text);line-height:1.65;background:var(--pu-pale);border-radius:12px;padding:16px 18px;border-left:3px solid var(--pu)}
+.drawer-footer{padding:16px 24px;border-top:1px solid var(--border);display:flex;gap:10px}
+.drawer-footer .btn-primary{flex:1;justify-content:center}
+.drawer-footer .btn-ghost{flex:1;justify-content:center}
+</style>
+<script>
+/* edunova_settings_sync — apply saved theme before paint to avoid flash */
+(function(){
+  try{
+    var raw=localStorage.getItem('edunova_settings');
+    if(!raw) return;
+    var s=JSON.parse(raw);
+    var themes={
+      purple:{"--pu":"#6D28D9","--pu-soft":"#A78BFA","--pu-deep":"#4C1D95","--pu-pale":"#F5F3FF","--pu-mid":"#EDE9FE","--pk":"#EC4899","--pk-soft":"#F9A8D4","--pk-pale":"#FDF2F8","--bg":"#F4F2FF","--card":"#ffffff","--text":"#1E1B4B","--muted":"#6B7280","--border":"#E5E0F5"},
+      teal:{"--pu":"#0F766E","--pu-soft":"#5EEAD4","--pu-deep":"#134E4A","--pu-pale":"#F0FDFA","--pu-mid":"#CCFBF1","--pk":"#06B6D4","--pk-soft":"#A5F3FC","--pk-pale":"#ECFEFF","--bg":"#F0FDFC","--card":"#ffffff","--text":"#134E4A","--muted":"#6B7280","--border":"#CCFBF1"},
+      amber:{"--pu":"#B45309","--pu-soft":"#FCD34D","--pu-deep":"#78350F","--pu-pale":"#FFFBEB","--pu-mid":"#FEF3C7","--pk":"#F59E0B","--pk-soft":"#FDE68A","--pk-pale":"#FFFBEB","--bg":"#FFFDF5","--card":"#ffffff","--text":"#451A03","--muted":"#6B7280","--border":"#FDE68A"},
+      blue:{"--pu":"#1D4ED8","--pu-soft":"#93C5FD","--pu-deep":"#1E3A8A","--pu-pale":"#EFF6FF","--pu-mid":"#DBEAFE","--pk":"#6366F1","--pk-soft":"#C7D2FE","--pk-pale":"#EEF2FF","--bg":"#F0F4FF","--card":"#ffffff","--text":"#1E3A8A","--muted":"#6B7280","--border":"#DBEAFE"},
+      green:{"--pu":"#166534","--pu-soft":"#86EFAC","--pu-deep":"#14532D","--pu-pale":"#F0FDF4","--pu-mid":"#DCFCE7","--pk":"#22C55E","--pk-soft":"#BBF7D0","--pk-pale":"#F0FDF4","--bg":"#F0FDF5","--card":"#ffffff","--text":"#14532D","--muted":"#6B7280","--border":"#DCFCE7"},
+      dark:{"--pu":"#A78BFA","--pu-soft":"#C4B5FD","--pu-deep":"#7C3AED","--pu-pale":"#1E1B2E","--pu-mid":"#2D2A45","--pk":"#F472B6","--pk-soft":"#FBCFE8","--pk-pale":"#2D1F2E","--bg":"#0F0E1A","--card":"#1A1827","--text":"#E9E6FF","--muted":"#9CA3AF","--border":"#2D2A45"}
+    };
+    var t=themes[s.theme||'purple']; if(!t) return;
+    Object.entries(t).forEach(function(e){ document.documentElement.style.setProperty(e[0],e[1]); });
+    // Apply sidebar gradient via CSS variable
+    var sbGrads={purple:'linear-gradient(175deg,#2D1B69 0%,#4C1D95 45%,#6D28D9 100%)',teal:'linear-gradient(175deg,#042F2E 0%,#0F766E 45%,#0D9488 100%)',amber:'linear-gradient(175deg,#451A03 0%,#92400E 45%,#B45309 100%)',blue:'linear-gradient(175deg,#0F172A 0%,#1E3A8A 45%,#1D4ED8 100%)',green:'linear-gradient(175deg,#052E16 0%,#14532D 45%,#166534 100%)',dark:'linear-gradient(175deg,#0A0914 0%,#130F28 45%,#1E1840 100%)'};
+    document.documentElement.style.setProperty('--saved-sidebar', sbGrads[s.theme||'purple']||sbGrads.purple);
+  }catch(ex){}
+})();
+</script>
+</head>
+<body>
+<div class="shell">
+
+  <!-- ═══ SIDEBAR ═══ -->
+  <aside class="sidebar" id="sidebar">
+    <div class="toggle-btn" onclick="toggleSidebar()" title="Toggle sidebar">
+      <i class="ti ti-chevron-left" id="toggleIcon"></i>
+    </div>
+
+    <div class="sidebar-top">
+      <div class="logo-row">
+        <div class="logo-icon">
+          <svg viewBox="278 33 124 124" width="36" height="36" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="340" cy="95" r="62" fill="none" stroke="#A78BFA" stroke-width="1.5" stroke-dasharray="4 5" opacity="0.5"/>
+            <circle cx="388" cy="50" r="7" fill="#EC4899"/>
+            <circle cx="292" cy="140" r="4.5" fill="#A78BFA" opacity="0.7"/>
+            <circle cx="296" cy="52" r="3" fill="#C4B5FD" opacity="0.8"/>
+            <circle cx="340" cy="95" r="46" fill="#fff" opacity="0.15"/>
+            <path d="M318 88 Q329 84 340 86 L340 108 Q329 106 318 110 Z" fill="#ffffff" opacity="0.95"/>
+            <path d="M340 86 Q351 84 362 88 L362 110 Q351 106 340 108 Z" fill="#ffffff" opacity="0.75"/>
+            <line x1="340" y1="86" x2="340" y2="110" stroke="#A78BFA" stroke-width="1.5"/>
+            <path d="M316 110 Q328 107 340 109 Q352 107 364 110 L364 114 Q352 111 340 113 Q328 111 316 114 Z" fill="#C4B5FD"/>
+            <line x1="322" y1="93" x2="337" y2="92" stroke="#6D28D9" stroke-width="0.9" opacity="0.45"/>
+            <line x1="322" y1="98" x2="337" y2="97" stroke="#6D28D9" stroke-width="0.9" opacity="0.45"/>
+            <line x1="322" y1="103" x2="337" y2="102" stroke="#6D28D9" stroke-width="0.9" opacity="0.45"/>
+            <line x1="343" y1="92" x2="358" y2="93" stroke="#6D28D9" stroke-width="0.9" opacity="0.3"/>
+            <line x1="343" y1="97" x2="358" y2="98" stroke="#6D28D9" stroke-width="0.9" opacity="0.3"/>
+            <line x1="343" y1="102" x2="358" y2="103" stroke="#6D28D9" stroke-width="0.9" opacity="0.3"/>
+            <polygon points="340,49 333,68 347,68" fill="#ffffff" opacity="0.14"/>
+          </svg>
+        </div>
+        <div class="logo-text" style="display:flex;flex-direction:column;line-height:1;overflow:hidden">
+          <svg viewBox="202 140 276 130" width="112" height="52" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0;overflow:visible">
+            <text x="340" y="198" text-anchor="middle" font-family="Georgia,'Times New Roman',serif" font-size="54" font-weight="700">
+              <tspan fill="#A78BFA">Edu</tspan><tspan fill="#F472B6">Nova</tspan>
+            </text>
+            <line x1="210" y1="212" x2="300" y2="212" stroke="#A78BFA" stroke-width="0.8" opacity="0.35"/>
+            <line x1="380" y1="212" x2="468" y2="212" stroke="#F472B6" stroke-width="0.8" opacity="0.35"/>
+            <text x="340" y="230" text-anchor="middle" font-family="Helvetica Neue,Arial,sans-serif" font-size="11" fill="rgba(255,255,255,0.45)" letter-spacing="2">LEARN BEYOND LIMITS</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-label">Main</div>
+      <div class="nav-item" onclick="location.href='dashboard.html'"><i class="ti ti-layout-dashboard"></i><span>Dashboard</span></div>
+      <div class="nav-item" onclick="location.href='courses.html'"><i class="ti ti-book"></i><span>Courses</span><span class="nbadge" id="nav-courses-badge"></span></div>
+      <div class="nav-item" onclick="location.href='students.html'"><i class="ti ti-users"></i><span>Students</span></div>
+      <div class="nav-item" onclick="location.href='lecturers.html'"><i class="ti ti-chalkboard"></i><span>Lecturers</span></div>
+      <div class="nav-label">Analytics</div>
+      <div class="nav-item" onclick="location.href='reports.html'"><i class="ti ti-chart-bar"></i><span>Reports</span></div>
+      <div class="nav-label">Communication</div>
+      <div class="nav-item" onclick="location.href='announcements.html'"><i class="ti ti-speakerphone"></i><span>Announcements</span><span class="nbadge" id="nav-ann-badge"></span></div>
+      <div class="nav-item active"><i class="ti ti-bell"></i><span>Notifications</span><span class="nbadge" id="nav-notif-badge">0</span></div>
+      <div class="nav-label">System</div>
+      <div class="nav-item" onclick="location.href='settings.html'"><i class="ti ti-settings"></i><span>Settings</span></div>
+    </div>
+
+    <!-- Announcements mini panel — populated from API -->
+    <div class="ann-panel" id="annPanel">
+      <div class="ann-head">
+        <div class="ann-head-label"><i class="ti ti-speakerphone" style="font-size:13px"></i>Announcements</div>
+        <span class="ann-count-badge" id="ann-count">…</span>
+      </div>
+      <div class="ann-body" id="annBody">
+        <div class="ann-item"><p style="opacity:.5">Loading…</p></div>
+      </div>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="admin-pill">
+        <div class="admin-avatar" id="adminAvatar">AD</div>
+        <div class="admin-info">
+          <p id="adminName">Admin User</p>
+          <span id="adminRole">Super Admin</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeMobileSidebar()"></div>
+
+  <!-- ═══ MAIN ═══ -->
+  <div class="main">
+    <div class="topbar">
+      <div class="icon-btn" id="menuBtn" onclick="openMobileSidebar()" style="display:none" title="Menu">
+        <i class="ti ti-menu-2"></i>
+      </div>
+      <div class="topbar-title">Notifications <span>Centre</span></div>
+      <div class="search-box" style="flex:0 1 240px">
+        <i class="ti ti-search"></i>
+        <input type="text" placeholder="Search notifications…" id="searchInput" oninput="filterNotifs()"/>
+      </div>
+      <div class="topbar-actions">
+        <div class="icon-btn" title="Notifications" onclick="filterByTab('all')"><i class="ti ti-bell"></i><span class="dot" id="topbarDot"></span></div>
+        <div class="icon-btn" title="Mark all read" onclick="markAllRead()"><i class="ti ti-checks"></i></div>
+        <div class="icon-btn" style="background:linear-gradient(135deg,var(--pu),var(--pk));border:none;color:#fff" title="Compose" onclick="openCompose()"><i class="ti ti-plus"></i></div>
+      </div>
+      <div class="theme-switcher" title="Change theme">
+        <span class="theme-label">Theme</span>
+        <div class="theme-swatch active" style="background:linear-gradient(135deg,#6D28D9,#EC4899)" onclick="applyTheme('purple',this)"></div>
+        <div class="theme-swatch" style="background:linear-gradient(135deg,#0F766E,#06B6D4)" onclick="applyTheme('teal',this)"></div>
+        <div class="theme-swatch" style="background:linear-gradient(135deg,#B45309,#F59E0B)" onclick="applyTheme('amber',this)"></div>
+        <div class="theme-swatch" style="background:linear-gradient(135deg,#1D4ED8,#6366F1)" onclick="applyTheme('blue',this)"></div>
+        <div class="theme-swatch" style="background:linear-gradient(135deg,#166534,#22C55E)" onclick="applyTheme('green',this)"></div>
+        <div class="theme-swatch" style="background:linear-gradient(135deg,#1E1B4B,#6B7280)" onclick="applyTheme('dark',this)"></div>
+      </div>
+    </div>
+
+    <div class="content" id="pageContent">
+
+      <!-- PAGE HEADER BANNER -->
+      <div class="notif-header fade-in">
+        <div class="nh-left">
+          <div class="nh-title">📬 Notifications Centre</div>
+          <div class="nh-sub" id="nh-sub-text">You have <strong id="unreadCount" style="color:#F9A8D4">… unread</strong> messages waiting for your attention</div>
+        </div>
+        <div class="nh-right">
+          <div class="nh-stat">
+            <div class="nhs-val" id="hdr-total">…</div>
+            <div class="nhs-lbl">Total</div>
+          </div>
+          <div class="nh-stat">
+            <div class="nhs-val" id="hdr-unread">…</div>
+            <div class="nhs-lbl">Unread</div>
+          </div>
+          <div class="nh-stat">
+            <div class="nhs-val" id="hdr-today">…</div>
+            <div class="nhs-lbl">Today</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FILTER BAR -->
+      <div class="filter-bar fade-in" style="animation-delay:.1s">
+        <div class="filter-tabs" id="filterTabs">
+          <div class="ftab active" onclick="filterByTab('all')" data-tab="all">All <span class="fcount" id="cnt-all">0</span></div>
+          <div class="ftab" onclick="filterByTab('unread')" data-tab="unread">Unread <span class="fcount" id="cnt-unread">0</span></div>
+          <div class="ftab" onclick="filterByTab('student')" data-tab="student"><i class="ti ti-users" style="font-size:13px"></i> Students <span class="fcount" id="cnt-student">0</span></div>
+          <div class="ftab" onclick="filterByTab('lecturer')" data-tab="lecturer"><i class="ti ti-chalkboard" style="font-size:13px"></i> Lecturers <span class="fcount" id="cnt-lecturer">0</span></div>
+          <div class="ftab" onclick="filterByTab('system')" data-tab="system"><i class="ti ti-settings" style="font-size:13px"></i> System <span class="fcount" id="cnt-system">0</span></div>
+          <div class="ftab" onclick="filterByTab('urgent')" data-tab="urgent"><i class="ti ti-alert-circle" style="font-size:13px;color:inherit"></i> Urgent <span class="fcount" id="cnt-urgent">0</span></div>
+        </div>
+        <div class="filter-actions">
+          <div class="btn-ghost" onclick="markAllRead()"><i class="ti ti-checks"></i> <span>Mark all read</span></div>
+          <div class="btn-primary" onclick="openCompose()"><i class="ti ti-send"></i> <span>Send Message</span></div>
+        </div>
+      </div>
+
+      <!-- NOTIFICATION LIST -->
+      <div id="notifList" class="fade-in" style="animation-delay:.2s"></div>
+
+    </div>
+  </div>
+
+  <!-- ═══ DETAIL DRAWER ═══ -->
+  <div class="drawer-overlay" id="drawerOverlay" onclick="closeDrawer()"></div>
+  <div class="drawer" id="drawer">
+    <div class="drawer-head">
+      <h3 id="drawerTitle">Message Detail</h3>
+      <div class="icon-btn" onclick="closeDrawer()" title="Close"><i class="ti ti-x"></i></div>
+    </div>
+    <div class="drawer-body" id="drawerBody"></div>
+    <div class="drawer-footer">
+      <div class="btn-ghost" onclick="closeDrawer()"><i class="ti ti-arrow-left"></i> Back</div>
+      <div class="btn-primary" id="drawerReplyBtn"><i class="ti ti-send"></i> Reply</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* ══════════════════════════════════════════════════════════
+   ╔══════════════════════════════════════════════════════╗
+   ║              🔧 API CONFIGURATION                    ║
+   ║  THIS IS THE ONLY PLACE YOU NEED TO EDIT             ║
+   ║  TO CONNECT YOUR BACKEND API                         ║
+   ╚══════════════════════════════════════════════════════╝
+
+   STEP 1 ► Set BASE_URL to your API server address
+   STEP 2 ► Adjust ENDPOINTS if your routes differ
+   STEP 3 ► Set AUTH.token to your Bearer token or API key
+   STEP 4 ► Adjust FIELDS if your API uses different names
+══════════════════════════════════════════════════════════ */
+const API_CONFIG = {
+
+  // ╔══════════════════════════════════════════════════╗
+  // ║  STEP 1 — YOUR API BASE URL  (edit this first)  ║
+  // ╚══════════════════════════════════════════════════╝
+  BASE_URL: 'https://edunova-8ut1.onrender.com',
+  // Examples:
+  //   BASE_URL: 'https://api.myschool.cm'
+  //   BASE_URL: 'http://localhost:8000'
+  //   BASE_URL: 'https://myapp.railway.app'
+
+  // ╔══════════════════════════════════════════════════╗
+  // ║  STEP 2 — API ENDPOINTS                         ║
+  // ╚══════════════════════════════════════════════════╝
+  ENDPOINTS: {
+    notifications:  '/api/notifications',          // GET  → list all notifications
+    markRead:       '/api/notifications/:id/read', // PATCH → mark one as read
+    markAllRead:    '/api/notifications/read-all', // PATCH → mark all as read
+    deleteNotif:    '/api/notifications/:id',      // DELETE → delete one notification
+    sendMessage:    '/api/notifications',          // POST → send/create a new message
+    announcements:  '/api/announcements',          // GET  → sidebar announcements panel
+  },
+
+  // ╔══════════════════════════════════════════════════╗
+  // ║  STEP 3 — AUTHENTICATION                        ║
+  // ╚══════════════════════════════════════════════════╝
+  AUTH: {
+    type:   'Bearer',           // Options: 'Bearer' | 'ApiKey' | 'Basic' | 'None'
+    token:  sessionStorage.getItem('edunova_auth_token') || '',  // auto-loaded from login
+    header: 'Authorization',    // Header name — change to 'x-api-key' if needed
+  },
+
+  // ╔══════════════════════════════════════════════════╗
+  // ║  STEP 4 — FIELD MAPPING                         ║
+  // ║  Left  = name this page uses internally          ║
+  // ║  Right = the actual field name in your API JSON  ║
+  // ╚══════════════════════════════════════════════════╝
+  FIELDS: {
+    id:       'id',
+    date:     'date',          // date label: 'Today' | 'Yesterday' | 'May 17' etc.
+                               //   OR an ISO date string — the page will format it
+    time:     'time',          // e.g. '9:42 AM' or a full ISO timestamp
+    sender:   'sender',        // display name of sender
+    role:     'role',          // 'Student' | 'Lecturer' | 'System'
+    initials: 'initials',      // 2-letter avatar initials (auto-generated if missing)
+    color:    'color',         // avatar background colour (auto-assigned if missing)
+    colorText:'color_text',    // avatar text colour (auto-assigned if missing)
+    type:     'type',          // 'student' | 'lecturer' | 'system'
+    subject:  'subject',
+    preview:  'preview',       // message body / excerpt
+    tags:     'tags',          // array of strings e.g. ['student','urgent']
+    unread:   'unread',        // boolean
+    urgent:   'urgent',        // boolean
+    course:   'course',        // course code string or null
+  },
+};
+
+/* ══════════════════════════════════════════════════════════
+   API HELPERS
+══════════════════════════════════════════════════════════ */
+function buildHeaders(){
+  const h = { 'Content-Type': 'application/json' };
+  const a = API_CONFIG.AUTH;
+  if(a.type !== 'None' && a.token && a.token !== 'YOUR_TOKEN_HERE'){
+    if(a.type === 'Bearer')      h[a.header] = `Bearer ${a.token}`;
+    else if(a.type === 'ApiKey') h[a.header] = a.token;
+    else if(a.type === 'Basic')  h[a.header] = `Basic ${a.token}`;
+  }
+  return h;
+}
+
+async function apiFetch(endpoint, params={}){
+  let url = API_CONFIG.BASE_URL + endpoint;
+  Object.keys(params).forEach(k=>{ url = url.replace(':'+k, encodeURIComponent(params[k])); });
+  const res = await fetch(url, { method:'GET', headers: buildHeaders() });
+  if(!res.ok) throw new Error(`HTTP ${res.status}: ${res.statusText}`);
+  return res.json();
+}
+
+async function apiPatch(endpoint, params={}, body={}){
+  let url = API_CONFIG.BASE_URL + endpoint;
+  Object.keys(params).forEach(k=>{ url = url.replace(':'+k, encodeURIComponent(params[k])); });
+  const res = await fetch(url, { method:'PATCH', headers: buildHeaders(), body: JSON.stringify(body) });
+  if(!res.ok) throw new Error(`HTTP ${res.status}: ${res.statusText}`);
+  return res.json().catch(()=>({}));
+}
+
+async function apiDelete(endpoint, params={}){
+  let url = API_CONFIG.BASE_URL + endpoint;
+  Object.keys(params).forEach(k=>{ url = url.replace(':'+k, encodeURIComponent(params[k])); });
+  const res = await fetch(url, { method:'DELETE', headers: buildHeaders() });
+  if(!res.ok) throw new Error(`HTTP ${res.status}: ${res.statusText}`);
+  return true;
+}
+
+async function apiPost(endpoint, body={}){
+  const url = API_CONFIG.BASE_URL + endpoint;
+  const res = await fetch(url, { method:'POST', headers: buildHeaders(), body: JSON.stringify(body) });
+  if(!res.ok) throw new Error(`HTTP ${res.status}: ${res.statusText}`);
+  return res.json();
+}
+
+/* ── Map a raw API notification object to internal shape ── */
+const TYPE_COLORS = {
+  student:  { color:'#EFF6FF', colorText:'#1E40AF' },
+  lecturer: { color:'#FDF2F8', colorText:'#9D174D' },
+  system:   { color:'#F0FDF4', colorText:'#065F46' },
+};
+function autoInitials(sender){ return (sender||'??').split(' ').map(w=>w[0]||'').slice(0,2).join('').toUpperCase(); }
+function formatDateLabel(raw){
+  if(!raw) return 'Unknown';
+  if(['Today','Yesterday'].includes(raw)) return raw;
+  // If it looks like an ISO date, convert to human label
+  if(/^\d{4}-\d{2}-\d{2}/.test(raw)){
+    const d = new Date(raw);
+    const today = new Date(); today.setHours(0,0,0,0);
+    const yesterday = new Date(today); yesterday.setDate(today.getDate()-1);
+    d.setHours(0,0,0,0);
+    if(d.getTime()===today.getTime()) return 'Today';
+    if(d.getTime()===yesterday.getTime()) return 'Yesterday';
+    return d.toLocaleDateString('en-GB',{month:'short',day:'numeric'});
+  }
+  return raw;
+}
+function formatTimeLabel(raw){
+  if(!raw) return '';
+  // If ISO timestamp, extract time portion
+  if(/^\d{4}-\d{2}-\d{2}T/.test(raw)){
+    return new Date(raw).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+  }
+  return raw;
+}
+function mapNotification(raw){
+  const f = API_CONFIG.FIELDS;
+  const type = (raw[f.type]||'system').toLowerCase();
+  const tc = TYPE_COLORS[type] || TYPE_COLORS.system;
+  const sender = raw[f.sender] || 'Unknown';
+  return {
+    id:        raw[f.id],
+    date:      formatDateLabel(raw[f.date] || raw[f.time]),
+    time:      formatTimeLabel(raw[f.time]),
+    sender,
+    role:      raw[f.role] || (type.charAt(0).toUpperCase()+type.slice(1)),
+    initials:  raw[f.initials] || autoInitials(sender),
+    color:     raw[f.color]    || tc.color,
+    colorText: raw[f.colorText]|| tc.colorText,
+    type,
+    subject:   raw[f.subject]  || '(No subject)',
+    preview:   raw[f.preview]  || '',
+    tags:      Array.isArray(raw[f.tags]) ? raw[f.tags] : [type],
+    unread:    raw[f.unread]   ?? false,
+    urgent:    raw[f.urgent]   ?? false,
+    course:    raw[f.course]   || null,
+  };
+}
+
+/* ══════════════════════════════════════════════════════════
+   STATE  (populated from API, never hardcoded)
+══════════════════════════════════════════════════════════ */
+let NOTIFS = [];            // filled by loadNotifications()
+let currentFilter = 'all';
+let currentSearch = '';
+let openId = null;
+let isLoading = false;
+
+/* ══════════════════════════════════════════════════════════
+   LOAD — fetches from your real API
+   GET {BASE_URL}{ENDPOINTS.notifications}
+   Supports: [...] or { data:[...] } or { notifications:[...] } or { results:[...] }
+══════════════════════════════════════════════════════════ */
+async function loadNotifications(){
+  isLoading = true;
+  renderSkeleton();
+  try{
+    // 🌐 REAL API CALL
+    const raw = await apiFetch(API_CONFIG.ENDPOINTS.notifications);
+    const list = Array.isArray(raw) ? raw : (raw.data || raw.notifications || raw.results || []);
+    NOTIFS = list.map(mapNotification);
+    updateCounts();
+    renderList();
+    loadAnnouncements(); // also load sidebar announcements
+  } catch(err){
+    renderError(err.message);
+  } finally {
+    isLoading = false;
+  }
+}
+
+/* Load sidebar announcements panel */
+async function loadAnnouncements(){
+  try{
+    // 🌐 REAL API CALL — GET {BASE_URL}{ENDPOINTS.announcements}
+    const raw = await apiFetch(API_CONFIG.ENDPOINTS.announcements);
+    const list = Array.isArray(raw) ? raw : (raw.data || raw.announcements || raw.results || []);
+    const countEl = document.getElementById('ann-count');
+    const bodyEl  = document.getElementById('annBody');
+    if(countEl) countEl.textContent = list.length;
+    if(bodyEl){
+      bodyEl.innerHTML = list.slice(0,5).map(a=>`
+        <div class="ann-item">
+          <p><span class="ann-dot"></span>${escHtml(a.title||a.subject||a.message||'')}</p>
+          <span>${escHtml(a.time_ago||a.date||'')}</span>
+        </div>`).join('') || '<div class="ann-item"><p style="opacity:.5">No announcements</p></div>';
+    }
+  } catch(e){ /* silently skip — sidebar panel is non-critical */ }
+}
+
+function renderSkeleton(){
+  document.getElementById('notifList').innerHTML = `
+    <div class="notif-body">
+      ${Array.from({length:6},(_,i)=>`
+        <div class="notif-item" style="animation-delay:${i*0.06}s;pointer-events:none">
+          <div style="width:8px;flex-shrink:0"></div>
+          <div style="width:40px;height:40px;border-radius:50%;background:var(--pu-mid);flex-shrink:0;animation:shimmer 1.4s infinite"></div>
+          <div style="flex:1;display:flex;flex-direction:column;gap:7px">
+            <div style="height:12px;width:40%;border-radius:6px;background:var(--pu-mid);animation:shimmer 1.4s infinite"></div>
+            <div style="height:12px;width:70%;border-radius:6px;background:var(--pu-mid);animation:shimmer 1.4s infinite"></div>
+            <div style="height:10px;width:90%;border-radius:6px;background:var(--pu-mid);animation:shimmer 1.4s infinite"></div>
+          </div>
+        </div>`).join('')}
+    </div>
+    <style>@keyframes shimmer{0%{opacity:.5}50%{opacity:1}100%{opacity:.5}}</style>`;
+}
+
+function renderError(msg){
+  document.getElementById('notifList').innerHTML = `
+    <div class="notif-body">
+      <div class="empty-state">
+        <i class="ti ti-wifi-off"></i>
+        <p>Failed to load notifications</p>
+        <span>${escHtml(msg)}</span>
+        <div class="btn-primary" style="margin-top:12px" onclick="loadNotifications()">
+          <i class="ti ti-refresh"></i> Retry
+        </div>
+      </div>
+    </div>`;
+}
+
+function escHtml(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+function getFiltered(){
+  return NOTIFS.filter(n => {
+    const matchTab =
+      currentFilter === 'all'     ? true :
+      currentFilter === 'unread'  ? n.unread :
+      currentFilter === 'urgent'  ? n.urgent :
+      n.type === currentFilter;
+    const q = currentSearch.toLowerCase();
+    const matchSearch = !q || n.sender.toLowerCase().includes(q) || n.subject.toLowerCase().includes(q) || n.preview.toLowerCase().includes(q);
+    return matchTab && matchSearch;
+  });
+}
+
+function updateCounts(){
+  const all      = NOTIFS.length;
+  const unread   = NOTIFS.filter(n=>n.unread).length;
+  const student  = NOTIFS.filter(n=>n.type==='student').length;
+  const lecturer = NOTIFS.filter(n=>n.type==='lecturer').length;
+  const system   = NOTIFS.filter(n=>n.type==='system').length;
+  const urgent   = NOTIFS.filter(n=>n.urgent).length;
+  const todayCount = NOTIFS.filter(n=>n.date==='Today').length;
+  document.getElementById('cnt-all').textContent     = all;
+  document.getElementById('cnt-unread').textContent  = unread;
+  document.getElementById('cnt-student').textContent = student;
+  document.getElementById('cnt-lecturer').textContent= lecturer;
+  document.getElementById('cnt-system').textContent  = system;
+  document.getElementById('cnt-urgent').textContent  = urgent;
+  document.getElementById('hdr-total').textContent   = all;
+  document.getElementById('hdr-unread').textContent  = unread;
+  document.getElementById('hdr-today').textContent   = todayCount;
+  document.getElementById('unreadCount').textContent = unread + ' unread';
+  document.getElementById('nav-notif-badge').textContent = unread;
+  const dot = document.getElementById('topbarDot');
+  if(dot) dot.style.display = unread > 0 ? '' : 'none';
+}
+
+function renderList(){
+  const filtered = getFiltered();
+  const container = document.getElementById('notifList');
+
+  if(filtered.length === 0){
+    container.innerHTML = `<div class="notif-body"><div class="empty-state"><i class="ti ti-bell-off"></i><p>No notifications found</p><span>Try a different filter or search term</span></div></div>`;
+    return;
+  }
+
+  // Group by date — order: Today first, Yesterday second, then rest in insertion order
+  const groups = {};
+  const groupOrder = [];
+  filtered.forEach(n => {
+    if(!groups[n.date]){ groups[n.date] = []; groupOrder.push(n.date); }
+    groups[n.date].push(n);
+  });
+  // Sort so Today/Yesterday always come first
+  groupOrder.sort((a,b)=>{
+    const rank = v => v==='Today' ? 0 : v==='Yesterday' ? 1 : 2;
+    return rank(a) - rank(b);
+  });
+
+  let html = '<div class="notif-body">';
+  groupOrder.forEach(date => {
+    const icon = date==='Today' ? 'ti-calendar-event' : date==='Yesterday' ? 'ti-calendar' : 'ti-calendar-stats';
+    html += `<div class="notif-date-group"><div class="notif-date-label"><i class="ti ${icon}"></i>${escHtml(date)}</div>`;
+    groups[date].forEach((n,idx) => {
+      const urgentTag = n.urgent ? '<span class="ni-tag urgent"><i class="ti ti-alert-circle" style="font-size:10px"></i> Urgent</span>' : '';
+      const tagsHtml = (n.tags||[]).map(t =>
+        t==='urgent' ? '' : `<span class="ni-tag ${escHtml(t)}">${escHtml(t.charAt(0).toUpperCase()+t.slice(1))}</span>`
+      ).join('') + urgentTag;
+      const coursePill = n.course ? `<span class="ni-tag course"><i class="ti ti-book" style="font-size:10px"></i> ${escHtml(n.course)}</span>` : '';
+      html += `
+      <div class="notif-item ${n.unread?'unread':''}" id="notif-${n.id}" onclick="openNotif(${JSON.stringify(n.id)})" style="animation-delay:${idx*0.04}s">
+        ${n.unread ? '<div class="unread-dot"></div>' : '<div style="width:8px;flex-shrink:0"></div>'}
+        <div class="ni-avatar" style="background:${escHtml(n.color)};color:${escHtml(n.colorText)}">
+          ${escHtml(n.initials)}
+          <div class="ni-badge" style="background:${n.type==='student'?'#DBEAFE':n.type==='lecturer'?'#FCE7F3':'#D1FAE5'};color:${escHtml(n.colorText)}">
+            <i class="ti ${n.type==='student'?'ti-user':n.type==='lecturer'?'ti-chalkboard':'ti-settings'}" style="font-size:8px"></i>
+          </div>
+        </div>
+        <div class="ni-body">
+          <div class="ni-row1">
+            <span class="ni-sender">${escHtml(n.sender)} <span style="font-size:11px;font-weight:400;color:var(--muted)">· ${escHtml(n.role)}</span></span>
+            <span class="ni-time"><i class="ti ti-clock" style="font-size:11px;margin-right:2px"></i>${escHtml(n.time)}</span>
+          </div>
+          <div class="ni-subject">${escHtml(n.subject)}</div>
+          <div class="ni-preview">${escHtml(n.preview)}</div>
+          <div class="ni-tags">${tagsHtml}${coursePill}</div>
+        </div>
+        <div class="ni-actions" onclick="event.stopPropagation()">
+          <div class="ni-action-btn" onclick="toggleRead(${JSON.stringify(n.id)})" title="${n.unread?'Mark as read':'Mark as unread'}">
+            <i class="ti ${n.unread?'ti-mail-opened':'ti-mail'}"></i>
+          </div>
+          <div class="ni-action-btn" title="Reply" onclick="openNotif(${JSON.stringify(n.id)})">
+            <i class="ti ti-send"></i>
+          </div>
+          <div class="ni-action-btn danger" title="Delete" onclick="deleteNotif(${JSON.stringify(n.id)})">
+            <i class="ti ti-trash"></i>
+          </div>
+        </div>
+      </div>`;
+    });
+    html += '</div>';
+  });
+
+  // Footer
+  html += `<div class="notif-footer">
+    <span class="page-info">Showing <strong>${filtered.length}</strong> of <strong>${NOTIFS.length}</strong> notifications</span>
+    <div class="page-btns">
+      <div class="page-btn"><i class="ti ti-chevron-left"></i></div>
+      <div class="page-btn active">1</div>
+      <div class="page-btn"><i class="ti ti-chevron-right"></i></div>
+    </div>
+  </div>`;
+  html += '</div>';
+  container.innerHTML = html;
+}
+
+function filterByTab(tab){
+  currentFilter = tab;
+  document.querySelectorAll('.ftab').forEach(el=>{
+    el.classList.toggle('active', el.dataset.tab === tab);
+  });
+  renderList();
+}
+
+function filterNotifs(){
+  currentSearch = document.getElementById('searchInput').value;
+  renderList();
+}
+
+/* Mark one notification as read/unread
+   🌐 PATCH {BASE_URL}{ENDPOINTS.markRead} */
+async function toggleRead(id){
+  const n = NOTIFS.find(x=>x.id===id);
+  if(!n) return;
+  const newState = !n.unread;
+  n.unread = newState; // optimistic update
+  updateCounts();
+  renderList();
+  try{
+    // 🌐 REAL API CALL
+    await apiPatch(API_CONFIG.ENDPOINTS.markRead, {id}, { unread: newState });
+  } catch(e){
+    // Rollback on failure
+    n.unread = !newState;
+    updateCounts();
+    renderList();
+    showToast('Failed to update read status: ' + e.message, 'error');
+  }
+}
+
+/* Delete a notification
+   🌐 DELETE {BASE_URL}{ENDPOINTS.deleteNotif} */
+async function deleteNotif(id){
+  const idx = NOTIFS.findIndex(x=>x.id===id);
+  if(idx < 0) return;
+  const removed = NOTIFS.splice(idx, 1)[0]; // optimistic remove
+  updateCounts();
+  renderList();
+  try{
+    // 🌐 REAL API CALL
+    await apiDelete(API_CONFIG.ENDPOINTS.deleteNotif, {id});
+  } catch(e){
+    // Rollback on failure
+    NOTIFS.splice(idx, 0, removed);
+    updateCounts();
+    renderList();
+    showToast('Failed to delete notification: ' + e.message, 'error');
+  }
+}
+
+/* Mark all notifications as read
+   🌐 PATCH {BASE_URL}{ENDPOINTS.markAllRead} */
+async function markAllRead(){
+  const prev = NOTIFS.map(n=>n.unread);
+  NOTIFS.forEach(n=>n.unread=false); // optimistic
+  updateCounts();
+  renderList();
+  try{
+    // 🌐 REAL API CALL
+    await apiPatch(API_CONFIG.ENDPOINTS.markAllRead, {}, {});
+  } catch(e){
+    // Rollback on failure
+    NOTIFS.forEach((n,i)=>n.unread=prev[i]);
+    updateCounts();
+    renderList();
+    showToast('Failed to mark all read: ' + e.message, 'error');
+  }
+}
+
+function showToast(msg, type='success'){
+  const toast = document.createElement('div');
+  const bg = type==='error' ? '#EF4444' : 'var(--pu)';
+  toast.style.cssText = `position:fixed;bottom:24px;right:24px;background:${bg};color:#fff;padding:12px 20px;border-radius:12px;font-size:13.5px;font-weight:600;z-index:999;box-shadow:0 4px 20px rgba(0,0,0,.25);animation:fadeIn .3s ease`;
+  const icon = type==='error' ? 'ti-alert-circle' : 'ti-circle-check';
+  toast.innerHTML = `<i class="ti ${icon}" style="margin-right:8px"></i>${escHtml(msg)}`;
+  document.body.appendChild(toast);
+  setTimeout(()=>toast.remove(), 3000);
+}
+
+async function openNotif(id){
+  const n = NOTIFS.find(x=>x.id===id);
+  if(!n) return;
+
+  // Mark as read when opened (optimistic + API)
+  if(n.unread){
+    n.unread = false;
+    updateCounts();
+    renderList();
+    try{
+      // 🌐 REAL API CALL — mark read on open
+      await apiPatch(API_CONFIG.ENDPOINTS.markRead, {id}, { unread: false });
+    } catch(e){ /* non-critical, ignore */ }
+  }
+
+  openId = id;
+  document.getElementById('drawerTitle').textContent = n.subject;
+  const tagsHtml = (n.tags||[]).map(t => `<span class="ni-tag ${escHtml(t)}">${escHtml(t.charAt(0).toUpperCase()+t.slice(1))}</span>`).join(' ');
+  const coursePill = n.course ? `<span class="ni-tag course"><i class="ti ti-book" style="font-size:10px"></i> ${escHtml(n.course)}</span>` : '';
+
+  document.getElementById('drawerBody').innerHTML = `
+    <div class="drawer-sender-row">
+      <div class="drawer-avatar" style="background:${escHtml(n.color)};color:${escHtml(n.colorText)}">${escHtml(n.initials)}</div>
+      <div class="drawer-sender-info">
+        <p>${escHtml(n.sender)}</p>
+        <span>${escHtml(n.role)} · ${escHtml(n.date)} at ${escHtml(n.time)}</span>
+      </div>
+    </div>
+    <div class="drawer-meta">
+      <div class="drawer-meta-chip"><i class="ti ti-calendar"></i>${escHtml(n.date)}, ${escHtml(n.time)}</div>
+      <div class="drawer-meta-chip"><i class="ti ti-tag"></i>${escHtml(n.role)}</div>
+      ${n.course ? `<div class="drawer-meta-chip"><i class="ti ti-book"></i>${escHtml(n.course)}</div>` : ''}
+      ${n.urgent ? '<div class="drawer-meta-chip" style="background:#FEF2F2;color:#991B1B"><i class="ti ti-alert-circle" style="color:#EF4444"></i>Urgent</div>' : ''}
+    </div>
+    <div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:4px">${escHtml(n.subject)}</div>
+    <div class="drawer-message">${escHtml(n.preview)}</div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">${tagsHtml}${coursePill}</div>
+    <div style="padding:12px 14px;background:var(--pu-pale);border-radius:10px;border:1px dashed var(--border)">
+      <div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px">Quick Reply</div>
+      <textarea id="replyText" placeholder="Type your reply to ${escHtml(n.sender)}…" style="width:100%;border:1px solid var(--border);border-radius:8px;padding:10px 12px;font-size:13px;font-family:'DM Sans',sans-serif;color:var(--text);background:var(--card);resize:vertical;min-height:70px;outline:none" onfocus="this.style.borderColor='var(--pu)'" onblur="this.style.borderColor='var(--border)'"></textarea>
+    </div>
+  `;
+  document.getElementById('drawerReplyBtn').innerHTML = '<i class="ti ti-send"></i> Reply';
+  document.getElementById('drawerReplyBtn').onclick = () => sendReply(n);
+  document.getElementById('drawerOverlay').classList.add('show');
+  document.getElementById('drawer').classList.add('open');
+}
+
+/* Send reply to a notification sender
+   🌐 POST {BASE_URL}{ENDPOINTS.sendMessage} */
+async function sendReply(n){
+  const txt = document.getElementById('replyText')?.value?.trim();
+  if(!txt){ showToast('Please write a reply first.', 'error'); return; }
+
+  const btn = document.getElementById('drawerReplyBtn');
+  btn.innerHTML = '<i class="ti ti-loader" style="animation:spin .7s linear infinite"></i> Sending…';
+  btn.style.pointerEvents = 'none';
+
+  try{
+    // 🌐 REAL API CALL — POST reply as a new message
+    await apiPost(API_CONFIG.ENDPOINTS.sendMessage, {
+      to:        n.sender,
+      subject:   'Re: ' + n.subject,
+      message:   txt,
+      reply_to:  n.id,
+      type:      n.type,
+      course:    n.course,
+    });
+    closeDrawer();
+    showToast(`Reply sent to ${n.sender}`);
+  } catch(e){
+    showToast('Failed to send reply: ' + e.message, 'error');
+  } finally{
+    btn.innerHTML = '<i class="ti ti-send"></i> Reply';
+    btn.style.pointerEvents = '';
+  }
+}
+
+function closeDrawer(){
+  document.getElementById('drawerOverlay').classList.remove('show');
+  document.getElementById('drawer').classList.remove('open');
+}
+
+/* Compose new message
+   🌐 POST {BASE_URL}{ENDPOINTS.sendMessage} */
+function openCompose(){
+  openId = null;
+  document.getElementById('drawerTitle').textContent = 'New Message';
+  document.getElementById('drawerBody').innerHTML = `
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div>
+        <div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px">To</div>
+        <input id="compose_to" placeholder="Recipient name or email…" style="width:100%;border:1px solid var(--border);border-radius:8px;padding:9px 12px;font-size:13px;font-family:'DM Sans',sans-serif;color:var(--text);background:var(--card);outline:none" onfocus="this.style.borderColor='var(--pu)'" onblur="this.style.borderColor='var(--border)'"/>
+      </div>
+      <div style="display:flex;gap:8px">
+        <div style="flex:1">
+          <div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px">Type</div>
+          <select id="compose_type" style="width:100%;border:1px solid var(--border);border-radius:8px;padding:9px 12px;font-size:13px;font-family:'DM Sans',sans-serif;color:var(--text);background:var(--card);outline:none">
+            <option value="general">General</option>
+            <option value="announcement">Announcement</option>
+            <option value="urgent">Urgent</option>
+            <option value="course_update">Course Update</option>
+          </select>
+        </div>
+        <div style="flex:1">
+          <div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px">Course (optional)</div>
+          <input id="compose_course" placeholder="e.g. CS201" style="width:100%;border:1px solid var(--border);border-radius:8px;padding:9px 12px;font-size:13px;font-family:'DM Sans',sans-serif;color:var(--text);background:var(--card);outline:none" onfocus="this.style.borderColor='var(--pu)'" onblur="this.style.borderColor='var(--border)'"/>
+        </div>
+      </div>
+      <div>
+        <div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px">Subject</div>
+        <input id="compose_subject" placeholder="Message subject…" style="width:100%;border:1px solid var(--border);border-radius:8px;padding:9px 12px;font-size:13px;font-family:'DM Sans',sans-serif;color:var(--text);background:var(--card);outline:none" onfocus="this.style.borderColor='var(--pu)'" onblur="this.style.borderColor='var(--border)'"/>
+      </div>
+      <div>
+        <div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px">Message</div>
+        <textarea id="compose_message" placeholder="Write your message here…" style="width:100%;border:1px solid var(--border);border-radius:8px;padding:10px 12px;font-size:13px;font-family:'DM Sans',sans-serif;color:var(--text);background:var(--card);resize:vertical;min-height:120px;outline:none" onfocus="this.style.borderColor='var(--pu)'" onblur="this.style.borderColor='var(--border)'"></textarea>
+      </div>
+      <div id="composeError" style="display:none;color:#991B1B;font-size:12.5px;background:#FEF2F2;border:1px solid #FECACA;border-radius:8px;padding:9px 12px"></div>
+    </div>
+  `;
+  const btn = document.getElementById('drawerReplyBtn');
+  btn.innerHTML = '<i class="ti ti-send"></i> Send Message';
+  btn.onclick = sendCompose;
+  document.getElementById('drawerOverlay').classList.add('show');
+  document.getElementById('drawer').classList.add('open');
+}
+
+async function sendCompose(){
+  const to      = document.getElementById('compose_to')?.value?.trim();
+  const subject = document.getElementById('compose_subject')?.value?.trim();
+  const message = document.getElementById('compose_message')?.value?.trim();
+  const type    = document.getElementById('compose_type')?.value || 'general';
+  const course  = document.getElementById('compose_course')?.value?.trim() || null;
+  const errEl   = document.getElementById('composeError');
+
+  errEl.style.display = 'none';
+  if(!to)      { errEl.textContent = 'Please enter a recipient.'; errEl.style.display='block'; return; }
+  if(!subject) { errEl.textContent = 'Please enter a subject.';   errEl.style.display='block'; return; }
+  if(!message) { errEl.textContent = 'Please write a message.';   errEl.style.display='block'; return; }
+
+  const btn = document.getElementById('drawerReplyBtn');
+  btn.innerHTML = '<i class="ti ti-loader" style="animation:spin .7s linear infinite"></i> Sending…';
+  btn.style.pointerEvents = 'none';
+
+  try{
+    // 🌐 REAL API CALL — POST to BASE_URL + ENDPOINTS.sendMessage
+    await apiPost(API_CONFIG.ENDPOINTS.sendMessage, { to, subject, message, type, course });
+    closeDrawer();
+    showToast('Message sent successfully');
+    // Refresh list to reflect any new notifications
+    await loadNotifications();
+  } catch(e){
+    errEl.textContent = 'Failed to send: ' + e.message;
+    errEl.style.display = 'block';
+  } finally{
+    btn.innerHTML = '<i class="ti ti-send"></i> Send Message';
+    btn.style.pointerEvents = '';
+  }
+}
+
+/* ── SIDEBAR ── */
+function toggleSidebar(){
+  const sb = document.getElementById('sidebar');
+  const icon = document.getElementById('toggleIcon');
+  if(window.innerWidth <= 900){
+    sb.classList.toggle('mobile-open');
+    document.getElementById('sidebarOverlay').classList.toggle('show', sb.classList.contains('mobile-open'));
+  } else {
+    sb.classList.toggle('collapsed');
+    icon.className = sb.classList.contains('collapsed') ? 'ti ti-chevron-right' : 'ti ti-chevron-left';
+  }
+}
+function openMobileSidebar(){
+  document.getElementById('sidebar').classList.add('mobile-open');
+  document.getElementById('sidebarOverlay').classList.add('show');
+}
+function closeMobileSidebar(){
+  document.getElementById('sidebar').classList.remove('mobile-open');
+  document.getElementById('sidebarOverlay').classList.remove('show');
+}
+
+/* ── THEME ── */
+const THEMES = {
+  purple:{'--pu':'#6D28D9','--pu-soft':'#A78BFA','--pu-deep':'#4C1D95','--pu-pale':'#F5F3FF','--pu-mid':'#EDE9FE','--pk':'#EC4899','--pk-soft':'#F9A8D4','--pk-pale':'#FDF2F8','--bg':'#F4F2FF','--card':'#ffffff','--text':'#1E1B4B','--muted':'#6B7280','--border':'#E5E0F5','--sidebar':'linear-gradient(175deg,#2D1B69 0%,#4C1D95 45%,#6D28D9 100%)'},
+  teal:{'--pu':'#0F766E','--pu-soft':'#5EEAD4','--pu-deep':'#134E4A','--pu-pale':'#F0FDFA','--pu-mid':'#CCFBF1','--pk':'#06B6D4','--pk-soft':'#A5F3FC','--pk-pale':'#ECFEFF','--bg':'#F0FDFC','--card':'#ffffff','--text':'#134E4A','--muted':'#6B7280','--border':'#CCFBF1','--sidebar':'linear-gradient(175deg,#042F2E 0%,#0F766E 45%,#0D9488 100%)'},
+  amber:{'--pu':'#B45309','--pu-soft':'#FCD34D','--pu-deep':'#78350F','--pu-pale':'#FFFBEB','--pu-mid':'#FEF3C7','--pk':'#F59E0B','--pk-soft':'#FDE68A','--pk-pale':'#FFFBEB','--bg':'#FFFDF5','--card':'#ffffff','--text':'#451A03','--muted':'#6B7280','--border':'#FDE68A','--sidebar':'linear-gradient(175deg,#451A03 0%,#92400E 45%,#B45309 100%)'},
+  blue:{'--pu':'#1D4ED8','--pu-soft':'#93C5FD','--pu-deep':'#1E3A8A','--pu-pale':'#EFF6FF','--pu-mid':'#DBEAFE','--pk':'#6366F1','--pk-soft':'#C7D2FE','--pk-pale':'#EEF2FF','--bg':'#F0F4FF','--card':'#ffffff','--text':'#1E3A8A','--muted':'#6B7280','--border':'#DBEAFE','--sidebar':'linear-gradient(175deg,#0F172A 0%,#1E3A8A 45%,#1D4ED8 100%)'},
+  green:{'--pu':'#166534','--pu-soft':'#86EFAC','--pu-deep':'#14532D','--pu-pale':'#F0FDF4','--pu-mid':'#DCFCE7','--pk':'#22C55E','--pk-soft':'#BBF7D0','--pk-pale':'#F0FDF4','--bg':'#F0FDF5','--card':'#ffffff','--text':'#14532D','--muted':'#6B7280','--border':'#DCFCE7','--sidebar':'linear-gradient(175deg,#052E16 0%,#14532D 45%,#166534 100%)'},
+  dark:{'--pu':'#A78BFA','--pu-soft':'#C4B5FD','--pu-deep':'#7C3AED','--pu-pale':'#1E1B2E','--pu-mid':'#2D2A45','--pk':'#F472B6','--pk-soft':'#FBCFE8','--pk-pale':'#2D1F2E','--bg':'#0F0E1A','--card':'#1A1827','--text':'#E9E6FF','--muted':'#9CA3AF','--border':'#2D2A45','--sidebar':'linear-gradient(175deg,#0A0914 0%,#130F28 45%,#1E1840 100%)'}
+};
+function applyTheme(name,el){
+  const t = THEMES[name]; if(!t) return;
+  const root = document.documentElement;
+  Object.entries(t).forEach(([k,v])=>{ if(k!=='--sidebar') root.style.setProperty(k,v); });
+  document.getElementById('sidebar').style.background = t['--sidebar']||'';
+  document.querySelectorAll('.theme-swatch').forEach(s=>s.classList.remove('active'));
+  if(el) el.classList.add('active');
+  document.querySelector('.toggle-btn').style.borderColor = t['--bg'];
+  // Persist theme
+  try{ const raw=localStorage.getItem('edunova_settings'); const s=raw?JSON.parse(raw):{}; s.theme=name; localStorage.setItem('edunova_settings',JSON.stringify(s)); }catch(ex){}
+}
+
+/* ── INIT ── */
+document.addEventListener('DOMContentLoaded',()=>{
+  /* edunova_sidebar_sync */
+  // ── Restore saved admin info from settings ──
+  (function(){
+    try{
+      var raw=localStorage.getItem('edunova_settings');
+      if(!raw) return;
+      var s=JSON.parse(raw);
+      var nameEl=document.getElementById('sidebarName');
+      if(nameEl && s.adminName) nameEl.textContent=s.adminName;
+      var roleEl=document.getElementById('sidebarRole');
+      if(roleEl) roleEl.textContent=s.adminRole||'Super Admin';
+      var ava=document.getElementById('sidebarAva');
+      if(ava){
+        var fn=(s.adminFirstName||s.adminName||'A')[0];
+        var ln=(s.adminLastName||(s.adminName||'AD').split(' ')[1]||'D')[0];
+        var ini=(fn+ln).toUpperCase();
+        if(s.adminAvatar){
+          var dot=ava.querySelector('.admin-online');
+          ava.innerHTML='<img src="'+s.adminAvatar+'" style="width:100%;height:100%;object-fit:cover;border-radius:50%"/>';
+          if(dot) ava.appendChild(dot.cloneNode(true));
+        } else {
+          var dot2=ava.querySelector('.admin-online');
+          ava.textContent=ini;
+          if(dot2) ava.appendChild(dot2.cloneNode(true));
+        }
+      }
+      // Apply sidebar background
+      var sb=document.getElementById('sidebar');
+      if(sb){
+        var sbGrads={purple:'linear-gradient(175deg,#2D1B69 0%,#4C1D95 45%,#6D28D9 100%)',teal:'linear-gradient(175deg,#042F2E 0%,#0F766E 45%,#0D9488 100%)',amber:'linear-gradient(175deg,#451A03 0%,#92400E 45%,#B45309 100%)',blue:'linear-gradient(175deg,#0F172A 0%,#1E3A8A 45%,#1D4ED8 100%)',green:'linear-gradient(175deg,#052E16 0%,#14532D 45%,#166534 100%)',dark:'linear-gradient(175deg,#0A0914 0%,#130F28 45%,#1E1840 100%)'};
+        sb.style.background=sbGrads[s.theme||'purple']||sbGrads.purple;
+      }
+      // Apply theme swatches
+      var names=['purple','teal','amber','blue','green','dark'];
+      document.querySelectorAll('.theme-swatch').forEach(function(sw,i){ sw.classList.toggle('active',names[i]===s.theme); });
+    }catch(ex){}
+  })();
+
+  if(window.innerWidth<=900){
+    document.getElementById('sidebar').classList.add('collapsed');
+    document.getElementById('menuBtn').style.display='flex';
+  }
+  // 🌐 Load all data from the real API on page load
+  loadNotifications();
+});
+</script>
+<script src="edunova-core.js"></script>
+</body>
+</html>

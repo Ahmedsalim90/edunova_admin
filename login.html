@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>EduNova Admin Login</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --purple-deep: #4C1D95;
+    --purple-main: #6D28D9;
+    --purple-soft: #A78BFA;
+    --pink:        #EC4899;
+    --bg:          #F5F3FF;
+    --text-dark:   #1E1B4B;
+    --text-muted:  #6B7280;
+    --white:       #ffffff;
+    --success:     #10B981;
+    --error:       #EF4444;
+  }
+
+  *, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
+  html, body { width:100%; min-height:100%; font-family:'DM Sans',sans-serif; background:var(--bg); }
+
+  /* ── BACKGROUND ── */
+  .bg-canvas { position:fixed; inset:0; z-index:0; overflow:hidden; }
+  .bg-canvas::before {
+    content:''; position:absolute; inset:0;
+    background:
+      radial-gradient(ellipse 80% 60% at 15% 20%, rgba(167,139,250,.30) 0%, transparent 65%),
+      radial-gradient(ellipse 60% 50% at 85% 80%, rgba(236,72,153,.15) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 70% at 70% 10%, rgba(109,40,217,.12) 0%, transparent 55%),
+      #F5F3FF;
+  }
+  .orb { position:absolute; border-radius:50%; will-change:transform; }
+  .orb-1{width:520px;height:520px;background:radial-gradient(circle,rgba(167,139,250,.35) 0%,rgba(167,139,250,.03) 70%);top:-130px;left:-170px;animation:drift1 18s ease-in-out infinite}
+  .orb-2{width:400px;height:400px;background:radial-gradient(circle,rgba(196,181,253,.32) 0%,rgba(196,181,253,.02) 70%);bottom:50px;right:-110px;animation:drift2 22s ease-in-out infinite}
+  .orb-3{width:280px;height:280px;background:radial-gradient(circle,rgba(236,72,153,.18) 0%,transparent 70%);top:38%;right:7%;animation:drift3 15s ease-in-out infinite}
+  .orb-4{width:200px;height:200px;background:radial-gradient(circle,rgba(109,40,217,.20) 0%,transparent 70%);bottom:18%;left:4%;animation:drift4 20s ease-in-out infinite}
+  .orb-5{width:140px;height:140px;background:radial-gradient(circle,rgba(244,114,182,.22) 0%,transparent 70%);top:62%;left:28%;animation:drift5 25s ease-in-out infinite}
+  @keyframes drift1{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(60px,80px) scale(1.06)}66%{transform:translate(-40px,40px) scale(.96)}}
+  @keyframes drift2{0%,100%{transform:translate(0,0) scale(1)}40%{transform:translate(-80px,-60px) scale(1.08)}70%{transform:translate(30px,-30px) scale(.94)}}
+  @keyframes drift3{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-50px,70px) scale(1.12)}}
+  @keyframes drift4{0%,100%{transform:translate(0,0)}45%{transform:translate(70px,-50px) scale(1.05)}}
+  @keyframes drift5{0%,100%{transform:translate(0,0) scale(1)}30%{transform:translate(-60px,-40px) scale(1.1)}70%{transform:translate(40px,60px) scale(.9)}}
+
+  .particle{position:absolute;border-radius:50%;pointer-events:none;animation:floatP linear infinite}
+  @keyframes floatP{0%{transform:translateY(0) rotate(0);opacity:0}10%{opacity:1}90%{opacity:1}100%{transform:translateY(-100vh) rotate(720deg);opacity:0}}
+
+  .sparkle{position:fixed;pointer-events:none;animation:sparkleA ease-in-out infinite}
+  .sparkle::before,.sparkle::after{content:'';position:absolute;background:var(--purple-soft);border-radius:2px}
+  .sparkle::before{width:2px;height:10px;top:0;left:4px}
+  .sparkle::after{width:10px;height:2px;top:4px;left:0}
+  @keyframes sparkleA{0%,100%{opacity:0;transform:scale(.5) rotate(0)}50%{opacity:1;transform:scale(1) rotate(45deg)}}
+
+  /* ── PAGE ── */
+  .page{position:relative;z-index:1;width:100%;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 16px}
+
+  /* ── LOGO ── */
+  .logo-wrap{position:relative;width:220px;animation:bounceF 3.4s ease-in-out infinite;margin-bottom:8px;cursor:pointer;transition:filter .3s}
+  .logo-wrap:hover{filter:drop-shadow(0 0 30px rgba(109,40,217,.50))}
+  .logo-svg{width:100%;height:auto;filter:drop-shadow(0 10px 28px rgba(109,40,217,.22));display:block;position:relative;z-index:2}
+  .orbit-ring{position:absolute;top:18px;left:50%;width:88px;height:88px;margin-left:-44px;border:1.5px dashed rgba(109,40,217,.45);border-radius:50%;animation:spinO 10s linear infinite;pointer-events:none;z-index:3}
+  .orbit-dot{position:absolute;width:9px;height:9px;background:var(--pink);border-radius:50%;top:-4.5px;left:50%;margin-left:-4.5px;box-shadow:0 0 12px rgba(236,72,153,.8)}
+  @keyframes spinO{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+  .logo-glow{position:absolute;top:18px;left:50%;width:70px;height:70px;margin-left:-35px;background:radial-gradient(circle,rgba(109,40,217,.40) 0%,transparent 70%);border-radius:50%;animation:glowP 3.4s ease-in-out infinite;pointer-events:none;z-index:1}
+  @keyframes glowP{0%,100%{transform:scale(1);opacity:.6}50%{transform:scale(1.35);opacity:1}}
+  @keyframes bounceF{0%,100%{transform:translateY(0)}30%{transform:translateY(-14px)}60%{transform:translateY(-6px)}80%{transform:translateY(-17px)}}
+
+  /* ── CARD ── */
+  .card{background:var(--white);border-radius:24px;width:100%;max-width:460px;box-shadow:0 8px 40px rgba(109,40,217,.13),0 1.5px 8px rgba(109,40,217,.07),0 0 0 1px rgba(109,40,217,.07);padding:40px 40px 36px;animation:cardUp .85s cubic-bezier(.22,1,.36,1) .1s both}
+  @keyframes cardUp{from{opacity:0;transform:translateY(36px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+
+  /* ── HEADER ── */
+  .card-header{text-align:center;margin-bottom:30px;animation:fadeUp .8s ease .35s both}
+  .admin-badge{display:inline-flex;align-items:center;gap:7px;padding:7px 16px;border-radius:50px;background:rgba(109,40,217,.07);border:1px solid rgba(109,40,217,.18);font-size:12px;font-weight:600;color:var(--purple-main);margin-bottom:14px;letter-spacing:.5px;text-transform:uppercase}
+  .admin-badge svg{width:13px;height:13px;flex-shrink:0}
+  .card-title{font-size:22px;font-weight:700;color:var(--text-dark);margin-bottom:4px}
+  .card-subtitle{font-size:13.5px;color:var(--text-muted)}
+  .divider-line{width:40px;height:2.5px;background:linear-gradient(90deg,var(--purple-main),var(--pink));border-radius:2px;margin:14px auto 0}
+
+  /* ── FORM ── */
+  .form{display:flex;flex-direction:column;gap:18px}
+
+  /* ── FIELD ── */
+  .field{display:flex;flex-direction:column;gap:5px;animation:fadeUp .7s ease both}
+  .field-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:1px}
+  .field label{font-size:12.5px;font-weight:600;color:var(--text-dark);letter-spacing:.3px}
+  .forgot-link{font-size:12px;font-weight:600;color:var(--purple-main);text-decoration:none;transition:opacity .2s}
+  .forgot-link:hover{opacity:.75;text-decoration:underline}
+
+  /* ── INPUT WRAP ── */
+  .input-wrap{position:relative;display:flex;align-items:center}
+  .input-wrap .ico{position:absolute;left:13px;width:16px;height:16px;color:var(--text-muted);pointer-events:none;z-index:1;transition:color .2s}
+  .input-wrap input{
+    width:100%;padding:13px 42px 13px 40px;
+    border:1.5px solid #E5E7EB;border-radius:12px;
+    font-family:'DM Sans',sans-serif;font-size:14px;color:var(--text-dark);
+    background:#FAFAFA;outline:none;
+    transition:border-color .22s,box-shadow .22s,background .22s,transform .22s;
+  }
+  .input-wrap input::placeholder{color:#B0B7C3}
+  .input-wrap input:focus{border-color:var(--purple-main);background:#fff;box-shadow:0 0 0 3.5px rgba(109,40,217,.10);transform:translateY(-1px)}
+  .field.is-valid .input-wrap input{border-color:var(--success);box-shadow:0 0 0 3px rgba(16,185,129,.10)}
+  .field.is-error .input-wrap input{border-color:var(--error);box-shadow:0 0 0 3px rgba(239,68,68,.10);animation:shake .38s cubic-bezier(.36,.07,.19,.97) both}
+  @keyframes shake{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(3px)}30%,50%,70%{transform:translateX(-3px)}40%,60%{transform:translateX(3px)}}
+
+  /* Status icon */
+  .si{position:absolute;right:13px;width:17px;height:17px;display:flex;align-items:center;justify-content:center;opacity:0;transform:scale(.5);transition:opacity .22s,transform .22s cubic-bezier(.34,1.56,.64,1);pointer-events:none}
+  .si.show{opacity:1;transform:scale(1)}
+  .si.ok svg{color:var(--success)}
+  .si.err svg{color:var(--error)}
+
+  /* Eye toggle */
+  .eye-btn{position:absolute;right:13px;background:none;border:none;cursor:pointer;padding:0;color:var(--text-muted);display:flex;align-items:center;transition:color .2s;z-index:2}
+  .eye-btn:hover{color:var(--purple-main)}
+  .has-eye .si{right:37px}
+
+  /* ── FEEDBACK ── */
+  .fmsg{font-size:11.5px;min-height:16px;display:flex;align-items:center;gap:4px;color:var(--text-muted);transition:color .2s}
+  .fmsg.err{color:var(--error)}
+  .fmsg.ok {color:var(--success)}
+  .fmsg svg{width:12px;height:12px;flex-shrink:0}
+  @keyframes msgIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+  .fmsg.anim{animation:msgIn .22s ease both}
+
+  /* ── REMEMBER ME ROW ── */
+  .row-bottom{display:flex;align-items:center;justify-content:space-between;animation:fadeUp .7s ease .62s both}
+  .remember{display:flex;align-items:center;gap:8px;cursor:pointer}
+  .remember input[type=checkbox]{width:16px;height:16px;accent-color:var(--purple-main);cursor:pointer;flex-shrink:0}
+  .remember span{font-size:13px;color:var(--text-muted)}
+
+  /* ── DIVIDER ── */
+  .or-divider{display:flex;align-items:center;gap:12px;animation:fadeUp .7s ease .68s both}
+  .or-divider::before,.or-divider::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(167,139,250,.35),transparent)}
+  .or-divider span{font-size:11.5px;font-weight:600;color:#C4B5FD;white-space:nowrap;letter-spacing:.5px}
+
+  /* ── SUBMIT ── */
+  .btn-sub{width:100%;padding:14px 32px;border-radius:50px;border:none;background:linear-gradient(135deg,var(--purple-main),var(--purple-deep));color:#fff;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:700;cursor:pointer;position:relative;overflow:hidden;box-shadow:0 8px 28px rgba(109,40,217,.38),0 2px 8px rgba(109,40,217,.2);transition:all .28s cubic-bezier(.34,1.56,.64,1);display:flex;align-items:center;justify-content:center;gap:9px;animation:fadeUp .7s ease .72s both;letter-spacing:.3px}
+  .btn-sub::before{content:'';position:absolute;inset:0;background:rgba(255,255,255,.12);opacity:0;transition:opacity .2s}
+  .btn-sub:hover::before{opacity:1}
+  .btn-sub:not(:disabled):hover{transform:translateY(-3px) scale(1.02);box-shadow:0 16px 40px rgba(109,40,217,.48)}
+  .btn-sub:not(:disabled):active{transform:scale(.98)}
+  .btn-sub:disabled{opacity:.85;cursor:not-allowed}
+  .btn-sub svg{width:17px;height:17px;flex-shrink:0}
+
+  /* ── ALERT BANNER (wrong credentials) ── */
+  .alert-banner{
+    display:none; align-items:center; gap:10px;
+    padding:12px 16px; border-radius:12px;
+    background:rgba(239,68,68,.07); border:1px solid rgba(239,68,68,.22);
+    animation:msgIn .3s ease both;
+  }
+  .alert-banner.show{display:flex}
+  .alert-banner svg{width:16px;height:16px;color:var(--error);flex-shrink:0}
+  .alert-banner p{font-size:13px;color:var(--error);font-weight:500}
+
+  /* ── FOOTER ── */
+  .card-footer{text-align:center;margin-top:22px;font-size:13.5px;color:var(--text-muted);animation:fadeUp .7s ease .85s both}
+  .card-footer a{color:var(--purple-main);font-weight:600;text-decoration:none}
+  .card-footer a:hover{text-decoration:underline}
+
+  @keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+  @keyframes ripple{to{transform:scale(1);opacity:0}}
+
+  /* field stagger */
+  .field:nth-child(1){animation-delay:.40s}
+  .field:nth-child(2){animation-delay:.50s}
+
+  @media(max-width:520px){
+    .card{padding:28px 20px 26px;border-radius:20px}
+    .logo-wrap{width:170px}
+    .card-title{font-size:19px}
+  }
+  @media(max-width:360px){.card{padding:22px 14px 20px}}
+</style>
+</head>
+<body>
+
+<!-- BACKGROUND -->
+<div class="bg-canvas">
+  <div class="orb orb-1"></div><div class="orb orb-2"></div>
+  <div class="orb orb-3"></div><div class="orb orb-4"></div><div class="orb orb-5"></div>
+</div>
+
+<div class="page">
+
+  <!-- LOGO -->
+  <div class="logo-wrap" id="logoWrap">
+    <div class="logo-glow"></div>
+    <div class="orbit-ring"><div class="orbit-dot"></div></div>
+    <svg class="logo-svg" viewBox="0 0 680 300" role="img" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <mask id="tg" maskUnits="userSpaceOnUse">
+          <rect x="0" y="0" width="680" height="300" fill="white"/>
+          <rect x="202.13" y="146.4" width="275.74" height="65.6" fill="black" rx="2"/>
+          <rect x="220.48" y="220.8" width="239.04" height="17.6" fill="black" rx="2"/>
+          <rect x="278.36" y="251.2" width="123.29" height="15.2" fill="black" rx="2"/>
+        </mask>
+      </defs>
+      <circle cx="340" cy="95" r="62" fill="none" stroke="#6D28D9" stroke-width="1.5" stroke-dasharray="4 5" opacity=".4"/>
+      <circle cx="388" cy="50" r="7" fill="#EC4899"/>
+      <circle cx="292" cy="140" r="4.5" fill="#6D28D9" opacity=".6"/>
+      <circle cx="296" cy="52" r="3" fill="#A78BFA" opacity=".7"/>
+      <circle cx="340" cy="95" r="46" fill="#6D28D9"/>
+      <path d="M318 88 Q329 84 340 86 L340 108 Q329 106 318 110 Z" fill="#fff" opacity=".95"/>
+      <path d="M340 86 Q351 84 362 88 L362 110 Q351 106 340 108 Z" fill="#fff" opacity=".80"/>
+      <line x1="340" y1="86" x2="340" y2="110" stroke="#6D28D9" stroke-width="1.5"/>
+      <path d="M316 110 Q328 107 340 109 Q352 107 364 110 L364 114 Q352 111 340 113 Q328 111 316 114 Z" fill="#C4B5FD"/>
+      <line x1="322" y1="93" x2="337" y2="92" stroke="#6D28D9" stroke-width=".9" opacity=".5"/>
+      <line x1="322" y1="98" x2="337" y2="97" stroke="#6D28D9" stroke-width=".9" opacity=".5"/>
+      <line x1="322" y1="103" x2="337" y2="102" stroke="#6D28D9" stroke-width=".9" opacity=".5"/>
+      <line x1="343" y1="92" x2="358" y2="93" stroke="#6D28D9" stroke-width=".9" opacity=".35"/>
+      <line x1="343" y1="97" x2="358" y2="98" stroke="#6D28D9" stroke-width=".9" opacity=".35"/>
+      <line x1="343" y1="102" x2="358" y2="103" stroke="#6D28D9" stroke-width=".9" opacity=".35"/>
+      <polygon points="340,49 333,68 347,68" fill="#fff" opacity=".12"/>
+      <text x="340" y="198" text-anchor="middle" font-family="Georgia,'Times New Roman',serif" font-size="54" font-weight="700">
+        <tspan fill="#A78BFA">Edu</tspan><tspan fill="#F472B6">Nova</tspan>
+      </text>
+      <line x1="200" y1="212" x2="305" y2="212" stroke="#6D28D9" stroke-width=".8" opacity=".25" mask="url(#tg)"/>
+      <line x1="375" y1="212" x2="480" y2="212" stroke="#EC4899" stroke-width=".8" opacity=".25" mask="url(#tg)"/>
+      <text x="340" y="234" text-anchor="middle" font-family="'Helvetica Neue',Arial,sans-serif" font-size="12" fill="#6B7280">LEARN BEYOND LIMITS</text>
+      <rect x="293" y="248" width="94" height="20" rx="10" fill="#6D28D9" opacity=".12"/>
+      <text x="340" y="262" text-anchor="middle" font-family="'Helvetica Neue',Arial,sans-serif" font-size="10" font-weight="600" fill="#6D28D9" letter-spacing="1.5" opacity=".85">ONLINE LEARNING</text>
+    </svg>
+  </div>
+
+  <!-- CARD -->
+  <div class="card">
+
+    <div class="card-header">
+      <div class="admin-badge">
+        <svg viewBox="0 0 20 20" fill="none"><path fill-rule="evenodd" d="M18 8a6 6 0 01-7.743 5.743L10 14l-1 1-1 1H6v2H2v-4l4.257-4.257A6 6 0 1118 8zm-6-4a1 1 0 100 2 2 2 0 012 2 1 1 0 102 0 4 4 0 00-4-4z" clip-rule="evenodd" fill="#6D28D9" opacity=".8"/></svg>
+        Admin Portal
+      </div>
+      <div class="card-title">Welcome back 👋</div>
+      <div class="card-subtitle">Sign in to your admin account</div>
+      <div class="divider-line"></div>
+    </div>
+
+    <form class="form" id="loginForm" novalidate>
+
+      <!-- Alert banner for wrong credentials -->
+      <div class="alert-banner" id="alertBanner">
+        <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>
+        <p id="alertMsg">Invalid email or password. Please try again.</p>
+      </div>
+
+      <!-- Email -->
+      <div class="field" id="field-email">
+        <label for="email">Email Address</label>
+        <div class="input-wrap has-eye">
+          <svg class="ico" viewBox="0 0 20 20" fill="currentColor"><path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z"/><path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z"/></svg>
+          <input type="email" id="email" placeholder="your@email.com" autocomplete="email" inputmode="email"/>
+          <div class="si" id="si-email"></div>
+        </div>
+        <div class="fmsg" id="msg-email"></div>
+      </div>
+
+      <!-- Password -->
+      <div class="field" id="field-password">
+        <div class="field-top">
+          <label for="password">Password</label>
+          <a href="forgot.html" class="forgot-link" id="forgotLink">Forgot password?</a>
+        </div>
+        <div class="input-wrap has-eye">
+          <svg class="ico" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd"/></svg>
+          <input type="password" id="password" placeholder="Enter your password" autocomplete="current-password"/>
+          <button type="button" class="eye-btn" id="eyePwBtn" tabindex="-1">
+            <svg id="eyePwIco" viewBox="0 0 20 20" fill="currentColor" width="17" height="17">
+              <path d="M10 12a2 2 0 100-4 2 2 0 000 4z"/>
+              <path fill-rule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clip-rule="evenodd"/>
+            </svg>
+          </button>
+          <div class="si" id="si-password" style="right:37px"></div>
+        </div>
+        <div class="fmsg" id="msg-password"></div>
+      </div>
+
+      <!-- Remember me -->
+      <div class="row-bottom">
+        <label class="remember">
+          <input type="checkbox" id="remember"/>
+          <span>Keep me signed in</span>
+        </label>
+      </div>
+
+      <!-- Submit -->
+     <button type="submit" class="btn-sub" id="submitBtn">
+        <svg viewBox="0 0 20 20" fill="none"><path fill-rule="evenodd" d="M18 8a6 6 0 01-7.743 5.743L10 14l-1 1-1 1H6v2H2v-4l4.257-4.257A6 6 0 1118 8zm-6-4a1 1 0 100 2 2 2 0 012 2 1 1 0 102 0 4 4 0 00-4-4z" clip-rule="evenodd" fill="white"/></svg>
+        Sign In
+      </button>
+
+    </form>
+
+    <div class="card-footer">
+      Don't have an account? <a href="registration.html">Create one here</a>
+    </div>
+
+  </div><!-- /card -->
+
+</div><!-- /page -->
+
+<script>
+/* ═══════════════════════════════════
+   BACKGROUND FX  (identical to register)
+═══════════════════════════════════ */
+const COLS=['#A78BFA','#EC4899','#6D28D9','#C4B5FD','#F472B6'];
+const bgc=document.querySelector('.bg-canvas');
+
+function spawnP(){
+  const p=document.createElement('div'); p.className='particle';
+  const sz=4+Math.random()*8,dur=10+Math.random()*16,del=Math.random()*6;
+  p.style.cssText=`width:${sz}px;height:${sz}px;left:${Math.random()*100}%;bottom:-20px;background:${COLS[Math.floor(Math.random()*COLS.length)]};opacity:.45;animation-duration:${dur}s;animation-delay:${del}s;`;
+  bgc.appendChild(p); setTimeout(()=>p.remove(),(dur+del)*1000);
+}
+for(let i=0;i<18;i++) spawnP(); setInterval(spawnP,1400);
+
+[{top:'8%',left:'5%',s:10,d:'0s',r:'3.5s'},
+ {top:'18%',right:'9%',s:8,d:'1.2s',r:'4s'},
+ {top:'55%',left:'3%',s:12,d:'.5s',r:'5s'},
+ {top:'75%',right:'5%',s:9,d:'2s',r:'3.8s'},
+ {top:'40%',right:'15%',s:7,d:'1.8s',r:'4.5s'},
+ {top:'85%',left:'12%',s:11,d:'.8s',r:'4.2s'}
+].forEach(s=>{
+  const el=document.createElement('div'); el.className='sparkle';
+  el.style.cssText=`top:${s.top};${s.left?'left:'+s.left:'right:'+s.right};width:${s.s}px;height:${s.s}px;animation-duration:${s.r};animation-delay:${s.d};`;
+  document.body.appendChild(el);
+});
+
+document.addEventListener('mousemove',e=>{
+  const cx=innerWidth/2,cy=innerHeight/2,dx=(e.clientX-cx)/cx,dy=(e.clientY-cy)/cy;
+  document.querySelectorAll('.orb').forEach((o,i)=>{ const f=(i+1)*12; o.style.transform=`translate(${dx*f}px,${dy*f}px)`; });
+});
+
+document.getElementById('logoWrap').addEventListener('click',()=>{
+  for(let i=0;i<12;i++){
+    const b=document.createElement('div'),ang=(i/12)*360;
+    b.style.cssText=`position:fixed;width:9px;height:9px;border-radius:50%;background:${COLS[i%COLS.length]};left:50%;top:20%;pointer-events:none;transition:transform .7s cubic-bezier(.17,.67,.83,.67),opacity .7s;z-index:999;`;
+    document.body.appendChild(b);
+    requestAnimationFrame(()=>{ const dist=90+Math.random()*50,rad=ang*Math.PI/180; b.style.transform=`translate(${Math.cos(rad)*dist}px,${Math.sin(rad)*dist}px) scale(0)`; b.style.opacity='0'; });
+    setTimeout(()=>b.remove(),750);
+  }
+});
+
+document.getElementById('submitBtn').addEventListener('click',function(e){
+  const rect=this.getBoundingClientRect(),sz=Math.max(rect.width,rect.height)*2;
+  const r=document.createElement('span');
+  r.style.cssText=`position:absolute;border-radius:50%;width:${sz}px;height:${sz}px;left:${e.clientX-rect.left-sz/2}px;top:${e.clientY-rect.top-sz/2}px;background:rgba(255,255,255,.28);transform:scale(0);animation:ripple .55s ease-out forwards;pointer-events:none;`;
+  this.appendChild(r); setTimeout(()=>r.remove(),600);
+});
+
+/* ═══════════════════════════════════
+   ICONS
+═══════════════════════════════════ */
+const IC={
+  check:`<svg viewBox="0 0 20 20" fill="currentColor" width="16" height="16"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>`,
+  x:`<svg viewBox="0 0 20 20" fill="currentColor" width="16" height="16"><path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>`,
+  warn:`<svg viewBox="0 0 20 20" fill="currentColor" width="12" height="12"><path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>`,
+  okSm:`<svg viewBox="0 0 20 20" fill="currentColor" width="12" height="12"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>`,
+  eye:`<path d="M10 12a2 2 0 100-4 2 2 0 000 4z"/><path fill-rule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clip-rule="evenodd"/>`,
+  eyeOff:`<path fill-rule="evenodd" d="M3.707 2.293a1 1 0 00-1.414 1.414l14 14a1 1 0 001.414-1.414l-1.473-1.473A10.014 10.014 0 0019.542 10C18.268 5.943 14.478 3 10 3a9.958 9.958 0 00-4.512 1.074l-1.78-1.781zm4.261 4.26l1.514 1.515a2.003 2.003 0 012.45 2.45l1.514 1.514a4 4 0 00-5.478-5.478z" clip-rule="evenodd"/><path d="M12.454 16.697L9.75 13.992a4 4 0 01-3.742-3.741L2.335 6.578A9.98 9.98 0 00.458 10c1.274 4.057 5.065 7 9.542 7 .847 0 1.669-.105 2.454-.303z"/>`
+};
+
+/* ═══════════════════════════════════
+   FIELD STATE HELPER
+═══════════════════════════════════ */
+function setState(id, state, msg){
+  const field=document.getElementById('field-'+id);
+  const si=document.getElementById('si-'+id);
+  const msgEl=document.getElementById('msg-'+id);
+  field.classList.remove('is-valid','is-error');
+  si.classList.remove('show','ok','err');
+  si.innerHTML='';
+  msgEl.className='fmsg'; msgEl.innerHTML='';
+  if(state==='valid'){
+    field.classList.add('is-valid'); si.classList.add('show','ok'); si.innerHTML=IC.check;
+    if(msg){ msgEl.classList.add('ok','anim'); msgEl.innerHTML=IC.okSm+' '+msg; }
+  } else if(state==='error'){
+    field.classList.add('is-error'); si.classList.add('show','err'); si.innerHTML=IC.x;
+    if(msg){ msgEl.classList.add('err','anim'); msgEl.innerHTML=IC.warn+' '+msg; }
+  }
+}
+
+function clearState(id){
+  const field=document.getElementById('field-'+id);
+  const si=document.getElementById('si-'+id);
+  const msgEl=document.getElementById('msg-'+id);
+  field.classList.remove('is-valid','is-error');
+  si.classList.remove('show','ok','err'); si.innerHTML='';
+  msgEl.className='fmsg'; msgEl.innerHTML='';
+}
+
+/* ═══════════════════════════════════
+   VALIDATORS
+═══════════════════════════════════ */
+const V={
+  email(v){
+    const t=v.trim();
+    if(!t) return {state:'error',msg:'Email address is required'};
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(t)) return {state:'error',msg:'Enter a valid email — e.g. name@domain.com'};
+    return {state:'valid',msg:''};
+  },
+  password(v){
+    if(!v) return {state:'error',msg:'Password is required'};
+    if(v.length<6) return {state:'error',msg:'Password is too short'};
+    return {state:'valid',msg:''};
+  }
+};
+
+/* ═══════════════════════════════════
+   REAL-TIME BINDING
+═══════════════════════════════════ */
+const touched={};
+
+['email','password'].forEach(id=>{
+  const inp=document.getElementById(id);
+
+  inp.addEventListener('focus',()=>{
+    inp.closest('.input-wrap').querySelector('.ico').style.color='var(--purple-main)';
+    // Hide alert banner when user starts re-typing
+    hideAlert();
+  });
+
+  inp.addEventListener('blur',()=>{
+    inp.closest('.input-wrap').querySelector('.ico').style.color='var(--text-muted)';
+    touched[id]=true;
+    const r=V[id](inp.value); setState(id,r.state,r.msg);
+  });
+
+  inp.addEventListener('input',()=>{
+    if(!touched[id]) return;
+    const r=V[id](inp.value); setState(id,r.state,r.msg);
+  });
+});
+
+/* ═══════════════════════════════════
+   EYE TOGGLE
+═══════════════════════════════════ */
+document.getElementById('eyePwBtn').addEventListener('click',()=>{
+  const inp=document.getElementById('password'),showing=inp.type==='text';
+  inp.type=showing?'password':'text';
+  document.getElementById('eyePwIco').innerHTML=showing?IC.eye:IC.eyeOff;
+});
+
+/* ═══════════════════════════════════
+   ALERT BANNER
+═══════════════════════════════════ */
+function showAlert(msg){
+  const b=document.getElementById('alertBanner');
+  document.getElementById('alertMsg').textContent=msg;
+  b.classList.remove('show');
+  void b.offsetWidth; // reflow to retrigger animation
+  b.classList.add('show');
+}
+function hideAlert(){ document.getElementById('alertBanner').classList.remove('show'); }
+
+/* ═══════════════════════════════════
+   FORGOT PASSWORD FLOW
+═══════════════════════════════════ */
+document.getElementById('forgotLink').addEventListener('click',function(e){
+  e.preventDefault();
+  const email=document.getElementById('email').value.trim();
+  // If a valid email is already typed, carry it over to the forgot page
+  if(email && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){
+    window.location.href='forgot.html?email='+encodeURIComponent(email);
+  } else {
+    window.location.href='forgot.html';
+  }
+});
+
+/* ═══════════════════════════════════
+   TOAST
+═══════════════════════════════════ */
+function toast(msg,color,dur=3000){
+  const t=document.createElement('div'); t.innerHTML=msg;
+  t.style.cssText=`position:fixed;bottom:32px;left:50%;transform:translateX(-50%) translateY(20px);background:${color};color:#fff;padding:13px 26px;border-radius:50px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;box-shadow:0 8px 32px rgba(0,0,0,.18);opacity:0;transition:all .35s cubic-bezier(.34,1.56,.64,1);z-index:9999;white-space:nowrap;pointer-events:none;`;
+  document.body.appendChild(t);
+  requestAnimationFrame(()=>{ t.style.opacity='1'; t.style.transform='translateX(-50%) translateY(0)'; });
+  setTimeout(()=>{ t.style.opacity='0'; t.style.transform='translateX(-50%) translateY(10px)'; setTimeout(()=>t.remove(),400); },dur);
+}
+
+/* ═══════════════════════════════════
+   SUBMIT
+═══════════════════════════════════ */
+let attempts=0;
+
+document.getElementById('loginForm').addEventListener('submit',function(e){
+  e.preventDefault();
+  hideAlert();
+
+  const fields=['email','password'];
+  let firstErr=null;
+
+  fields.forEach(id=>{
+    touched[id]=true;
+    const r=V[id](document.getElementById(id).value);
+    setState(id,r.state,r.msg);
+    if(r.state==='error' && !firstErr) firstErr=id;
+  });
+
+  if(firstErr){
+    document.getElementById(firstErr).focus();
+    return;
+  }
+
+  // Loading state
+  const btn=document.getElementById('submitBtn');
+  btn.disabled=true;
+  btn.innerHTML=`<svg width="18" height="18" viewBox="0 0 38 38"><circle stroke="rgba(255,255,255,.4)" stroke-width="3" fill="none" cx="19" cy="19" r="16"/><path d="M19 3a16 16 0 010 32" stroke="white" stroke-width="3" fill="none" stroke-linecap="round"><animateTransform attributeName="transform" type="rotate" from="0 19 19" to="360 19 19" dur=".7s" repeatCount="indefinite"/></path></svg> Signing in…`;
+
+  // Real API login
+  const emailVal = document.getElementById('email').value.trim();
+  const pwdVal   = document.getElementById('password').value;
+  const API_BASE = 'https://edunova-8ut1.onrender.com';
+
+  (async () => {
+    try {
+      const res = await fetch(`${API_BASE}/api/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: emailVal, password: pwdVal })
+      });
+      const data = await res.json().catch(() => ({}));
+
+      if (!res.ok) {
+        // Restore button
+        btn.disabled = false;
+        btn.innerHTML = IC.lock + ' Sign In';
+        attempts++;
+        const msg = data.message || data.error || `Login failed (${res.status})`;
+        showAlert(msg);
+        if (attempts >= 3) {
+          btn.disabled = true;
+          setTimeout(() => { btn.disabled = false; attempts = 0; }, 30000);
+        }
+        return;
+      }
+
+      // Store token and user info
+      const token = data.token || data.access_token || data.accessToken || '';
+      if (token) sessionStorage.setItem('edunova_auth_token', token);
+      const name = data.name || data.user?.name || data.user?.firstName || '';
+      EduNovaUser.set(name || null, emailVal);
+
+      toast('🎉 Welcome back! Redirecting…','#6D28D9',2000);
+      btn.innerHTML = IC.check + ' Signed In!';
+      btn.style.background = 'linear-gradient(135deg,#10B981,#059669)';
+      btn.style.boxShadow = '0 8px 28px rgba(16,185,129,.4)';
+      clearState('email'); clearState('password');
+      setTimeout(() => { window.location.href = 'dashboard.html'; }, 1800);
+
+    } catch (err) {
+      btn.disabled = false;
+      btn.innerHTML = IC.lock + ' Sign In';
+      showAlert('Network error — could not reach the server. Please check your connection.');
+      console.error('[EduNova Login]', err);
+    }
+  })();
+});
+
+/* Card shake keyframe injected */
+const sty=document.createElement('style');
+sty.textContent='@keyframes cardShake{10%,90%{transform:translateX(-3px)}20%,80%{transform:translateX(4px)}30%,50%,70%{transform:translateX(-4px)}40%,60%{transform:translateX(4px)}}';
+document.head.appendChild(sty);
+</script>
+<script src="edunova-core.js"></script>
+</body>
+</html>

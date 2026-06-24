@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>EduNova — Learn Beyond Limits</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --purple-deep: #4C1D95;
+    --purple-main: #6D28D9;
+    --purple-soft: #A78BFA;
+    --pink:        #EC4899;
+    --bg:          #F5F3FF;
+    --text-dark:   #1E1B4B;
+    --text-muted:  #6B7280;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    width: 100%; height: 100%;
+    overflow: hidden;
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+  }
+
+  /* ── BACKGROUND ── */
+  .bg-canvas {
+    position: fixed; inset: 0; z-index: 0; overflow: hidden;
+  }
+  .bg-canvas::before {
+    content: '';
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 15% 20%, rgba(167,139,250,0.30) 0%, transparent 65%),
+      radial-gradient(ellipse 60% 50% at 85% 80%, rgba(236,72,153,0.15) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 70% at 70% 10%, rgba(109,40,217,0.12) 0%, transparent 55%),
+      #F5F3FF;
+  }
+
+  /* Orbs */
+  .orb { position: absolute; border-radius: 50%; will-change: transform; }
+  .orb-1 { width:520px;height:520px; background:radial-gradient(circle,rgba(167,139,250,0.35) 0%,rgba(167,139,250,0.03) 70%); top:-130px;left:-170px; animation:drift1 18s ease-in-out infinite; }
+  .orb-2 { width:400px;height:400px; background:radial-gradient(circle,rgba(196,181,253,0.32) 0%,rgba(196,181,253,0.02) 70%); bottom:50px;right:-110px; animation:drift2 22s ease-in-out infinite; }
+  .orb-3 { width:280px;height:280px; background:radial-gradient(circle,rgba(236,72,153,0.18) 0%,transparent 70%); top:38%;right:7%; animation:drift3 15s ease-in-out infinite; }
+  .orb-4 { width:200px;height:200px; background:radial-gradient(circle,rgba(109,40,217,0.20) 0%,transparent 70%); bottom:18%;left:4%; animation:drift4 20s ease-in-out infinite; }
+  .orb-5 { width:140px;height:140px; background:radial-gradient(circle,rgba(244,114,182,0.22) 0%,transparent 70%); top:62%;left:28%; animation:drift5 25s ease-in-out infinite; }
+
+  @keyframes drift1 { 0%,100%{transform:translate(0,0) scale(1)} 33%{transform:translate(60px,80px) scale(1.06)} 66%{transform:translate(-40px,40px) scale(0.96)} }
+  @keyframes drift2 { 0%,100%{transform:translate(0,0) scale(1)} 40%{transform:translate(-80px,-60px) scale(1.08)} 70%{transform:translate(30px,-30px) scale(0.94)} }
+  @keyframes drift3 { 0%,100%{transform:translate(0,0) scale(1)} 50%{transform:translate(-50px,70px) scale(1.12)} }
+  @keyframes drift4 { 0%,100%{transform:translate(0,0)} 45%{transform:translate(70px,-50px) scale(1.05)} }
+  @keyframes drift5 { 0%,100%{transform:translate(0,0) scale(1)} 30%{transform:translate(-60px,-40px) scale(1.1)} 70%{transform:translate(40px,60px) scale(0.9)} }
+
+  /* Particles */
+  .particle { position:absolute; border-radius:50%; pointer-events:none; animation:floatParticle linear infinite; }
+  @keyframes floatParticle {
+    0%   { transform:translateY(0) rotate(0deg); opacity:0; }
+    10%  { opacity:1; }
+    90%  { opacity:1; }
+    100% { transform:translateY(-100vh) rotate(720deg); opacity:0; }
+  }
+
+  /* ── PAGE ── */
+  .page {
+    position: relative; z-index: 1;
+    width: 100%; height: 100%;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 0; padding: 20px;
+  }
+
+  /* ── LOGO WRAPPER ── */
+  .logo-wrap {
+    position: relative;
+    width: 340px;
+    animation: bounceFloat 3.4s ease-in-out infinite;
+    margin-bottom: 10px;
+    cursor: pointer;
+    transition: filter 0.3s;
+  }
+  .logo-wrap:hover {
+    filter: drop-shadow(0 0 30px rgba(109,40,217,0.50));
+  }
+
+  /* The actual logo SVG */
+  .logo-wrap .logo-svg {
+    width: 100%;
+    height: auto;
+    filter: drop-shadow(0 10px 28px rgba(109,40,217,0.22));
+    display: block;
+    position: relative;
+    z-index: 2;
+  }
+
+  /* Spinning outer orbit ring layered on top */
+  .orbit-ring {
+    position: absolute;
+    top: 28px; left: 50%;
+    width: 136px; height: 136px;
+    margin-left: -68px;
+    border: 1.5px dashed rgba(109,40,217,0.45);
+    border-radius: 50%;
+    animation: spinOrbit 10s linear infinite;
+    pointer-events: none;
+    z-index: 3;
+  }
+  .orbit-dot {
+    position: absolute;
+    width: 11px; height: 11px;
+    background: var(--pink);
+    border-radius: 50%;
+    top: -5.5px; left: 50%; margin-left: -5.5px;
+    box-shadow: 0 0 12px rgba(236,72,153,0.8);
+  }
+  @keyframes spinOrbit { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
+
+  /* Glow pulse under the icon circle */
+  .logo-glow {
+    position: absolute;
+    top: 28px; left: 50%;
+    width: 100px; height: 100px;
+    margin-left: -50px;
+    background: radial-gradient(circle, rgba(109,40,217,0.40) 0%, transparent 70%);
+    border-radius: 50%;
+    animation: glowPulse 3.4s ease-in-out infinite;
+    pointer-events: none;
+    z-index: 1;
+  }
+  @keyframes glowPulse { 0%,100%{transform:scale(1);opacity:0.6} 50%{transform:scale(1.35);opacity:1} }
+
+  @keyframes bounceFloat {
+    0%,100%{transform:translateY(0px)}
+    30%{transform:translateY(-20px)}
+    60%{transform:translateY(-9px)}
+    80%{transform:translateY(-24px)}
+  }
+
+  /* ── DIVIDER ── */
+  .divider {
+    width: 48px; height: 2px;
+    background: linear-gradient(90deg, var(--purple-main), var(--pink));
+    border-radius: 2px;
+    margin-bottom: 22px;
+    animation: fadeSlideUp 0.9s ease 0.5s both;
+  }
+
+  /* ── ADMIN BADGE ── */
+  .admin-badge {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 8px 18px; border-radius: 50px;
+    background: rgba(109,40,217,0.07);
+    border: 1px solid rgba(109,40,217,0.18);
+    font-size: 13px; font-weight: 500;
+    color: var(--purple-main);
+    margin-bottom: 24px;
+    cursor: default; user-select: none; pointer-events: none;
+    animation: fadeSlideUp 0.9s ease 0.65s both;
+  }
+  .admin-badge svg { width: 15px; height: 15px; flex-shrink: 0; }
+
+  /* ── BUTTONS ── */
+  .btn-row {
+    display: flex; gap: 14px;
+    animation: fadeSlideUp 0.9s ease 0.8s both;
+  }
+  .btn {
+    display: inline-flex; align-items: center; gap: 9px;
+    padding: 13px 32px; border-radius: 50px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px; font-weight: 600;
+    cursor: pointer; border: none;
+    transition: all 0.28s cubic-bezier(.34,1.56,.64,1);
+    position: relative; overflow: hidden;
+  }
+  .btn::before { content:''; position:absolute; inset:0; background:rgba(255,255,255,0.12); opacity:0; transition:opacity 0.2s; }
+  .btn:hover::before { opacity:1; }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--purple-main) 0%, var(--purple-deep) 100%);
+    color: white;
+    box-shadow: 0 8px 28px rgba(109,40,217,0.38), 0 2px 8px rgba(109,40,217,0.2);
+  }
+  .btn-primary:hover { transform:translateY(-3px) scale(1.04); box-shadow:0 16px 40px rgba(109,40,217,0.48); }
+  .btn-primary:active { transform:scale(0.98); }
+
+  .btn-secondary {
+    background: white; color: var(--purple-main);
+    border: 1.5px solid rgba(109,40,217,0.28);
+    box-shadow: 0 4px 18px rgba(109,40,217,0.10);
+  }
+  .btn-secondary:hover { transform:translateY(-3px) scale(1.04); border-color:var(--purple-main); box-shadow:0 10px 30px rgba(109,40,217,0.20); }
+  .btn-secondary:active { transform:scale(0.98); }
+
+  .btn-icon { width:17px; height:17px; display:inline-flex; align-items:center; justify-content:center; }
+
+  /* ── SPARKLE ── */
+  .sparkle { position:fixed; pointer-events:none; animation:sparkleAnim ease-in-out infinite; }
+  .sparkle::before,.sparkle::after { content:''; position:absolute; background:var(--purple-soft); border-radius:2px; }
+  .sparkle::before { width:2px; height:10px; top:0; left:4px; }
+  .sparkle::after  { width:10px; height:2px; top:4px; left:0; }
+  @keyframes sparkleAnim { 0%,100%{opacity:0;transform:scale(0.5) rotate(0deg)} 50%{opacity:1;transform:scale(1) rotate(45deg)} }
+
+  @keyframes fadeSlideUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+</style>
+</head>
+<body>
+
+    
+
+<div class="bg-canvas">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+  <div class="orb orb-4"></div>
+  <div class="orb orb-5"></div>
+</div>
+
+<div class="page">
+  <section class="hero">
+
+    <!-- REAL LOGO: animated wrapper -->
+    <div class="logo-wrap" id="logoWrap">
+      <!-- glow behind icon -->
+      <div class="logo-glow"></div>
+      <!-- spinning orbit ring over the icon -->
+      <div class="orbit-ring"><div class="orbit-dot"></div></div>
+
+      <!-- THE ACTUAL UPLOADED SVG LOGO, embedded inline -->
+      <svg class="logo-svg" width="100%" viewBox="0 0 680 300" role="img" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <mask id="imagine-text-gaps-q1cf76" maskUnits="userSpaceOnUse">
+            <rect x="0" y="0" width="680" height="300" fill="white"/>
+            <rect x="202.13" y="146.4" width="275.74" height="65.6" fill="black" rx="2"/>
+            <rect x="220.48" y="220.8" width="239.04" height="17.6" fill="black" rx="2"/>
+            <rect x="278.36" y="251.2" width="123.29" height="15.2" fill="black" rx="2"/>
+          </mask>
+        </defs>
+
+        <!-- Outer orbit ring -->
+        <circle cx="340" cy="95" r="62" fill="none" stroke="#6D28D9" stroke-width="1.5" stroke-dasharray="4 5" opacity="0.4"/>
+        <!-- Orbiting dots -->
+        <circle cx="388" cy="50" r="7" fill="#EC4899"/>
+        <circle cx="292" cy="140" r="4.5" fill="#6D28D9" opacity="0.6"/>
+        <circle cx="296" cy="52" r="3" fill="#A78BFA" opacity="0.7"/>
+        <!-- Inner circle -->
+        <circle cx="340" cy="95" r="46" fill="#6D28D9"/>
+        <!-- Book left page -->
+        <path d="M318 88 Q329 84 340 86 L340 108 Q329 106 318 110 Z" fill="#ffffff" opacity="0.95"/>
+        <!-- Book right page -->
+        <path d="M340 86 Q351 84 362 88 L362 110 Q351 106 340 108 Z" fill="#ffffff" opacity="0.80"/>
+        <!-- Spine -->
+        <line x1="340" y1="86" x2="340" y2="110" stroke="#6D28D9" stroke-width="1.5"/>
+        <!-- Book base -->
+        <path d="M316 110 Q328 107 340 109 Q352 107 364 110 L364 114 Q352 111 340 113 Q328 111 316 114 Z" fill="#C4B5FD"/>
+        <!-- Left page lines -->
+        <line x1="322" y1="93" x2="337" y2="92" stroke="#6D28D9" stroke-width="0.9" opacity="0.5"/>
+        <line x1="322" y1="98" x2="337" y2="97" stroke="#6D28D9" stroke-width="0.9" opacity="0.5"/>
+        <line x1="322" y1="103" x2="337" y2="102" stroke="#6D28D9" stroke-width="0.9" opacity="0.5"/>
+        <!-- Right page lines -->
+        <line x1="343" y1="92" x2="358" y2="93" stroke="#6D28D9" stroke-width="0.9" opacity="0.35"/>
+        <line x1="343" y1="97" x2="358" y2="98" stroke="#6D28D9" stroke-width="0.9" opacity="0.35"/>
+        <line x1="343" y1="102" x2="358" y2="103" stroke="#6D28D9" stroke-width="0.9" opacity="0.35"/>
+        <!-- Shine -->
+        <polygon points="340,49 333,68 347,68" fill="#ffffff" opacity="0.12"/>
+
+        <!-- Wordmark -->
+        <text x="340" y="198" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="54" font-weight="700">
+          <tspan fill="#A78BFA">Edu</tspan><tspan fill="#F472B6">Nova</tspan>
+        </text>
+
+        <!-- Decorative lines -->
+        <line x1="200" y1="212" x2="305" y2="212" stroke="#6D28D9" stroke-width="0.8" opacity="0.25" mask="url(#imagine-text-gaps-q1cf76)"/>
+        <line x1="375" y1="212" x2="480" y2="212" stroke="#EC4899" stroke-width="0.8" opacity="0.25" mask="url(#imagine-text-gaps-q1cf76)"/>
+
+        <!-- Slogan -->
+        <text x="340" y="234" text-anchor="middle" font-family="'Helvetica Neue', Arial, sans-serif" font-size="12" fill="#6B7280">LEARN BEYOND LIMITS</text>
+
+        <!-- Tag pill -->
+        <rect x="293" y="248" width="94" height="20" rx="10" fill="#6D28D9" opacity="0.12"/>
+        <text x="340" y="262" text-anchor="middle" font-family="'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="600" fill="#6D28D9" letter-spacing="1.5" opacity="0.85">ONLINE LEARNING</text>
+      </svg>
+    </div>
+
+    <!-- DIVIDER -->
+    <div class="divider"></div>
+
+    <!-- ADMIN BADGE — display only -->
+    <div class="admin-badge">
+      <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M10 2a4 4 0 100 8 4 4 0 000-8zm-7 14a7 7 0 1114 0H3z" fill="#6D28D9" opacity="0.8"/>
+      </svg>
+      Admin portal
+    </div>
+
+    <!-- BUTTONS -->
+    <div class="btn-row">
+     <button class="btn btn-primary" onclick="handleLogin()">
+        <span class="btn-icon">
+          <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M3 5a2 2 0 012-2h6a2 2 0 012 2v2h-2V5H5v10h6v-2h2v2a2 2 0 01-2 2H5a2 2 0 01-2-2V5zm11.293 3.293l3 3a1 1 0 010 1.414l-3 3-1.414-1.414L13.586 13H8v-2h5.586l-1.707-1.707 1.414-1.414z" fill="white"/>
+          </svg>
+        </span>
+        Log in
+      </button>
+     <button class="btn btn-secondary" onclick="handleRegister()">
+        <span class="btn-icon">
+          <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 0114 0H3zm14-9v2h2v2h-2v2h-2v-2h-2v-2h2V9h2z" fill="#6D28D9"/>
+          </svg>
+        </span>
+        Register
+      </button>
+    </div>
+
+  </section>
+</div>
+
+
+<script>
+  const colors = ['#A78BFA','#EC4899','#6D28D9','#C4B5FD','#F472B6'];
+  const bg = document.querySelector('.bg-canvas');
+
+  /* Particles */
+  function spawnParticle() {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    const size=4+Math.random()*8, dur=10+Math.random()*16, delay=Math.random()*6;
+    p.style.cssText=`width:${size}px;height:${size}px;left:${Math.random()*100}%;bottom:-20px;background:${colors[Math.floor(Math.random()*colors.length)]};opacity:0.45;animation-duration:${dur}s;animation-delay:${delay}s;`;
+    bg.appendChild(p);
+    setTimeout(()=>p.remove(),(dur+delay)*1000);
+  }
+  for(let i=0;i<18;i++) spawnParticle();
+  setInterval(spawnParticle,1400);
+
+  /* Sparkles */
+  [{top:'10%',left:'7%',size:10,delay:'0s',dur:'3.5s'},
+   {top:'20%',right:'11%',size:8,delay:'1.2s',dur:'4s'},
+   {top:'55%',left:'4%',size:12,delay:'0.5s',dur:'5s'},
+   {top:'72%',right:'6%',size:9,delay:'2s',dur:'3.8s'},
+   {top:'40%',right:'17%',size:7,delay:'1.8s',dur:'4.5s'},
+   {top:'82%',left:'13%',size:11,delay:'0.8s',dur:'4.2s'}
+  ].forEach(s=>{
+    const el=document.createElement('div');
+    el.className='sparkle';
+    el.style.cssText=`top:${s.top};${s.left?'left:'+s.left:'right:'+s.right};width:${s.size}px;height:${s.size}px;animation-duration:${s.dur};animation-delay:${s.delay};`;
+    document.body.appendChild(el);
+  });
+
+  /* Mouse parallax on orbs */
+  document.addEventListener('mousemove',e=>{
+    const cx=window.innerWidth/2,cy=window.innerHeight/2;
+    const dx=(e.clientX-cx)/cx,dy=(e.clientY-cy)/cy;
+    document.querySelectorAll('.orb').forEach((orb,i)=>{
+      const f=(i+1)*12;
+      orb.style.transform=`translate(${dx*f}px,${dy*f}px)`;
+    });
+  });
+
+  /* Ripple on buttons */
+  const rs=document.createElement('style');
+  rs.textContent='@keyframes ripple{to{transform:scale(1);opacity:0}}';
+  document.head.appendChild(rs);
+  document.querySelectorAll('.btn').forEach(btn=>{
+    btn.addEventListener('click',function(e){
+      const rect=this.getBoundingClientRect(),size=Math.max(rect.width,rect.height)*2;
+      const r=document.createElement('span');
+      r.style.cssText=`position:absolute;border-radius:50%;width:${size}px;height:${size}px;left:${e.clientX-rect.left-size/2}px;top:${e.clientY-rect.top-size/2}px;background:rgba(255,255,255,0.28);transform:scale(0);animation:ripple 0.55s ease-out forwards;pointer-events:none;`;
+      this.appendChild(r);
+      setTimeout(()=>r.remove(),600);
+    });
+  });
+
+  /* Logo click burst */
+  document.getElementById('logoWrap').addEventListener('click',()=>{
+    for(let i=0;i<10;i++){
+      const b=document.createElement('div');
+      const angle=(i/10)*360;
+      b.style.cssText=`position:fixed;width:9px;height:9px;border-radius:50%;background:${colors[i%colors.length]};left:50%;top:40%;pointer-events:none;transition:transform 0.7s cubic-bezier(.17,.67,.83,.67),opacity 0.7s;z-index:999;`;
+      document.body.appendChild(b);
+      requestAnimationFrame(()=>{
+        const dist=90+Math.random()*50,rad=angle*Math.PI/180;
+        b.style.transform=`translate(${Math.cos(rad)*dist}px,${Math.sin(rad)*dist}px) scale(0)`;
+        b.style.opacity='0';
+      });
+      setTimeout(()=>b.remove(),750);
+    }
+  });
+
+  /* Toasts */
+  function showToast(msg,color){
+    const t=document.createElement('div');
+    t.textContent=msg;
+    t.style.cssText=`position:fixed;bottom:32px;left:50%;transform:translateX(-50%) translateY(20px);background:${color};color:white;padding:13px 26px;border-radius:50px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;box-shadow:0 8px 32px rgba(0,0,0,0.18);opacity:0;transition:all 0.35s cubic-bezier(.34,1.56,.64,1);z-index:9999;white-space:nowrap;`;
+    document.body.appendChild(t);
+    requestAnimationFrame(()=>{t.style.opacity='1';t.style.transform='translateX(-50%) translateY(0)';});
+    setTimeout(()=>{t.style.opacity='0';t.style.transform='translateX(-50%) translateY(10px)';setTimeout(()=>t.remove(),400);},2400);
+  }
+  function handleLogin(){
+    showToast('🔐 Redirecting to login…','#6D28D9');
+    setTimeout(()=>{ window.location.href='login.html'; },800);
+  }
+  function handleRegister(){
+    showToast('✨ Let\'s get you started!','#EC4899');
+    setTimeout(()=>{ window.location.href='registration.html'; },800);
+  }
+</script>
+<script src="edunova-core.js"></script>
+</body>
+</html>

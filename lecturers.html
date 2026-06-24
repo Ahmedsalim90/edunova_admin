@@ -1,0 +1,1480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>EduNova — Lecturers</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Playfair+Display:wght@700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css"/>
+<style id="skelStyle">
+.skel{background:linear-gradient(90deg,#EDE9FE 25%,#F5F3FF 50%,#EDE9FE 75%);background-size:200% 100%;animation:shimmer 1.5s infinite;border-radius:6px}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+</style>
+<style>
+/* ══════════════════════════════════════
+   RESET & TOKENS
+══════════════════════════════════════ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --pu:#6D28D9;--pu-soft:#A78BFA;--pu-deep:#4C1D95;--pu-pale:#F5F3FF;--pu-mid:#EDE9FE;
+  --pk:#EC4899;--pk-soft:#F9A8D4;--pk-pale:#FDF2F8;
+  --bg:#F4F2FF;--card:#fff;--text:#1E1B4B;--muted:#6B7280;--border:#E5E0F5;
+  --success:#10B981;--warn:#F59E0B;--danger:#EF4444;
+  --sidebar-w:224px;--topbar-h:64px;
+}
+html,body{width:100%;height:100%;font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);overflow:hidden}
+.shell{display:flex;height:100vh;width:100%}
+
+/* ══════════════════════════════════════
+   SIDEBAR
+══════════════════════════════════════ */
+.sidebar{width:var(--sidebar-w);background:linear-gradient(175deg,#2D1B69 0%,#4C1D95 45%,#6D28D9 100%);display:flex;flex-direction:column;flex-shrink:0;position:relative;z-index:10;transition:width .3s;overflow:hidden}
+.sidebar.collapsed{width:60px}
+.sidebar-top{padding:18px 16px 12px;border-bottom:1px solid rgba(255,255,255,.08);flex-shrink:0}
+.logo-row{display:flex;align-items:center;gap:10px}
+.logo-icon{width:36px;height:36px;background:rgba(255,255,255,.10);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;overflow:visible}
+.logo-text{white-space:nowrap;overflow:hidden;transition:opacity .3s,max-width .3s;max-width:140px}
+.sidebar.collapsed .logo-text{opacity:0;max-width:0;pointer-events:none}
+.nav-section{padding:8px 10px;flex:1;overflow-y:auto;overflow-x:hidden}
+.nav-label{font-size:10px;font-weight:600;color:rgba(255,255,255,.35);letter-spacing:1.2px;text-transform:uppercase;padding:12px 8px 4px;white-space:nowrap;overflow:hidden;transition:opacity .2s}
+.sidebar.collapsed .nav-label{opacity:0}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;cursor:pointer;color:rgba(255,255,255,.65);font-size:13.5px;font-weight:500;transition:all .18s;white-space:nowrap;position:relative;user-select:none}
+.nav-item:hover{background:rgba(255,255,255,.1);color:#fff}
+.nav-item.active{background:rgba(255,255,255,.15);color:#fff}
+.nav-item.active::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);width:3px;height:22px;background:var(--pk-soft);border-radius:0 3px 3px 0}
+.nav-item i{font-size:18px;flex-shrink:0}
+.nav-item .nbadge{margin-left:auto;background:var(--pk);color:#fff;font-size:10px;font-weight:700;padding:1px 6px;border-radius:20px;flex-shrink:0}
+.sidebar.collapsed .nav-item span,.sidebar.collapsed .nbadge{opacity:0;width:0;overflow:hidden}
+/* Announcements mini panel */
+.ann-panel{margin:6px 10px 6px;border-radius:10px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);overflow:hidden;flex-shrink:0}
+.ann-head{display:flex;align-items:center;padding:8px 10px;gap:6px}
+.ann-head-label{font-size:11px;font-weight:600;color:rgba(255,255,255,.8);text-transform:uppercase;letter-spacing:.8px;flex:1;display:flex;align-items:center;gap:5px;white-space:nowrap}
+.ann-count-badge{background:var(--pk);color:#fff;font-size:10px;font-weight:700;padding:1px 5px;border-radius:10px;flex-shrink:0}
+.ann-body{display:flex;flex-direction:column}
+.ann-item-sb{padding:7px 10px;border-top:1px solid rgba(255,255,255,.07);cursor:pointer;transition:background .15s}
+.ann-item-sb:hover{background:rgba(255,255,255,.08)}
+.ann-item-sb p{font-size:11.5px;color:rgba(255,255,255,.85);line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:4px}
+.ann-dot{width:5px;height:5px;border-radius:50%;background:var(--pk-soft);display:inline-block;flex-shrink:0}
+.ann-item-sb span{font-size:10px;color:rgba(255,255,255,.4);margin-top:2px;display:block;padding-left:9px}
+.sidebar.collapsed .ann-panel{display:none}
+.sidebar-footer{padding:12px 10px;border-top:1px solid rgba(255,255,255,.08);flex-shrink:0}
+.admin-pill{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.08)}
+.admin-avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--pk),var(--pu-soft));display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;flex-shrink:0}
+.admin-info{overflow:hidden;flex:1;min-width:0}
+.admin-info p{font-size:12.5px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.admin-info span{font-size:11px;color:rgba(255,255,255,.5)}
+.sidebar.collapsed .admin-info{display:none}
+.toggle-btn{position:absolute;right:-13px;top:74px;width:26px;height:26px;background:var(--pu);border:2px solid var(--bg);border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#fff;font-size:14px;z-index:20;box-shadow:0 2px 8px rgba(109,40,217,.3)}
+.mobile-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9;backdrop-filter:blur(2px)}
+.sidebar.mobile-open{transform:translateX(0)!important}
+
+/* ══════════════════════════════════════
+   MAIN / TOPBAR
+══════════════════════════════════════ */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+.topbar{height:var(--topbar-h);background:var(--card);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 24px;gap:14px;flex-shrink:0}
+.hamburger{width:36px;height:36px;border-radius:9px;display:none;align-items:center;justify-content:center;cursor:pointer;color:var(--muted);border:1px solid var(--border);font-size:18px}
+.topbar-title{font-size:17px;font-weight:700;color:var(--text);flex:1}
+.topbar-title span{color:var(--pu)}
+.search-box{display:flex;align-items:center;gap:8px;background:var(--pu-pale);border:1px solid var(--pu-mid);border-radius:10px;padding:7px 12px;width:230px;flex-shrink:0}
+.search-box input{border:none;background:transparent;outline:none;font-size:13px;font-family:'DM Sans',sans-serif;color:var(--text);width:100%}
+.search-box input::placeholder{color:var(--muted)}
+.search-box i{font-size:16px;color:var(--pu-soft)}
+.icon-btn{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--muted);border:1px solid var(--border);background:var(--card);transition:all .18s;position:relative;flex-shrink:0}
+.icon-btn:hover{background:var(--pu-pale);border-color:var(--pu-soft);color:var(--pu)}
+.icon-btn .dot{position:absolute;top:7px;right:7px;width:7px;height:7px;background:var(--pk);border-radius:50%;border:1.5px solid var(--card)}
+.content{flex:1;overflow-y:auto;padding:20px 24px;display:flex;flex-direction:column;gap:16px}
+
+/* ══════════════════════════════════════
+   PAGE HEADER & BUTTONS
+══════════════════════════════════════ */
+.page-header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.page-header-left h1{font-size:22px;font-weight:700}
+.page-header-left p{font-size:13px;color:var(--muted);margin-top:2px}
+.btn{display:inline-flex;align-items:center;gap:7px;padding:9px 18px;border-radius:10px;font-size:13.5px;font-weight:600;cursor:pointer;border:none;transition:all .18s;font-family:'DM Sans',sans-serif;white-space:nowrap}
+.btn-primary{background:linear-gradient(135deg,var(--pu),var(--pk));color:#fff;box-shadow:0 4px 14px rgba(109,40,217,.25)}
+.btn-primary:hover{box-shadow:0 6px 20px rgba(109,40,217,.38);transform:translateY(-1px)}
+.btn-outline{background:var(--card);color:var(--pu);border:1px solid var(--pu-mid)}
+.btn-outline:hover{background:var(--pu-pale)}
+.btn-sm{padding:6px 13px;font-size:12.5px;border-radius:8px}
+.view-switcher{display:flex;gap:4px;background:var(--pu-pale);padding:4px;border-radius:10px;border:1px solid var(--pu-mid)}
+.view-btn{width:32px;height:32px;border-radius:7px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--muted);transition:all .18s;font-size:15px}
+.view-btn.active{background:var(--pu);color:#fff;box-shadow:0 2px 8px rgba(109,40,217,.28)}
+
+/* ══════════════════════════════════════
+   STAT STRIP
+══════════════════════════════════════ */
+.stat-strip{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.strip-card{background:var(--card);border-radius:14px;border:1px solid var(--border);padding:14px 18px;display:flex;align-items:center;gap:13px;transition:transform .18s,box-shadow .18s;position:relative;overflow:hidden}
+.strip-card:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(109,40,217,.1)}
+.strip-icon{width:40px;height:40px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.strip-body .val{font-size:22px;font-weight:700;line-height:1.1}
+.strip-body .lbl{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin-top:2px}
+.strip-bg-dec{position:absolute;right:-8px;bottom:-8px;font-size:52px;opacity:.05;color:var(--pu);pointer-events:none}
+
+/* ══════════════════════════════════════
+   FILTER BAR
+══════════════════════════════════════ */
+.filter-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.filter-tab{padding:7px 16px;border-radius:20px;font-size:13px;font-weight:600;cursor:pointer;border:1.5px solid var(--border);background:var(--card);color:var(--muted);transition:all .18s;white-space:nowrap}
+.filter-tab:hover{border-color:var(--pu-soft);color:var(--pu)}
+.filter-tab.active{background:var(--pu);color:#fff;border-color:var(--pu);box-shadow:0 3px 10px rgba(109,40,217,.22)}
+.filter-spacer{flex:1}
+.filter-select{padding:7px 12px;border-radius:10px;border:1.5px solid var(--border);background:var(--card);font-size:13px;font-family:'DM Sans',sans-serif;color:var(--text);outline:none;cursor:pointer;transition:border-color .18s}
+.filter-select:focus{border-color:var(--pu-soft)}
+
+/* ══════════════════════════════════════
+   LECTURER CARDS – GRID VIEW
+══════════════════════════════════════ */
+.lecturer-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(272px,1fr));gap:16px}
+
+.lec-card{background:var(--card);border-radius:18px;border:1px solid var(--border);overflow:hidden;cursor:pointer;transition:transform .2s,box-shadow .2s;position:relative}
+.lec-card:hover{transform:translateY(-3px);box-shadow:0 10px 30px rgba(109,40,217,.14)}
+
+.lec-banner{height:72px;width:100%;position:relative;overflow:hidden}
+.lec-banner-overlay{position:absolute;inset:0;opacity:.18}
+
+.lec-avatar-wrap{padding:0 20px;position:relative;margin-top:-26px;display:flex;align-items:flex-end;justify-content:space-between}
+.lec-avatar{width:52px;height:52px;border-radius:50%;border:3px solid var(--card);display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.18);flex-shrink:0;position:relative;z-index:1}
+.lec-status-dot{width:11px;height:11px;border-radius:50%;border:2px solid var(--card);position:absolute;bottom:3px;right:2px}
+.lec-status-dot.active{background:var(--success)}
+.lec-status-dot.inactive{background:var(--muted)}
+.lec-status-dot.on-leave{background:var(--warn)}
+
+.lec-card-meta{padding:10px 20px 0;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.lec-card-name{font-size:15px;font-weight:700;color:var(--text)}
+.lec-card-dept{font-size:12px;color:var(--muted);margin-top:2px}
+.lec-status-badge{font-size:10.5px;font-weight:600;padding:3px 9px;border-radius:20px}
+.lec-status-badge.active{background:#ECFDF5;color:#065F46}
+.lec-status-badge.inactive{background:#F3F4F6;color:#6B7280}
+.lec-status-badge.on-leave{background:#FEF3C7;color:#92400E}
+
+.lec-card-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:12px 20px}
+.lc-stat{background:var(--pu-pale);border:1px solid var(--pu-mid);border-radius:10px;padding:8px 10px;text-align:center}
+.lc-stat .sv{font-size:16px;font-weight:700;color:var(--text)}
+.lc-stat .sl{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.3px;margin-top:1px}
+
+.lec-card-courses{padding:0 20px 12px}
+.lcc-label{font-size:10.5px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+.lcc-chips{display:flex;flex-wrap:wrap;gap:5px}
+.lcc-chip{font-size:11px;font-weight:500;padding:3px 9px;border-radius:8px;background:var(--pu-mid);color:var(--pu-deep)}
+.lcc-chip.more{background:var(--pk-pale);color:var(--pk)}
+
+.lec-card-rating{padding:10px 20px 14px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:10px}
+.rating-stars{display:flex;gap:2px}
+.rating-stars i{font-size:13px}
+.rating-val{font-size:13px;font-weight:700;color:var(--text);margin-left:4px}
+.rating-count{font-size:11px;color:var(--muted)}
+.lec-card-btn{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:var(--pu);padding:5px 12px;border-radius:8px;border:1px solid var(--pu-mid);background:var(--pu-pale);transition:all .15s;cursor:pointer}
+.lec-card-btn:hover{background:var(--pu);color:#fff;border-color:var(--pu)}
+
+/* ══════════════════════════════════════
+   LECTURER LIST VIEW
+══════════════════════════════════════ */
+.list-wrap{background:var(--card);border-radius:16px;border:1px solid var(--border);overflow:hidden}
+.list-header{display:grid;grid-template-columns:2.5fr 1.5fr 1fr 1fr 1fr 100px;gap:12px;padding:10px 20px;background:var(--pu-pale);border-bottom:1px solid var(--border)}
+.list-header span{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.list-row{display:grid;grid-template-columns:2.5fr 1.5fr 1fr 1fr 1fr 100px;gap:12px;padding:13px 20px;border-top:1px solid var(--border);align-items:center;transition:background .15s;cursor:pointer}
+.list-row:hover{background:var(--pu-pale)}
+.list-row:first-child{border-top:none}
+.lr-name-cell{display:flex;align-items:center;gap:10px}
+.lr-ava{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff;flex-shrink:0}
+.lr-name{font-size:13.5px;font-weight:600;color:var(--text)}
+.lr-id{font-size:11px;color:var(--muted)}
+.lr-cell{font-size:13px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lr-cell.muted{color:var(--muted)}
+.lr-prog-wrap{display:flex;align-items:center;gap:8px}
+.lr-prog-bar{flex:1;height:5px;background:var(--pu-mid);border-radius:99px;overflow:hidden}
+.lr-prog-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--pu),var(--pk))}
+.lr-prog-pct{font-size:11.5px;font-weight:700;color:var(--pu);white-space:nowrap}
+
+/* ══════════════════════════════════════
+   MODAL OVERLAY
+══════════════════════════════════════ */
+.modal-overlay{position:fixed;inset:0;background:rgba(15,14,26,.58);backdrop-filter:blur(7px);z-index:200;display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .25s}
+.modal-overlay.open{opacity:1;pointer-events:all}
+.lec-modal{background:var(--card);border-radius:22px;width:100%;max-width:760px;max-height:90vh;overflow-y:auto;box-shadow:0 28px 90px rgba(0,0,0,.24);transform:translateY(22px) scale(.97);transition:transform .3s cubic-bezier(.34,1.2,.64,1),opacity .3s;opacity:0}
+.modal-overlay.open .lec-modal{transform:translateY(0) scale(1);opacity:1}
+
+/* Modal hero */
+.lm-hero{position:relative;overflow:hidden;border-radius:22px 22px 0 0}
+.lm-banner{height:110px;width:100%}
+.lm-banner-overlay{position:absolute;inset:0;background:linear-gradient(180deg,transparent 30%,rgba(15,14,26,.5))}
+.lm-close{position:absolute;top:14px;right:14px;width:32px;height:32px;border-radius:8px;background:rgba(255,255,255,.15);backdrop-filter:blur(4px);border:1px solid rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;cursor:pointer;color:#fff;font-size:16px;transition:background .15s}
+.lm-close:hover{background:rgba(255,255,255,.3)}
+.lm-profile-row{display:flex;align-items:flex-end;gap:16px;padding:0 26px;position:relative;margin-top:-36px;z-index:2;flex-wrap:wrap}
+.lm-avatar{width:80px;height:80px;border-radius:50%;border:4px solid var(--card);display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700;color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.22);flex-shrink:0;position:relative}
+.lm-avatar .lm-sdot{width:13px;height:13px;border-radius:50%;border:2px solid var(--card);position:absolute;bottom:4px;right:4px}
+.lm-name-block{flex:1;padding-bottom:6px;min-width:0}
+.lm-name{font-size:21px;font-weight:700;color:var(--text);line-height:1.2;margin-top:36px}
+.lm-sub{font-size:13px;color:var(--muted);margin-top:2px}
+.lm-badges{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.lm-badge{font-size:11px;font-weight:600;padding:3px 10px;border-radius:20px;border:1px solid}
+
+/* modal tabs */
+.modal-tabs{display:flex;gap:0;padding:0 26px;border-bottom:1px solid var(--border);margin-top:16px;overflow-x:auto}
+.modal-tab{padding:10px 18px;font-size:13.5px;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:2.5px solid transparent;transition:all .18s;white-space:nowrap;flex-shrink:0}
+.modal-tab:hover{color:var(--pu)}
+.modal-tab.active{color:var(--pu);border-bottom-color:var(--pu)}
+
+/* modal sections */
+.modal-section{padding:20px 26px;border-bottom:1px solid var(--border);display:none}
+.modal-section.visible{display:block}
+.modal-section:last-child{border-bottom:none}
+.ms-title{font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;margin-bottom:14px;display:flex;align-items:center;gap:6px}
+.ms-title i{font-size:14px;color:var(--pu-soft)}
+
+/* info grid */
+.info-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.info-item{background:var(--pu-pale);border:1px solid var(--pu-mid);border-radius:10px;padding:10px 13px}
+.info-item .ik{font-size:10.5px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.3px}
+.info-item .iv{font-size:13.5px;font-weight:600;color:var(--text);margin-top:3px}
+
+/* course progress rows */
+.course-prog-list{display:flex;flex-direction:column;gap:10px}
+.cp-row{background:var(--pu-pale);border:1px solid var(--pu-mid);border-radius:12px;padding:14px 16px}
+.cp-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.cp-name{font-size:13.5px;font-weight:600;color:var(--text)}
+.cp-meta{font-size:11.5px;color:var(--muted)}
+.cp-pct{font-size:14px;font-weight:700;color:var(--pu)}
+.cp-bar{height:8px;background:var(--pu-mid);border-radius:99px;overflow:hidden;margin-bottom:8px}
+.cp-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--pu),var(--pk));transition:width 1s cubic-bezier(.34,1.2,.64,1)}
+.cp-bottom{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.cp-stat{font-size:11.5px;color:var(--muted);display:flex;align-items:center;gap:4px}
+.cp-stat i{font-size:13px;color:var(--pu-soft)}
+.cp-pill{font-size:10.5px;font-weight:600;padding:2px 9px;border-radius:20px;margin-left:auto}
+.cp-pill.active{background:#ECFDF5;color:#065F46}
+.cp-pill.completed{background:#EDE9FE;color:#4C1D95}
+.cp-pill.upcoming{background:#EFF6FF;color:#1E40AF}
+
+/* performance section */
+.perf-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+.perf-card{background:var(--pu-pale);border:1px solid var(--pu-mid);border-radius:12px;padding:12px;text-align:center}
+.perf-card .pv{font-size:22px;font-weight:700;color:var(--text)}
+.perf-card .pl{font-size:10px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.3px;margin-top:2px}
+.perf-card.highlight .pv{color:var(--pu)}
+
+/* rating section */
+.rating-display{display:flex;align-items:center;gap:16px;background:var(--pu-pale);border:1px solid var(--pu-mid);border-radius:14px;padding:16px 20px;margin-bottom:16px}
+.rating-big{font-size:44px;font-weight:700;color:var(--text);line-height:1}
+.rating-right{flex:1}
+.rating-stars-big{display:flex;gap:3px;margin-bottom:6px}
+.rating-stars-big i{font-size:20px}
+.rating-breakdown{display:flex;flex-direction:column;gap:5px}
+.rb-row{display:flex;align-items:center;gap:8px;font-size:11.5px}
+.rb-label{width:32px;color:var(--muted);text-align:right;flex-shrink:0}
+.rb-bar{flex:1;height:5px;background:var(--border);border-radius:99px;overflow:hidden}
+.rb-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--pu),var(--pk))}
+.rb-count{width:24px;text-align:left;color:var(--muted)}
+
+/* admin review form */
+.review-form{background:var(--pu-pale);border:1px solid var(--pu-mid);border-radius:14px;padding:16px 18px}
+.rf-label{font-size:12px;font-weight:600;color:var(--text);margin-bottom:8px}
+.rf-stars{display:flex;gap:6px;margin-bottom:12px}
+.rf-star{font-size:26px;cursor:pointer;color:var(--border);transition:color .14s,transform .14s}
+.rf-star:hover,.rf-star.selected{color:#F59E0B;transform:scale(1.15)}
+.rf-textarea{width:100%;border:1.5px solid var(--border);border-radius:10px;padding:10px 13px;font-size:13px;font-family:'DM Sans',sans-serif;color:var(--text);background:var(--card);outline:none;resize:vertical;min-height:80px;transition:border-color .18s;margin-bottom:12px}
+.rf-textarea:focus{border-color:var(--pu-soft)}
+.rf-textarea::placeholder{color:var(--muted)}
+.rf-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.rf-tags{display:flex;flex-wrap:wrap;gap:6px}
+.rf-tag{padding:4px 10px;border-radius:8px;font-size:11.5px;font-weight:500;border:1.5px solid var(--border);background:var(--card);color:var(--muted);cursor:pointer;transition:all .14s}
+.rf-tag:hover,.rf-tag.active{background:var(--pu);color:#fff;border-color:var(--pu)}
+
+/* admin reviews list */
+.reviews-list{display:flex;flex-direction:column;gap:10px}
+.review-item{background:var(--pu-pale);border:1px solid var(--pu-mid);border-radius:12px;padding:14px 16px}
+.ri-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.ri-author{display:flex;align-items:center;gap:8px}
+.ri-ava{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--pk),var(--pu-soft));display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;flex-shrink:0}
+.ri-name{font-size:13px;font-weight:600;color:var(--text)}
+.ri-date{font-size:11px;color:var(--muted)}
+.ri-stars{display:flex;gap:2px}
+.ri-stars i{font-size:12px}
+.ri-text{font-size:13px;color:var(--muted);line-height:1.5}
+.ri-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.ri-chip{font-size:10.5px;font-weight:600;padding:2px 8px;border-radius:6px;background:var(--pu-mid);color:var(--pu-deep)}
+
+/* ══════════════════════════════════════
+   SKELETON
+══════════════════════════════════════ */
+.skel-banner{height:72px;border-radius:18px 18px 0 0}
+.skel-ava{width:52px;height:52px;border-radius:50%;margin:-26px 0 0 20px;border:3px solid var(--card);position:relative;z-index:1}
+
+/* ══════════════════════════════════════
+   EMPTY STATE
+══════════════════════════════════════ */
+.empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 20px;gap:12px;text-align:center}
+.empty-icon{width:64px;height:64px;border-radius:18px;background:var(--pu-pale);border:1px solid var(--pu-mid);display:flex;align-items:center;justify-content:center;font-size:28px;color:var(--pu-soft)}
+.empty-state h3{font-size:16px;font-weight:700}
+.empty-state p{font-size:13px;color:var(--muted);max-width:320px}
+
+/* ══════════════════════════════════════
+   TOAST
+══════════════════════════════════════ */
+.toast-wrap{position:fixed;bottom:24px;right:24px;z-index:999;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast{background:var(--text);color:#fff;padding:11px 16px;border-radius:12px;font-size:13px;font-weight:600;display:flex;align-items:center;gap:8px;box-shadow:0 6px 20px rgba(0,0,0,.2);transform:translateX(110%);transition:transform .3s cubic-bezier(.34,1.56,.64,1);pointer-events:all;max-width:300px}
+.toast.show{transform:translateX(0)}
+.toast.success{background:var(--success)}
+.toast.warn{background:var(--warn)}
+.toast.danger{background:var(--danger)}
+.toast i{font-size:16px;flex-shrink:0}
+
+/* ══════════════════════════════════════
+   THEME SWITCHER
+══════════════════════════════════════ */
+.theme-switcher{display:flex;align-items:center;gap:5px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:5px 8px;flex-shrink:0}
+.theme-swatch{width:19px;height:19px;border-radius:50%;cursor:pointer;transition:transform .18s;border:2px solid transparent;flex-shrink:0}
+.theme-swatch:hover{transform:scale(1.2)}
+.theme-swatch.active{border-color:#fff;box-shadow:0 0 0 2px var(--pu);transform:scale(1.15)}
+
+/* ══════════════════════════════════════
+   ANIMATIONS
+══════════════════════════════════════ */
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.fade-in{animation:fadeUp .35s ease both}
+
+/* ══════════════════════════════════════
+   RESPONSIVE
+══════════════════════════════════════ */
+@media(max-width:1100px){
+  .stat-strip{grid-template-columns:repeat(3,1fr)}
+  .list-header,.list-row{grid-template-columns:2.5fr 1.5fr 1fr 1fr 100px}
+  .list-header span:nth-child(4),.list-row .lr-cell:nth-child(4){display:none}
+  .perf-grid{grid-template-columns:repeat(2,1fr)}
+  .info-grid{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:900px){
+  .sidebar{position:fixed;top:0;left:0;bottom:0;transform:translateX(-110%);width:var(--sidebar-w)!important;z-index:100;transition:transform .3s}
+  .sidebar.mobile-open{transform:translateX(0)}
+  .hamburger{display:flex!important}
+  .search-box{display:none}
+  .content{padding:14px}
+  .page-header{flex-direction:column;align-items:flex-start;gap:10px}
+  .stat-strip{grid-template-columns:repeat(2,1fr)}
+  .lecturer-grid{grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+  .list-header,.list-row{grid-template-columns:2fr 1fr 90px}
+  .list-header span:not(:first-child):not(:last-child),.list-row>*:not(:first-child):not(:last-child){display:none}
+  .lm-profile-row{flex-direction:column;align-items:flex-start;gap:4px}
+  .lm-name{margin-top:12px}
+  .info-grid{grid-template-columns:repeat(2,1fr)}
+  .perf-grid{grid-template-columns:repeat(2,1fr)}
+  .modal-tabs{gap:0;padding:0 16px}
+  .modal-section{padding:16px 18px}
+  .lm-profile-row{padding:0 18px}
+  .theme-switcher{display:none}
+}
+@media(max-width:600px){
+  .stat-strip{grid-template-columns:1fr 1fr}
+  .lecturer-grid{grid-template-columns:1fr}
+  .info-grid{grid-template-columns:1fr 1fr}
+  .perf-grid{grid-template-columns:1fr 1fr}
+  .rating-display{flex-direction:column;align-items:flex-start}
+}
+</style>
+<script>
+/* edunova_settings_sync — apply saved theme before paint to avoid flash */
+(function(){
+  try{
+    var raw=localStorage.getItem('edunova_settings');
+    if(!raw) return;
+    var s=JSON.parse(raw);
+    var themes={
+      purple:{"--pu":"#6D28D9","--pu-soft":"#A78BFA","--pu-deep":"#4C1D95","--pu-pale":"#F5F3FF","--pu-mid":"#EDE9FE","--pk":"#EC4899","--pk-soft":"#F9A8D4","--pk-pale":"#FDF2F8","--bg":"#F4F2FF","--card":"#ffffff","--text":"#1E1B4B","--muted":"#6B7280","--border":"#E5E0F5"},
+      teal:{"--pu":"#0F766E","--pu-soft":"#5EEAD4","--pu-deep":"#134E4A","--pu-pale":"#F0FDFA","--pu-mid":"#CCFBF1","--pk":"#06B6D4","--pk-soft":"#A5F3FC","--pk-pale":"#ECFEFF","--bg":"#F0FDFC","--card":"#ffffff","--text":"#134E4A","--muted":"#6B7280","--border":"#CCFBF1"},
+      amber:{"--pu":"#B45309","--pu-soft":"#FCD34D","--pu-deep":"#78350F","--pu-pale":"#FFFBEB","--pu-mid":"#FEF3C7","--pk":"#F59E0B","--pk-soft":"#FDE68A","--pk-pale":"#FFFBEB","--bg":"#FFFDF5","--card":"#ffffff","--text":"#451A03","--muted":"#6B7280","--border":"#FDE68A"},
+      blue:{"--pu":"#1D4ED8","--pu-soft":"#93C5FD","--pu-deep":"#1E3A8A","--pu-pale":"#EFF6FF","--pu-mid":"#DBEAFE","--pk":"#6366F1","--pk-soft":"#C7D2FE","--pk-pale":"#EEF2FF","--bg":"#F0F4FF","--card":"#ffffff","--text":"#1E3A8A","--muted":"#6B7280","--border":"#DBEAFE"},
+      green:{"--pu":"#166534","--pu-soft":"#86EFAC","--pu-deep":"#14532D","--pu-pale":"#F0FDF4","--pu-mid":"#DCFCE7","--pk":"#22C55E","--pk-soft":"#BBF7D0","--pk-pale":"#F0FDF4","--bg":"#F0FDF5","--card":"#ffffff","--text":"#14532D","--muted":"#6B7280","--border":"#DCFCE7"},
+      dark:{"--pu":"#A78BFA","--pu-soft":"#C4B5FD","--pu-deep":"#7C3AED","--pu-pale":"#1E1B2E","--pu-mid":"#2D2A45","--pk":"#F472B6","--pk-soft":"#FBCFE8","--pk-pale":"#2D1F2E","--bg":"#0F0E1A","--card":"#1A1827","--text":"#E9E6FF","--muted":"#9CA3AF","--border":"#2D2A45"}
+    };
+    var t=themes[s.theme||'purple']; if(!t) return;
+    Object.entries(t).forEach(function(e){ document.documentElement.style.setProperty(e[0],e[1]); });
+    // Apply sidebar gradient via CSS variable
+    var sbGrads={purple:'linear-gradient(175deg,#2D1B69 0%,#4C1D95 45%,#6D28D9 100%)',teal:'linear-gradient(175deg,#042F2E 0%,#0F766E 45%,#0D9488 100%)',amber:'linear-gradient(175deg,#451A03 0%,#92400E 45%,#B45309 100%)',blue:'linear-gradient(175deg,#0F172A 0%,#1E3A8A 45%,#1D4ED8 100%)',green:'linear-gradient(175deg,#052E16 0%,#14532D 45%,#166534 100%)',dark:'linear-gradient(175deg,#0A0914 0%,#130F28 45%,#1E1840 100%)'};
+    document.documentElement.style.setProperty('--saved-sidebar', sbGrads[s.theme||'purple']||sbGrads.purple);
+  }catch(ex){}
+})();
+</script>
+</head>
+<body>
+<div class="shell">
+
+  <!-- ═══════════ SIDEBAR ═══════════ -->
+  <div class="sidebar" id="sidebar">
+    <div class="toggle-btn" onclick="toggleSidebar()" title="Toggle sidebar">
+      <i class="ti ti-chevron-left" id="toggleIcon"></i>
+    </div>
+
+    <div class="sidebar-top">
+      <div class="logo-row">
+        <!-- Icon mark -->
+        <div class="logo-icon">
+          <svg viewBox="278 33 124 124" width="36" height="36" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="340" cy="95" r="62" fill="none" stroke="#A78BFA" stroke-width="1.5" stroke-dasharray="4 5" opacity="0.5"/>
+            <circle cx="388" cy="50" r="7" fill="#EC4899"/>
+            <circle cx="292" cy="140" r="4.5" fill="#A78BFA" opacity="0.7"/>
+            <circle cx="296" cy="52" r="3" fill="#C4B5FD" opacity="0.8"/>
+            <circle cx="340" cy="95" r="46" fill="#fff" opacity="0.15"/>
+            <path d="M318 88 Q329 84 340 86 L340 108 Q329 106 318 110 Z" fill="#ffffff" opacity="0.95"/>
+            <path d="M340 86 Q351 84 362 88 L362 110 Q351 106 340 108 Z" fill="#ffffff" opacity="0.75"/>
+            <line x1="340" y1="86" x2="340" y2="110" stroke="#A78BFA" stroke-width="1.5"/>
+            <path d="M316 110 Q328 107 340 109 Q352 107 364 110 L364 114 Q352 111 340 113 Q328 111 316 114 Z" fill="#C4B5FD"/>
+            <line x1="322" y1="93" x2="337" y2="92" stroke="#6D28D9" stroke-width="0.9" opacity="0.45"/>
+            <line x1="322" y1="98" x2="337" y2="97" stroke="#6D28D9" stroke-width="0.9" opacity="0.45"/>
+            <line x1="322" y1="103" x2="337" y2="102" stroke="#6D28D9" stroke-width="0.9" opacity="0.45"/>
+            <line x1="343" y1="92" x2="358" y2="93" stroke="#6D28D9" stroke-width="0.9" opacity="0.3"/>
+            <line x1="343" y1="97" x2="358" y2="98" stroke="#6D28D9" stroke-width="0.9" opacity="0.3"/>
+            <line x1="343" y1="102" x2="358" y2="103" stroke="#6D28D9" stroke-width="0.9" opacity="0.3"/>
+            <polygon points="340,49 333,68 347,68" fill="#ffffff" opacity="0.14"/>
+          </svg>
+        </div>
+        <!-- Wordmark -->
+        <div class="logo-text" style="display:flex;flex-direction:column;line-height:1;overflow:hidden">
+          <svg viewBox="202 140 276 130" width="112" height="52" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0;overflow:visible">
+            <text x="340" y="198" text-anchor="middle" font-family="Georgia,'Times New Roman',serif" font-size="54" font-weight="700">
+              <tspan fill="#A78BFA">Edu</tspan><tspan fill="#F472B6">Nova</tspan>
+            </text>
+            <line x1="210" y1="212" x2="300" y2="212" stroke="#A78BFA" stroke-width="0.8" opacity="0.35"/>
+            <line x1="380" y1="212" x2="468" y2="212" stroke="#F472B6" stroke-width="0.8" opacity="0.35"/>
+            <text x="340" y="232" text-anchor="middle" font-family="'Helvetica Neue',Arial,sans-serif" font-size="11" font-weight="400" fill="rgba(255,255,255,0.45)" letter-spacing="1.8">LEARN BEYOND LIMITS</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-label">Main</div>
+      <div class="nav-item" onclick="location.href='dashboard.html'"><i class="ti ti-layout-dashboard"></i><span>Dashboard</span></div>
+      <div class="nav-item" onclick="location.href='courses.html'"><i class="ti ti-book"></i><span>Courses</span></div>
+      <div class="nav-item" onclick="location.href='students.html'"><i class="ti ti-users"></i><span>Students</span></div>
+      <div class="nav-item active"><i class="ti ti-chalkboard"></i><span>Lecturers</span><span class="nbadge" id="sidebarCount">—</span></div>
+      <div class="nav-label">Analytics</div>
+      <div class="nav-item" onclick="location.href='reports.html'"><i class="ti ti-chart-bar"></i><span>Reports</span></div>
+      <div class="nav-label">Communication</div>
+      <div class="nav-item" onclick="location.href='announcements.html'"><i class="ti ti-speakerphone"></i><span>Announcements</span></div>
+      <div class="nav-item" onclick="location.href='notifications.html'"><i class="ti ti-bell"></i><span>Notifications</span></div>
+      <div class="nav-label">System</div>
+      <div class="nav-item" onclick="location.href='settings.html'"><i class="ti ti-settings"></i><span>Settings</span></div>
+    </div>
+
+    <!-- Announcements mini panel -->
+    <div class="ann-panel">
+      <div class="ann-head">
+        <div class="ann-head-label"><i class="ti ti-speakerphone" style="font-size:13px"></i>Announcements</div>
+        <span class="ann-count-badge">3</span>
+      </div>
+      <div class="ann-body">
+        <div class="ann-item-sb"><p><span class="ann-dot"></span>End of semester review</p><span>2h ago</span></div>
+        <div class="ann-item-sb"><p><span class="ann-dot"></span>New curriculum update</p><span>Yesterday</span></div>
+      </div>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="admin-pill">
+        <div class="admin-avatar">AD</div>
+        <div class="admin-info"><p>Admin User</p><span>Administrator</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="mobile-overlay" id="mobileOverlay" onclick="closeMobileSidebar()"></div>
+
+  <!-- ═══════════ MAIN ═══════════ -->
+  <div class="main">
+
+    <!-- TOPBAR -->
+    <div class="topbar">
+      <div class="hamburger" id="hamburger" onclick="openMobileSidebar()"><i class="ti ti-menu-2"></i></div>
+      <div class="topbar-title" style="display:flex;align-items:center;gap:8px">
+        <svg viewBox="278 33 124 124" width="26" height="26" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0">
+          <circle cx="340" cy="95" r="62" fill="none" stroke="#A78BFA" stroke-width="1.5" stroke-dasharray="4 5" opacity="0.4"/>
+          <circle cx="388" cy="50" r="7" fill="#EC4899"/>
+          <circle cx="292" cy="140" r="4.5" fill="#A78BFA" opacity="0.6"/>
+          <circle cx="340" cy="95" r="46" fill="#6D28D9"/>
+          <path d="M318 88 Q329 84 340 86 L340 108 Q329 106 318 110 Z" fill="#fff" opacity="0.95"/>
+          <path d="M340 86 Q351 84 362 88 L362 110 Q351 106 340 108 Z" fill="#fff" opacity="0.78"/>
+          <line x1="340" y1="86" x2="340" y2="110" stroke="#6D28D9" stroke-width="1.5"/>
+          <path d="M316 110 Q328 107 340 109 Q352 107 364 110 L364 114 Q352 111 340 113 Q328 111 316 114 Z" fill="#C4B5FD"/>
+        </svg>
+        <span style="font-family:'Playfair Display',serif;font-size:17px;font-weight:700;color:var(--text)"><span style="color:#A78BFA">Edu</span><span style="color:#EC4899">Nova</span></span>
+        <span style="color:var(--muted);font-weight:400;font-size:15px;margin-left:4px">/</span>
+        <span style="color:var(--pu);font-weight:700">Lecturers</span>
+      </div>
+      <div class="search-box">
+        <i class="ti ti-search"></i>
+        <input type="text" placeholder="Search lecturers…" id="topSearch" oninput="onSearch(this.value)"/>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
+        <div class="theme-switcher">
+          <div class="theme-swatch active" style="background:linear-gradient(135deg,#6D28D9,#EC4899)" title="Purple" onclick="applyTheme('purple',this)"></div>
+          <div class="theme-swatch" style="background:linear-gradient(135deg,#0F766E,#06B6D4)" title="Teal" onclick="applyTheme('teal',this)"></div>
+          <div class="theme-swatch" style="background:linear-gradient(135deg,#B45309,#F59E0B)" title="Amber" onclick="applyTheme('amber',this)"></div>
+          <div class="theme-swatch" style="background:linear-gradient(135deg,#1D4ED8,#6366F1)" title="Blue" onclick="applyTheme('blue',this)"></div>
+          <div class="theme-swatch" style="background:linear-gradient(135deg,#166534,#22C55E)" title="Green" onclick="applyTheme('green',this)"></div>
+          <div class="theme-swatch" style="background:linear-gradient(135deg,#1A1827,#A78BFA)" title="Dark" onclick="applyTheme('dark',this)"></div>
+        </div>
+        <div class="icon-btn" title="Notifications"><i class="ti ti-bell"></i><span class="dot"></span></div>
+        <div class="icon-btn" title="Refresh" onclick="loadLecturers()"><i class="ti ti-refresh"></i></div>
+      </div>
+    </div>
+
+    <!-- CONTENT -->
+    <div class="content" id="mainContent">
+
+      <!-- PAGE HEADER -->
+      <div class="page-header fade-in">
+        <div class="page-header-left">
+          <h1>Lecturers</h1>
+          <p>Manage and evaluate all teaching staff</p>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <div class="view-switcher">
+            <div class="view-btn active" id="gridViewBtn" onclick="setView('grid')" title="Grid view"><i class="ti ti-layout-grid"></i></div>
+            <div class="view-btn" id="listViewBtn" onclick="setView('list')" title="List view"><i class="ti ti-list"></i></div>
+          </div>
+          <button class="btn btn-outline btn-sm" onclick="exportCSV()"><i class="ti ti-download"></i> Export</button>
+          <button class="btn btn-primary btn-sm" onclick="openAddModal()"><i class="ti ti-user-plus"></i> Add Lecturer</button>
+        </div>
+      </div>
+
+      <!-- STAT STRIP -->
+      <div class="stat-strip fade-in" style="animation-delay:.05s" id="statStrip">
+        <div class="strip-card"><div class="strip-icon" style="background:#EDE9FE;color:#6D28D9"><i class="ti ti-chalkboard"></i></div><div class="strip-body"><div class="val" id="stat-total">—</div><div class="lbl">Total Lecturers</div></div><i class="ti ti-chalkboard strip-bg-dec"></i></div>
+        <div class="strip-card"><div class="strip-icon" style="background:#ECFDF5;color:#065F46"><i class="ti ti-user-check"></i></div><div class="strip-body"><div class="val" id="stat-active">—</div><div class="lbl">Active</div></div><i class="ti ti-user-check strip-bg-dec"></i></div>
+        <div class="strip-card"><div class="strip-icon" style="background:#FDF2F8;color:#EC4899"><i class="ti ti-book"></i></div><div class="strip-body"><div class="val" id="stat-courses">—</div><div class="lbl">Courses Taught</div></div><i class="ti ti-book strip-bg-dec"></i></div>
+        <div class="strip-card"><div class="strip-icon" style="background:#FFFBEB;color:#92400E"><i class="ti ti-star"></i></div><div class="strip-body"><div class="val" id="stat-rating">—</div><div class="lbl">Avg Rating</div></div><i class="ti ti-star strip-bg-dec"></i></div>
+        <div class="strip-card"><div class="strip-icon" style="background:#EFF6FF;color:#1E40AF"><i class="ti ti-award"></i></div><div class="strip-body"><div class="val" id="stat-completions">—</div><div class="lbl">Avg Completion</div></div><i class="ti ti-award strip-bg-dec"></i></div>
+      </div>
+
+      <!-- FILTER BAR -->
+      <div class="filter-bar fade-in" style="animation-delay:.1s">
+        <div class="filter-tab active" onclick="setFilter('all',this)">All</div>
+        <div class="filter-tab" onclick="setFilter('active',this)">Active</div>
+        <div class="filter-tab" onclick="setFilter('on-leave',this)">On Leave</div>
+        <div class="filter-tab" onclick="setFilter('inactive',this)">Inactive</div>
+        <div class="filter-spacer"></div>
+        <select class="filter-select" id="deptFilter" onchange="renderLecturers()">
+          <option value="">All Departments</option>
+        </select>
+        <select class="filter-select" id="sortSelect" onchange="renderLecturers()">
+          <option value="name">Sort: Name A–Z</option>
+          <option value="name_desc">Sort: Name Z–A</option>
+          <option value="rating_desc">Sort: Highest Rating</option>
+          <option value="courses_desc">Sort: Most Courses</option>
+          <option value="completion_desc">Sort: Best Completion</option>
+        </select>
+      </div>
+
+      <!-- LECTURER CONTAINER -->
+      <div id="lecturerContainer" class="fade-in" style="animation-delay:.15s"></div>
+
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast-wrap" id="toastWrap"></div>
+
+<!-- ══════════════════════════════════════
+     LECTURER DETAIL MODAL
+══════════════════════════════════════ -->
+<div class="modal-overlay" id="lecModal">
+  <div class="lec-modal" id="lecModalInner"></div>
+</div>
+
+<!-- ══════════════════════════════════════
+     ADD LECTURER MODAL
+══════════════════════════════════════ -->
+<div class="modal-overlay" id="addModal">
+  <div class="lec-modal" style="max-width:580px">
+    <div style="padding:22px 24px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--card);z-index:2;border-radius:22px 22px 0 0">
+      <div><h2 style="font-size:17px;font-weight:700">Add New Lecturer</h2><p style="font-size:12.5px;color:var(--muted);margin-top:2px">Fill in the details below</p></div>
+      <div style="width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--muted);border:1px solid var(--border);font-size:16px" onclick="closeModal('addModal')"><i class="ti ti-x"></i></div>
+    </div>
+    <div style="padding:20px 24px;display:flex;flex-direction:column;gap:14px">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+        <div style="display:flex;flex-direction:column;gap:5px"><label style="font-size:12px;font-weight:600">First Name <span style="color:var(--danger)">*</span></label><input class="form-input" placeholder="e.g. Marie" style="padding:9px 12px;border:1.5px solid var(--border);border-radius:9px;font-size:13px;font-family:'DM Sans',sans-serif;color:var(--text);background:var(--bg);outline:none"/></div>
+        <div style="display:flex;flex-direction:column;gap:5px"><label style="font-size:12px;font-weight:600">Last Name <span style="color:var(--danger)">*</span></label><input class="form-input" placeholder="e.g. Ntanga" style="padding:9px 12px;border:1.5px solid var(--border);border-radius:9px;font-size:13px;font-family:'DM Sans',sans-serif;color:var(--text);background:var(--bg);outline:none"/></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+        <div style="display:flex;flex-direction:column;gap:5px"><label style="font-size:12px;font-weight:600">Lecturer ID <span style="color:var(--danger)">*</span></label><input placeholder="e.g. LEC-2024-001" style="padding:9px 12px;border:1.5px solid var(--border);border-radius:9px;font-size:13px;font-family:'DM Sans',sans-serif;color:var(--text);background:var(--bg);outline:none"/></div>
+        <div style="display:flex;flex-direction:column;gap:5px"><label style="font-size:12px;font-weight:600">Email <span style="color:var(--danger)">*</span></label><input type="email" placeholder="lecturer@school.com" style="padding:9px 12px;border:1.5px solid var(--border);border-radius:9px;font-size:13px;font-family:'DM Sans',sans-serif;color:var(--text);background:var(--bg);outline:none"/></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+        <div style="display:flex;flex-direction:column;gap:5px"><label style="font-size:12px;font-weight:600">Department</label><input placeholder="e.g. Computer Science" style="padding:9px 12px;border:1.5px solid var(--border);border-radius:9px;font-size:13px;font-family:'DM Sans',sans-serif;color:var(--text);background:var(--bg);outline:none"/></div>
+        <div style="display:flex;flex-direction:column;gap:5px"><label style="font-size:12px;font-weight:600">Specialization</label><input placeholder="e.g. Machine Learning" style="padding:9px 12px;border:1.5px solid var(--border);border-radius:9px;font-size:13px;font-family:'DM Sans',sans-serif;color:var(--text);background:var(--bg);outline:none"/></div>
+      </div>
+      <p style="font-size:12px;color:var(--muted);background:var(--pu-pale);border:1px solid var(--pu-mid);border-radius:9px;padding:10px 13px"><i class="ti ti-info-circle" style="color:var(--pu-soft);margin-right:5px"></i>This form will POST to your API endpoint when your backend is ready.</p>
+    </div>
+    <div style="padding:16px 24px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:10px;position:sticky;bottom:0;background:var(--card);border-radius:0 0 22px 22px">
+      <button class="btn btn-outline btn-sm" onclick="closeModal('addModal')">Cancel</button>
+      <button class="btn btn-primary btn-sm" id="addLecturerBtn" onclick="submitAddLecturer()"><i class="ti ti-user-plus"></i> Add Lecturer</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ══════════════════════════════════════════════════════════
+   ▶▶  API CONFIGURATION — SET YOUR BASE URL HERE  ◀◀
+   Replace the value of API_BASE_URL with your backend's
+   base URL (no trailing slash).
+   Examples:
+     const API_BASE_URL = 'https://api.yourapp.com/v1';
+     const API_BASE_URL = 'http://localhost:8000/api';
+══════════════════════════════════════════════════════════ */
+const API_BASE_URL = 'https://edunova-8ut1.onrender.com';
+
+/*
+  ── EXPECTED API ENDPOINTS ──────────────────────────────
+  GET    ${API_BASE_URL}/lecturers              → list all lecturers
+  GET    ${API_BASE_URL}/lecturers/:id          → single lecturer detail
+  POST   ${API_BASE_URL}/lecturers              → create a lecturer
+  POST   ${API_BASE_URL}/lecturers/:id/reviews  → submit a review
+
+  ── EXPECTED RESPONSE SHAPES ────────────────────────────
+
+  GET /lecturers  →  { data: [ ...lecturer ] }  OR  [ ...lecturer ]
+
+  Each lecturer object should contain:
+  {
+    id            : number | string,
+    first_name    : string,
+    last_name     : string,
+    lecturer_id   : string,          // e.g. "LEC-2024-001"
+    email         : string,
+    phone         : string,
+    department    : string,
+    specialization: string,
+    status        : "active" | "inactive" | "on-leave",
+    joined        : string,          // ISO date "YYYY-MM-DD"
+    office        : string,
+    years_exp     : number,
+    color         : string,          // hex colour for avatar bg
+    banner        : string,          // CSS gradient for card banner
+    rating        : number,          // 0-5
+    avg_completion: number,          // 0-100
+    total_students: number,
+    rating_breakdown: [number×5],    // counts for 5★ down to 1★
+    courses: [{
+      name, students, status, progress, hours_done, hours_total
+    }],
+    reviews: [{
+      author, date, rating, text, tags: string[]
+    }]
+  }
+
+  GET /lecturers/:id  →  { data: <single lecturer> }  OR  <single lecturer>
+
+  POST /lecturers  →  { data: <created lecturer> }  OR  <created lecturer>
+    Body (JSON): { first_name, last_name, email, phone,
+                   department, specialization, status, office }
+
+  POST /lecturers/:id/reviews  →  { data: <updated lecturer> }  OR  <updated lecturer>
+    Body (JSON): { rating, text, tags: string[], author }
+
+  ── AUTH (if needed) ─────────────────────────────────────
+  If your API requires a token, add it to getAuthHeaders().
+*/
+
+function getAuthHeaders() {
+  // ── If your API needs Authorization, uncomment and set the token ──
+  const token = sessionStorage.getItem('edunova_auth_token') || '';
+  return { 'Content-Type': 'application/json', ...(token ? { 'Authorization': `Bearer ${token}` } : {}) };
+}
+
+/* ══════════════════════════════════════════════════════════
+   VISUAL CONSTANTS  (keep these – they drive card colours)
+══════════════════════════════════════════════════════════ */
+const LECTURER_COLORS = ['#6D28D9','#EC4899','#0F766E','#1D4ED8','#B45309','#065F46','#BE185D','#1E3A8A','#7C3AED','#0369A1','#92400E','#15803D'];
+const BANNER_COLORS = [
+  'linear-gradient(120deg,#4C1D95,#6D28D9)','linear-gradient(120deg,#9D174D,#EC4899)',
+  'linear-gradient(120deg,#042F2E,#0F766E)','linear-gradient(120deg,#1E3A8A,#1D4ED8)',
+  'linear-gradient(120deg,#78350F,#B45309)','linear-gradient(120deg,#064E3B,#065F46)',
+  'linear-gradient(120deg,#4C1D95,#1D4ED8)','linear-gradient(120deg,#831843,#BE185D)',
+];
+const REVIEW_TAGS = ['Engaging','Well-Prepared','Clear Explanations','Supportive','Demanding','Punctual','Innovative','Knowledgeable'];
+
+/* ══════════════════════════════════════════════════════════
+   STATE
+══════════════════════════════════════════════════════════ */
+let allLecturers = [];
+let currentFilter = 'all';
+let searchQuery = '';
+let currentView = 'grid';
+let selectedReviewRating = 0;
+let activeReviewTags = [];
+
+/* ══════════════════════════════════════════════════════════
+   API HELPERS
+══════════════════════════════════════════════════════════ */
+
+/** Normalise any API response to a plain array of lecturers */
+function normaliseLecturers(raw) {
+  // Handles: { data: [...] }  or  [...] directly
+  const list = Array.isArray(raw) ? raw : (raw.data ?? raw.lecturers ?? raw.results ?? []);
+  return list.map((l, idx) => ({
+    ...l,
+    // Fallback colours if the API doesn't supply them
+    color : l.color  || LECTURER_COLORS[idx % LECTURER_COLORS.length],
+    banner: l.banner || BANNER_COLORS[idx % BANNER_COLORS.length],
+    // Ensure arrays exist
+    courses         : l.courses          ?? [],
+    reviews         : l.reviews          ?? [],
+    rating_breakdown: l.rating_breakdown ?? [0,0,0,0,0],
+    // Computed totals (use API value if present, otherwise derive)
+    total_students  : l.total_students   ?? (l.courses ?? []).reduce((s,c)=>s+(c.students||0),0),
+    avg_completion  : l.avg_completion   ?? 0,
+  }));
+}
+
+/** Normalise a single lecturer object from the API */
+function normaliseSingleLecturer(raw, idx=0) {
+  const l = raw.data ?? raw.lecturer ?? raw;
+  return normaliseLecturers([l])[0];
+}
+
+/* ── Fetch all lecturers ─────────────────────────────────── */
+async function apiFetchLecturers() {
+  const res = await fetch(`${API_BASE_URL}/lecturers`, {
+    method : 'GET',
+    headers: getAuthHeaders(),
+  });
+  if (!res.ok) throw new Error(`GET /lecturers failed: ${res.status} ${res.statusText}`);
+  return normaliseLecturers(await res.json());
+}
+
+/* ── Fetch one lecturer by id ────────────────────────────── */
+async function apiFetchLecturer(id) {
+  const res = await fetch(`${API_BASE_URL}/lecturers/${id}`, {
+    method : 'GET',
+    headers: getAuthHeaders(),
+  });
+  if (!res.ok) throw new Error(`GET /lecturers/${id} failed: ${res.status} ${res.statusText}`);
+  return normaliseSingleLecturer(await res.json());
+}
+
+/* ── Create a lecturer ───────────────────────────────────── */
+async function apiCreateLecturer(payload) {
+  const res = await fetch(`${API_BASE_URL}/lecturers`, {
+    method : 'POST',
+    headers: getAuthHeaders(),
+    body   : JSON.stringify(payload),
+  });
+  if (!res.ok) throw new Error(`POST /lecturers failed: ${res.status} ${res.statusText}`);
+  return normaliseSingleLecturer(await res.json(), allLecturers.length);
+}
+
+/* ── Submit a review ─────────────────────────────────────── */
+async function apiSubmitReview(lecturerId, payload) {
+  const res = await fetch(`${API_BASE_URL}/lecturers/${lecturerId}/reviews`, {
+    method : 'POST',
+    headers: getAuthHeaders(),
+    body   : JSON.stringify(payload),
+  });
+  if (!res.ok) throw new Error(`POST /lecturers/${lecturerId}/reviews failed: ${res.status} ${res.statusText}`);
+  return normaliseSingleLecturer(await res.json());
+}
+
+/* ══════════════════════════════════════════════════════════
+   HELPERS
+══════════════════════════════════════════════════════════ */
+function initials(l){ return (l.first_name.replace(/^(Dr\.|Prof\.)\s*/,'').charAt(0)+(l.last_name.charAt(0))).toUpperCase(); }
+function escHtml(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function starsHtml(r, size=''){
+  const full=Math.floor(r), half=(r-full)>=.5;
+  let h='';
+  for(let i=0;i<5;i++){
+    if(i<full) h+=`<i class="ti ti-star-filled" style="color:#F59E0B"></i>`;
+    else if(i===full&&half) h+=`<i class="ti ti-star-half-filled" style="color:#F59E0B"></i>`;
+    else h+=`<i class="ti ti-star" style="color:var(--border)"></i>`;
+  }
+  return h;
+}
+function statusLabel(s){ return {active:'Active','on-leave':'On Leave',inactive:'Inactive'}[s]||s; }
+
+/* ══════════════════════════════════════════════════════════
+   STATS
+══════════════════════════════════════════════════════════ */
+function updateStats(){
+  const lecs = allLecturers;
+  document.getElementById('stat-total').textContent = lecs.length;
+  document.getElementById('stat-active').textContent = lecs.filter(l=>l.status==='active').length;
+  document.getElementById('stat-courses').textContent = lecs.reduce((s,l)=>s+l.courses.length,0);
+  const avgR = lecs.reduce((s,l)=>s+l.rating,0)/lecs.length;
+  document.getElementById('stat-rating').textContent = avgR.toFixed(1)+'★';
+  const avgC = Math.round(lecs.reduce((s,l)=>s+l.avg_completion,0)/lecs.length);
+  document.getElementById('stat-completions').textContent = avgC+'%';
+  document.getElementById('sidebarCount').textContent = lecs.length;
+  // populate dept filter
+  const depts = [...new Set(lecs.map(l=>l.department))].sort();
+  const sel = document.getElementById('deptFilter');
+  const cur = sel.value;
+  sel.innerHTML = '<option value="">All Departments</option>';
+  depts.forEach(d=>{ const o=document.createElement('option'); o.value=d; o.textContent=d; if(d===cur)o.selected=true; sel.appendChild(o); });
+}
+
+/* ══════════════════════════════════════════════════════════
+   FILTER & SORT
+══════════════════════════════════════════════════════════ */
+function getFiltered(){
+  const dept = document.getElementById('deptFilter').value;
+  const sort = document.getElementById('sortSelect').value;
+  let list = allLecturers.filter(l=>{
+    if(currentFilter!=='all'&&l.status!==currentFilter) return false;
+    if(dept&&l.department!==dept) return false;
+    if(searchQuery){
+      const q=searchQuery.toLowerCase();
+      return (l.first_name+' '+l.last_name).toLowerCase().includes(q)||
+             l.department.toLowerCase().includes(q)||
+             l.specialization.toLowerCase().includes(q)||
+             l.lecturer_id.toLowerCase().includes(q);
+    }
+    return true;
+  });
+  list.sort((a,b)=>{
+    if(sort==='name') return (a.first_name+a.last_name).localeCompare(b.first_name+b.last_name);
+    if(sort==='name_desc') return (b.first_name+b.last_name).localeCompare(a.first_name+a.last_name);
+    if(sort==='rating_desc') return b.rating-a.rating;
+    if(sort==='courses_desc') return b.courses.length-a.courses.length;
+    if(sort==='completion_desc') return b.avg_completion-a.avg_completion;
+    return 0;
+  });
+  return list;
+}
+
+/* ══════════════════════════════════════════════════════════
+   RENDER
+══════════════════════════════════════════════════════════ */
+/* ── Skeleton loader ──────────────────────────────────────── */
+function showSkeletons(count=6){
+  const cont = document.getElementById('lecturerContainer');
+  const cards = Array.from({length:count}, ()=>`
+    <div style="background:var(--card);border-radius:18px;border:1px solid var(--border);overflow:hidden">
+      <div class="skel" style="height:72px;border-radius:0"></div>
+      <div style="padding:14px 20px 10px;display:flex;align-items:center;gap:10px">
+        <div class="skel" style="width:52px;height:52px;border-radius:50%"></div>
+        <div style="flex:1">
+          <div class="skel" style="height:14px;width:70%;margin-bottom:8px"></div>
+          <div class="skel" style="height:11px;width:45%"></div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:8px 20px">
+        ${Array.from({length:3},()=>'<div class="skel" style="height:46px;border-radius:10px"></div>').join('')}
+      </div>
+      <div style="padding:8px 20px 14px">
+        <div class="skel" style="height:11px;width:40%;margin-bottom:8px"></div>
+        <div style="display:flex;gap:5px">
+          <div class="skel" style="height:22px;width:80px;border-radius:8px"></div>
+          <div class="skel" style="height:22px;width:70px;border-radius:8px"></div>
+        </div>
+      </div>
+    </div>`).join('');
+  cont.innerHTML = `<div class="lecturer-grid">${cards}</div>`;
+}
+
+/* ── Error banner ─────────────────────────────────────────── */
+function showLoadError(msg){
+  const cont = document.getElementById('lecturerContainer');
+  cont.innerHTML = `
+    <div class="empty-state">
+      <div class="empty-icon" style="color:var(--danger)"><i class="ti ti-wifi-off"></i></div>
+      <h3>Could not load lecturers</h3>
+      <p style="color:var(--muted);font-size:13px;max-width:340px;margin:6px auto 14px">${escHtml(msg)}</p>
+      <button class="btn btn-primary btn-sm" onclick="loadLecturers()">
+        <i class="ti ti-refresh"></i> Retry
+      </button>
+    </div>`;
+}
+
+/* ── Main loader (calls API) ──────────────────────────────── */
+async function loadLecturers(){
+  showSkeletons();
+  try {
+    allLecturers = await apiFetchLecturers();
+    updateStats();
+    renderLecturers();
+  } catch(err) {
+    console.error('loadLecturers error:', err);
+    showLoadError(err.message);
+  }
+}
+
+function renderLecturers(){
+  const list = getFiltered();
+  const cont = document.getElementById('lecturerContainer');
+  if(!list.length){
+    cont.innerHTML = `<div class="empty-state"><div class="empty-icon"><i class="ti ti-chalkboard-off"></i></div><h3>No lecturers found</h3><p>Try adjusting your filters or search query.</p></div>`;
+    return;
+  }
+  if(currentView==='grid') renderGrid(list, cont);
+  else renderList(list, cont);
+}
+
+function renderGrid(list, cont){
+  cont.innerHTML = `<div class="lecturer-grid">${list.map(lecCardHtml).join('')}</div>`;
+}
+
+function lecCardHtml(l){
+  const init = initials(l);
+  const statusCls = l.status.replace(' ','-');
+  const dotCls = l.status==='active'?'active':l.status==='on-leave'?'on-leave':'inactive';
+  const chipCount = Math.min(3,l.courses.length);
+  const chips = l.courses.slice(0,chipCount).map(c=>`<span class="lcc-chip">${escHtml(c.name.length>18?c.name.slice(0,18)+'…':c.name)}</span>`).join('');
+  const more = l.courses.length>chipCount ? `<span class="lcc-chip more">+${l.courses.length-chipCount} more</span>`:'';
+  return `
+  <div class="lec-card fade-in" onclick="openLecModal(${l.id})">
+    <div class="lec-banner" style="background:${l.banner}">
+      <div class="lec-banner-overlay" style="background:${l.banner}"></div>
+    </div>
+    <div class="lec-avatar-wrap">
+      <div class="lec-avatar" style="background:${l.color}">
+        ${init}
+        <div class="lec-status-dot ${dotCls}"></div>
+      </div>
+      <span class="lec-status-badge ${statusCls}">${statusLabel(l.status)}</span>
+    </div>
+    <div class="lec-card-meta">
+      <div>
+        <div class="lec-card-name">${escHtml(l.first_name+' '+l.last_name)}</div>
+        <div class="lec-card-dept">${escHtml(l.department)}</div>
+      </div>
+    </div>
+    <div class="lec-card-stats">
+      <div class="lc-stat"><div class="sv">${l.courses.length}</div><div class="sl">Courses</div></div>
+      <div class="lc-stat"><div class="sv">${l.total_students}</div><div class="sl">Students</div></div>
+      <div class="lc-stat"><div class="sv">${l.avg_completion}%</div><div class="sl">Completion</div></div>
+    </div>
+    <div class="lec-card-courses">
+      <div class="lcc-label">Courses</div>
+      <div class="lcc-chips">${chips}${more}</div>
+    </div>
+    <div class="lec-card-rating">
+      <div style="display:flex;align-items:center;gap:6px">
+        <div class="rating-stars">${starsHtml(l.rating)}</div>
+        <span class="rating-val">${l.rating}</span>
+        <span class="rating-count">(${l.reviews.length})</span>
+      </div>
+      <div class="lec-card-btn"><i class="ti ti-eye"></i> View</div>
+    </div>
+  </div>`;
+}
+
+function renderList(list, cont){
+  const rows = list.map(l=>{
+    const init = initials(l);
+    const statusCls = l.status.replace(' ','-');
+    const avgProg = Math.round(l.courses.reduce((s,c)=>s+c.progress,0)/l.courses.length);
+    return `
+    <div class="list-row" onclick="openLecModal(${l.id})">
+      <div class="lr-name-cell">
+        <div class="lr-ava" style="background:${l.color}">${init}</div>
+        <div><div class="lr-name">${escHtml(l.first_name+' '+l.last_name)}</div><div class="lr-id">${escHtml(l.lecturer_id)}</div></div>
+      </div>
+      <div class="lr-cell">${escHtml(l.department)}</div>
+      <div class="lr-cell">${l.courses.length} courses</div>
+      <div class="lr-cell">
+        <div class="lr-prog-wrap">
+          <div class="lr-prog-bar"><div class="lr-prog-fill" style="width:${avgProg}%"></div></div>
+          <span class="lr-prog-pct">${avgProg}%</span>
+        </div>
+      </div>
+      <div class="lr-cell"><span class="lec-status-badge ${statusCls}">${statusLabel(l.status)}</span></div>
+      <div style="display:flex;align-items:center;gap:5px">
+        <div style="display:flex;align-items:center;gap:3px">${starsHtml(l.rating)}</div>
+        <span style="font-size:12px;font-weight:700;color:var(--pu)">${l.rating}</span>
+      </div>
+    </div>`;
+  }).join('');
+
+  cont.innerHTML = `
+  <div class="list-wrap">
+    <div class="list-header">
+      <span>Lecturer</span><span>Department</span><span>Courses</span><span>Avg Progress</span><span>Status</span><span>Rating</span>
+    </div>
+    ${rows}
+  </div>`;
+}
+
+/* ══════════════════════════════════════════════════════════
+   LECTURER MODAL
+══════════════════════════════════════════════════════════ */
+let modalLecId = null;
+let activeModalTab = 0;
+
+async function openLecModal(id){
+  // Use cached data immediately for fast open, then refresh from API in background
+  let l = allLecturers.find(x=>x.id===id);
+  if(!l) return;
+
+  // Open modal straight away with cached data
+  _renderLecModal(l);
+
+  // Silently refresh from API for the freshest data
+  try {
+    const fresh = await apiFetchLecturer(id);
+    // Update cache
+    const idx = allLecturers.findIndex(x=>x.id===id);
+    if(idx>-1) allLecturers[idx] = fresh;
+    // If modal still open for same lecturer, re-render quietly
+    if(modalLecId === id) _renderLecModal(fresh);
+  } catch(err) {
+    // Non-fatal: we already showed cached data
+    console.warn('Could not refresh lecturer detail:', err.message);
+  }
+}
+
+function _renderLecModal(l){
+  modalLecId = id;
+  activeModalTab = 0;
+  selectedReviewRating = 0;
+  activeReviewTags = [];
+
+  const init = initials(l);
+  const statusCls = l.status.replace(' ','-');
+  const dotCls = l.status==='active'?'active':l.status==='on-leave'?'on-leave':'inactive';
+  const avgProg = Math.round(l.courses.reduce((s,c)=>s+c.progress,0)/l.courses.length);
+  const joinDate = new Date(l.joined).toLocaleDateString('en-GB',{year:'numeric',month:'long',day:'numeric'});
+
+  // rating breakdown
+  const totalR = l.rating_breakdown.reduce((s,v)=>s+v,0)||1;
+  const breakdownHtml = l.rating_breakdown.map((v,i)=>`
+    <div class="rb-row">
+      <span class="rb-label">${5-i}★</span>
+      <div class="rb-bar"><div class="rb-fill" style="width:${Math.round(v/totalR*100)}%"></div></div>
+      <span class="rb-count">${v}</span>
+    </div>`).join('');
+
+  // course progress rows
+  const courseRows = l.courses.map(c=>`
+    <div class="cp-row">
+      <div class="cp-top">
+        <div>
+          <div class="cp-name">${escHtml(c.name)}</div>
+          <div class="cp-meta">${c.students} students · ${c.hours_done}/${c.hours_total}h taught</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span class="cp-pill ${c.status}">${c.status.charAt(0).toUpperCase()+c.status.slice(1)}</span>
+          <span class="cp-pct">${c.progress}%</span>
+        </div>
+      </div>
+      <div class="cp-bar"><div class="cp-fill" style="width:0%" data-target="${c.progress}"></div></div>
+      <div class="cp-bottom">
+        <span class="cp-stat"><i class="ti ti-users"></i>${c.students} enrolled</span>
+        <span class="cp-stat"><i class="ti ti-clock"></i>${c.hours_total-c.hours_done}h remaining</span>
+        <span class="cp-stat"><i class="ti ti-calendar"></i>${c.hours_done} sessions done</span>
+      </div>
+    </div>`).join('');
+
+  // existing reviews
+  const reviewsHtml = l.reviews.map(r=>`
+    <div class="review-item">
+      <div class="ri-top">
+        <div class="ri-author">
+          <div class="ri-ava">${r.author.charAt(0)}</div>
+          <div><div class="ri-name">${escHtml(r.author)}</div><div class="ri-date">${r.date}</div></div>
+        </div>
+        <div class="ri-stars">${starsHtml(r.rating)}</div>
+      </div>
+      <div class="ri-text">${escHtml(r.text)}</div>
+      <div class="ri-chips">${r.tags.map(t=>`<span class="ri-chip">${escHtml(t)}</span>`).join('')}</div>
+    </div>`).join('');
+
+  // tag buttons for review form
+  const tagBtns = REVIEW_TAGS.map(t=>`<span class="rf-tag" onclick="toggleReviewTag(this,'${t}')">${t}</span>`).join('');
+
+  document.getElementById('lecModalInner').innerHTML = `
+    <div class="lm-hero">
+      <div class="lm-banner" style="background:${l.banner}"></div>
+      <div class="lm-banner-overlay"></div>
+      <div class="lm-close" onclick="closeModal('lecModal')"><i class="ti ti-x"></i></div>
+    </div>
+
+    <div class="lm-profile-row">
+      <div class="lm-avatar" style="background:${l.color}">
+        ${init}
+        <div class="lm-sdot ${dotCls}"></div>
+      </div>
+      <div class="lm-name-block">
+        <div class="lm-name">${escHtml(l.first_name+' '+l.last_name)}</div>
+        <div class="lm-sub">${escHtml(l.specialization)} · ${escHtml(l.department)}</div>
+        <div class="lm-badges">
+          <span class="lm-badge lec-status-badge ${statusCls}">${statusLabel(l.status)}</span>
+          <span class="lm-badge" style="background:var(--pu-pale);color:var(--pu);border-color:var(--pu-mid)">${l.lecturer_id}</span>
+          <span class="lm-badge" style="background:#FFFBEB;color:#92400E;border-color:#FDE68A">${l.years_exp} yrs experience</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-tabs">
+      <div class="modal-tab active" onclick="switchModalTab(0,this)"><i class="ti ti-user" style="margin-right:5px"></i>Profile</div>
+      <div class="modal-tab" onclick="switchModalTab(1,this)"><i class="ti ti-book" style="margin-right:5px"></i>Courses</div>
+      <div class="modal-tab" onclick="switchModalTab(2,this)"><i class="ti ti-chart-bar" style="margin-right:5px"></i>Performance</div>
+      <div class="modal-tab" onclick="switchModalTab(3,this)"><i class="ti ti-star" style="margin-right:5px"></i>Reviews & Rating</div>
+    </div>
+
+    <!-- TAB 0: PROFILE -->
+    <div class="modal-section visible" id="tab-0">
+      <div class="ms-title"><i class="ti ti-id-badge"></i>Contact & Details</div>
+      <div class="info-grid">
+        <div class="info-item"><div class="ik">Email</div><div class="iv" style="font-size:12.5px">${escHtml(l.email)}</div></div>
+        <div class="info-item"><div class="ik">Phone</div><div class="iv">${escHtml(l.phone)}</div></div>
+        <div class="info-item"><div class="ik">Department</div><div class="iv">${escHtml(l.department)}</div></div>
+        <div class="info-item"><div class="ik">Specialization</div><div class="iv">${escHtml(l.specialization)}</div></div>
+        <div class="info-item"><div class="ik">Office</div><div class="iv">${escHtml(l.office)}</div></div>
+        <div class="info-item"><div class="ik">Joined</div><div class="iv" style="font-size:12.5px">${joinDate}</div></div>
+      </div>
+    </div>
+
+    <!-- TAB 1: COURSES -->
+    <div class="modal-section" id="tab-1">
+      <div class="ms-title"><i class="ti ti-book"></i>Course Progress (${l.courses.length} courses)</div>
+      <div class="course-prog-list">${courseRows}</div>
+    </div>
+
+    <!-- TAB 2: PERFORMANCE -->
+    <div class="modal-section" id="tab-2">
+      <div class="ms-title"><i class="ti ti-chart-bar"></i>Performance Overview</div>
+      <div class="perf-grid">
+        <div class="perf-card highlight"><div class="pv">${l.avg_completion}%</div><div class="pl">Avg Completion</div></div>
+        <div class="perf-card"><div class="pv">${l.total_students}</div><div class="pl">Total Students</div></div>
+        <div class="perf-card"><div class="pv">${l.courses.length}</div><div class="pl">Active Courses</div></div>
+        <div class="perf-card"><div class="pv">${avgProg}%</div><div class="pl">Avg Progress</div></div>
+      </div>
+      <div class="ms-title" style="margin-top:4px"><i class="ti ti-clock"></i>Teaching Load</div>
+      <div style="background:var(--pu-pale);border:1px solid var(--pu-mid);border-radius:12px;padding:14px 16px">
+        <div style="display:flex;justify-content:space-between;margin-bottom:8px">
+          <span style="font-size:13px;font-weight:600">Hours Delivered / Total</span>
+          <span style="font-size:13px;font-weight:700;color:var(--pu)">${l.courses.reduce((s,c)=>s+c.hours_done,0)}h / ${l.courses.reduce((s,c)=>s+c.hours_total,0)}h</span>
+        </div>
+        <div style="height:9px;background:var(--pu-mid);border-radius:99px;overflow:hidden">
+          <div style="height:100%;width:${Math.round(l.courses.reduce((s,c)=>s+c.hours_done,0)/l.courses.reduce((s,c)=>s+c.hours_total,0)*100)}%;background:linear-gradient(90deg,var(--pu),var(--pk));border-radius:99px"></div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px">
+          ${l.courses.map(c=>`<div style="background:var(--card);border:1px solid var(--border);border-radius:9px;padding:8px 10px;font-size:12px">
+            <div style="font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escHtml(c.name.length>16?c.name.slice(0,16)+'…':c.name)}</div>
+            <div style="color:var(--muted);margin-top:2px">${c.hours_done}/${c.hours_total}h</div>
+            <div style="height:3px;background:var(--pu-mid);border-radius:99px;margin-top:6px;overflow:hidden"><div style="height:100%;width:${Math.round(c.hours_done/c.hours_total*100)}%;background:linear-gradient(90deg,var(--pu),var(--pk));border-radius:99px"></div></div>
+          </div>`).join('')}
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: REVIEWS -->
+    <div class="modal-section" id="tab-3">
+      <div class="ms-title"><i class="ti ti-star"></i>Overall Rating</div>
+      <div class="rating-display">
+        <div class="rating-big">${l.rating}</div>
+        <div class="rating-right">
+          <div class="rating-stars-big">${starsHtml(l.rating)}</div>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:8px">${l.reviews.length} reviews</div>
+          <div class="rating-breakdown">${breakdownHtml}</div>
+        </div>
+      </div>
+
+      <div class="ms-title"><i class="ti ti-message-circle"></i>Admin Reviews</div>
+      <div class="reviews-list" id="reviewsList">${reviewsHtml}</div>
+
+      <div style="margin-top:16px">
+        <div class="ms-title"><i class="ti ti-pencil"></i>Add Your Review</div>
+        <div class="review-form">
+          <div class="rf-label">Your Rating</div>
+          <div class="rf-stars" id="rfStars">
+            ${[1,2,3,4,5].map(v=>`<i class="ti ti-star rf-star" data-val="${v}" onclick="setReviewRating(${v})"></i>`).join('')}
+          </div>
+          <div class="rf-label">Comment</div>
+          <textarea class="rf-textarea" id="rfComment" placeholder="Share your observations about this lecturer's teaching quality, engagement, and overall performance…"></textarea>
+          <div class="rf-label" style="margin-bottom:8px">Tags</div>
+          <div class="rf-tags" id="rfTags">${tagBtns}</div>
+          <div class="rf-row" style="margin-top:12px">
+            <span style="font-size:12px;color:var(--muted)" id="rfRatingHint">Please select a rating to submit</span>
+            <button class="btn btn-primary btn-sm" onclick="submitReview(${l.id})"><i class="ti ti-send"></i> Submit Review</button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+
+  document.getElementById('lecModal').classList.add('open');
+
+  // animate course progress bars after open
+  setTimeout(()=>{
+    document.querySelectorAll('.cp-fill[data-target]').forEach(el=>{
+      el.style.width = el.dataset.target + '%';
+    });
+  }, 350);
+} // end _renderLecModal
+
+function switchModalTab(idx, el){
+  document.querySelectorAll('.modal-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  activeModalTab = idx;
+  for(let i=0;i<4;i++){
+    const s = document.getElementById('tab-'+i);
+    if(s) s.classList.toggle('visible', i===idx);
+  }
+  // animate bars if courses tab
+  if(idx===1){
+    setTimeout(()=>{
+      document.querySelectorAll('.cp-fill[data-target]').forEach(el=>{
+        el.style.width = el.dataset.target + '%';
+      });
+    }, 100);
+  }
+}
+
+function setReviewRating(val){
+  selectedReviewRating = val;
+  document.querySelectorAll('.rf-star').forEach(s=>{
+    const v = parseInt(s.dataset.val);
+    s.classList.toggle('selected', v<=val);
+    s.className = 'ti rf-star ' + (v<=val?'ti-star-filled':'ti-star');
+    if(v<=val) s.style.color='#F59E0B'; else s.style.color='var(--border)';
+  });
+  document.getElementById('rfRatingHint').textContent = `${val} star${val>1?'s':''} selected`;
+}
+
+function toggleReviewTag(el, tag){
+  el.classList.toggle('active');
+  if(el.classList.contains('active')){
+    activeReviewTags.push(tag);
+  } else {
+    activeReviewTags = activeReviewTags.filter(t=>t!==tag);
+  }
+}
+
+async function submitReview(id){
+  const comment = document.getElementById('rfComment').value.trim();
+  if(!selectedReviewRating){ showToast('Please select a rating first','warn'); return; }
+  if(!comment){ showToast('Please write a comment','warn'); return; }
+
+  const submitBtn = document.querySelector(`button[onclick="submitReview(${id})"]`);
+  if(submitBtn){ submitBtn.disabled=true; submitBtn.innerHTML='<i class="ti ti-loader-2"></i> Submitting…'; }
+
+  try {
+    const updatedLecturer = await apiSubmitReview(id, {
+      author : 'Admin',
+      date   : new Date().toISOString().slice(0,10),
+      rating : selectedReviewRating,
+      text   : comment,
+      tags   : [...activeReviewTags],
+    });
+
+    // Update local cache
+    const idx = allLecturers.findIndex(x=>x.id===id);
+    if(idx>-1) allLecturers[idx] = updatedLecturer;
+
+    showToast('Review submitted successfully!','success');
+    selectedReviewRating = 0;
+    activeReviewTags = [];
+    closeModal('lecModal');
+    setTimeout(()=>{
+      openLecModal(id);
+      const tab3 = document.querySelectorAll('.modal-tab')[3];
+      if(tab3) switchModalTab(3, tab3);
+    }, 350);
+    renderLecturers();
+
+  } catch(err) {
+    console.error('submitReview error:', err);
+    showToast('Failed to submit review: ' + err.message, 'danger');
+    if(submitBtn){ submitBtn.disabled=false; submitBtn.innerHTML='<i class="ti ti-send"></i> Submit Review'; }
+  }
+}
+
+/* ══════════════════════════════════════════════════════════
+   ADD LECTURER (API)
+══════════════════════════════════════════════════════════ */
+async function submitAddLecturer(){
+  // Collect form values (field IDs match the inputs in the modal)
+  const get = id => { const el=document.getElementById(id); return el?el.value.trim():''; };
+  const payload = {
+    first_name     : get('newFirstName'),
+    last_name      : get('newLastName'),
+    email          : get('newEmail'),
+    phone          : get('newPhone'),
+    department     : get('newDept'),
+    specialization : get('newSpec'),
+    status         : get('newStatus') || 'active',
+    office         : get('newOffice'),
+  };
+
+  // Basic validation
+  if(!payload.first_name || !payload.last_name){
+    showToast('First name and last name are required','warn'); return;
+  }
+  if(!payload.email){
+    showToast('Email address is required','warn'); return;
+  }
+
+  const btn = document.getElementById('addLecturerBtn');
+  if(btn){ btn.disabled=true; btn.innerHTML='<i class="ti ti-loader-2"></i> Adding…'; }
+
+  try {
+    const newLec = await apiCreateLecturer(payload);
+    allLecturers.push(newLec);
+    updateStats();
+    renderLecturers();
+    showToast('Lecturer added successfully!','success');
+    closeModal('addModal');
+  } catch(err) {
+    console.error('submitAddLecturer error:', err);
+    showToast('Failed to add lecturer: ' + err.message,'danger');
+  } finally {
+    if(btn){ btn.disabled=false; btn.innerHTML='<i class="ti ti-user-plus"></i> Add Lecturer'; }
+  }
+}
+
+/* ══════════════════════════════════════════════════════════
+   EXPORT
+══════════════════════════════════════════════════════════ */
+function exportCSV(){
+  const rows=[['Name','ID','Email','Department','Specialization','Status','Courses','Avg Completion','Rating']];
+  allLecturers.forEach(l=>rows.push([
+    l.first_name+' '+l.last_name, l.lecturer_id, l.email,
+    l.department, l.specialization, l.status,
+    l.courses.length, l.avg_completion+'%', l.rating
+  ]));
+  const csv=rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const a=document.createElement('a');
+  a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);
+  a.download='lecturers_export.csv';
+  a.click();
+  showToast('CSV exported successfully!','success');
+}
+
+/* ══════════════════════════════════════════════════════════
+   UI HELPERS
+══════════════════════════════════════════════════════════ */
+function setFilter(f,el){
+  currentFilter=f;
+  document.querySelectorAll('.filter-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  renderLecturers();
+}
+function setView(v){
+  currentView=v;
+  document.getElementById('gridViewBtn').classList.toggle('active',v==='grid');
+  document.getElementById('listViewBtn').classList.toggle('active',v==='list');
+  renderLecturers();
+}
+function onSearch(q){ searchQuery=q; renderLecturers(); }
+function openModal(id){ document.getElementById(id).classList.add('open'); }
+function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+function openAddModal(){ openModal('addModal'); }
+
+function showToast(msg,type='success'){
+  const wrap=document.getElementById('toastWrap');
+  const t=document.createElement('div');
+  const icons={success:'ti-circle-check',warn:'ti-alert-circle',danger:'ti-trash'};
+  t.className=`toast ${type}`;
+  t.innerHTML=`<i class="ti ${icons[type]||'ti-info-circle'}"></i>${msg}`;
+  wrap.appendChild(t);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>t.classList.add('show')));
+  setTimeout(()=>{ t.classList.remove('show'); setTimeout(()=>t.remove(),350); },3200);
+}
+
+/* ══════════════════════════════════════════════════════════
+   SIDEBAR
+══════════════════════════════════════════════════════════ */
+function toggleSidebar(){
+  const sb=document.getElementById('sidebar');
+  if(window.innerWidth<=900){ openMobileSidebar(); return; }
+  sb.classList.toggle('collapsed');
+  document.getElementById('toggleIcon').className=sb.classList.contains('collapsed')?'ti ti-chevron-right':'ti ti-chevron-left';
+}
+function openMobileSidebar(){
+  document.getElementById('sidebar').classList.add('mobile-open');
+  document.getElementById('mobileOverlay').style.display='block';
+}
+function closeMobileSidebar(){
+  document.getElementById('sidebar').classList.remove('mobile-open');
+  document.getElementById('mobileOverlay').style.display='none';
+}
+window.addEventListener('resize',()=>{
+  if(window.innerWidth<=900) document.getElementById('hamburger').style.display='flex';
+  else{ document.getElementById('hamburger').style.display='none'; closeMobileSidebar(); }
+});
+
+/* ══════════════════════════════════════════════════════════
+   THEMES
+══════════════════════════════════════════════════════════ */
+const THEMES={
+  purple:{'--pu':'#6D28D9','--pu-soft':'#A78BFA','--pu-deep':'#4C1D95','--pu-pale':'#F5F3FF','--pu-mid':'#EDE9FE','--pk':'#EC4899','--pk-soft':'#F9A8D4','--pk-pale':'#FDF2F8','--bg':'#F4F2FF','--card':'#ffffff','--text':'#1E1B4B','--muted':'#6B7280','--border':'#E5E0F5','--sidebar':'linear-gradient(175deg,#2D1B69 0%,#4C1D95 45%,#6D28D9 100%)'},
+  teal:{'--pu':'#0F766E','--pu-soft':'#5EEAD4','--pu-deep':'#134E4A','--pu-pale':'#F0FDFA','--pu-mid':'#CCFBF1','--pk':'#06B6D4','--pk-soft':'#A5F3FC','--pk-pale':'#ECFEFF','--bg':'#F0FDFC','--card':'#ffffff','--text':'#134E4A','--muted':'#6B7280','--border':'#CCFBF1','--sidebar':'linear-gradient(175deg,#042F2E 0%,#0F766E 45%,#0D9488 100%)'},
+  amber:{'--pu':'#B45309','--pu-soft':'#FCD34D','--pu-deep':'#78350F','--pu-pale':'#FFFBEB','--pu-mid':'#FEF3C7','--pk':'#F59E0B','--pk-soft':'#FDE68A','--pk-pale':'#FFFBEB','--bg':'#FFFDF5','--card':'#ffffff','--text':'#451A03','--muted':'#6B7280','--border':'#FDE68A','--sidebar':'linear-gradient(175deg,#451A03 0%,#92400E 45%,#B45309 100%)'},
+  blue:{'--pu':'#1D4ED8','--pu-soft':'#93C5FD','--pu-deep':'#1E3A8A','--pu-pale':'#EFF6FF','--pu-mid':'#DBEAFE','--pk':'#6366F1','--pk-soft':'#C7D2FE','--pk-pale':'#EEF2FF','--bg':'#F0F4FF','--card':'#ffffff','--text':'#1E3A8A','--muted':'#6B7280','--border':'#DBEAFE','--sidebar':'linear-gradient(175deg,#0F172A 0%,#1E3A8A 45%,#1D4ED8 100%)'},
+  green:{'--pu':'#166534','--pu-soft':'#86EFAC','--pu-deep':'#14532D','--pu-pale':'#F0FDF4','--pu-mid':'#DCFCE7','--pk':'#22C55E','--pk-soft':'#BBF7D0','--pk-pale':'#F0FDF4','--bg':'#F0FDF5','--card':'#ffffff','--text':'#14532D','--muted':'#6B7280','--border':'#DCFCE7','--sidebar':'linear-gradient(175deg,#052E16 0%,#14532D 45%,#166534 100%)'},
+  dark:{'--pu':'#A78BFA','--pu-soft':'#C4B5FD','--pu-deep':'#7C3AED','--pu-pale':'#1E1B2E','--pu-mid':'#2D2A45','--pk':'#F472B6','--pk-soft':'#FBCFE8','--pk-pale':'#2D1F2E','--bg':'#0F0E1A','--card':'#1A1827','--text':'#E9E6FF','--muted':'#9CA3AF','--border':'#2D2A45','--sidebar':'linear-gradient(175deg,#0A0914 0%,#130F28 45%,#1E1840 100%)'},
+};
+function applyTheme(name,el){
+  const t=THEMES[name]; if(!t) return;
+  const root=document.documentElement;
+  Object.entries(t).forEach(([k,v])=>{ if(k!=='--sidebar') root.style.setProperty(k,v); });
+  document.getElementById('sidebar').style.background=t['--sidebar']||'';
+  document.querySelectorAll('.theme-swatch').forEach(s=>s.classList.remove('active'));
+  if(el) el.classList.add('active');
+  const tb=document.querySelector('.toggle-btn'); if(tb) tb.style.borderColor=t['--bg'];
+  // Persist theme
+  try{ const raw=localStorage.getItem('edunova_settings'); const s=raw?JSON.parse(raw):{}; s.theme=name; localStorage.setItem('edunova_settings',JSON.stringify(s)); }catch(ex){}
+  const sk=document.getElementById('skelStyle');
+  if(sk) sk.textContent=name==='dark'
+    ?'.skel{background:linear-gradient(90deg,#2D2A45 25%,#1E1B2E 50%,#2D2A45 75%);background-size:200% 100%;animation:shimmer 1.5s infinite;border-radius:6px}@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}'
+    :'.skel{background:linear-gradient(90deg,#EDE9FE 25%,#F5F3FF 50%,#EDE9FE 75%);background-size:200% 100%;animation:shimmer 1.5s infinite;border-radius:6px}@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}';
+}
+
+/* close modal on backdrop */
+document.querySelectorAll('.modal-overlay').forEach(o=>{
+  o.addEventListener('click',e=>{ if(e.target===o) o.classList.remove('open'); });
+});
+
+/* ══════════════════════════════════════════════════════════
+   INIT
+══════════════════════════════════════════════════════════ */
+document.addEventListener('DOMContentLoaded',()=>{
+  /* edunova_sidebar_sync */
+  // ── Restore saved admin info from settings ──
+  (function(){
+    try{
+      var raw=localStorage.getItem('edunova_settings');
+      if(!raw) return;
+      var s=JSON.parse(raw);
+      var nameEl=document.getElementById('sidebarName');
+      if(nameEl && s.adminName) nameEl.textContent=s.adminName;
+      var roleEl=document.getElementById('sidebarRole');
+      if(roleEl) roleEl.textContent=s.adminRole||'Super Admin';
+      var ava=document.getElementById('sidebarAva');
+      if(ava){
+        var fn=(s.adminFirstName||s.adminName||'A')[0];
+        var ln=(s.adminLastName||(s.adminName||'AD').split(' ')[1]||'D')[0];
+        var ini=(fn+ln).toUpperCase();
+        if(s.adminAvatar){
+          var dot=ava.querySelector('.admin-online');
+          ava.innerHTML='<img src="'+s.adminAvatar+'" style="width:100%;height:100%;object-fit:cover;border-radius:50%"/>';
+          if(dot) ava.appendChild(dot.cloneNode(true));
+        } else {
+          var dot2=ava.querySelector('.admin-online');
+          ava.textContent=ini;
+          if(dot2) ava.appendChild(dot2.cloneNode(true));
+        }
+      }
+      // Apply sidebar background
+      var sb=document.getElementById('sidebar');
+      if(sb){
+        var sbGrads={purple:'linear-gradient(175deg,#2D1B69 0%,#4C1D95 45%,#6D28D9 100%)',teal:'linear-gradient(175deg,#042F2E 0%,#0F766E 45%,#0D9488 100%)',amber:'linear-gradient(175deg,#451A03 0%,#92400E 45%,#B45309 100%)',blue:'linear-gradient(175deg,#0F172A 0%,#1E3A8A 45%,#1D4ED8 100%)',green:'linear-gradient(175deg,#052E16 0%,#14532D 45%,#166534 100%)',dark:'linear-gradient(175deg,#0A0914 0%,#130F28 45%,#1E1840 100%)'};
+        sb.style.background=sbGrads[s.theme||'purple']||sbGrads.purple;
+      }
+      // Apply theme swatches
+      var names=['purple','teal','amber','blue','green','dark'];
+      document.querySelectorAll('.theme-swatch').forEach(function(sw,i){ sw.classList.toggle('active',names[i]===s.theme); });
+    }catch(ex){}
+  })();
+
+  if(window.innerWidth<=900){
+    document.getElementById('sidebar').classList.add('collapsed');
+    document.getElementById('hamburger').style.display='flex';
+  }
+  loadLecturers();
+});
+</script>
+<script src="edunova-core.js"></script>
+</body>
+</html>
